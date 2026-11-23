@@ -621,7 +621,8 @@
         </div>
       </div>
 
-      <div id="productDeptTabs" class="toolbar" style="flex-wrap:wrap;margin:0 0 10px;"></div>
+      <div id="productDeptTabs" class="toolbar" style="flex-wrap:wrap;margin:0 0 6px;"></div>
+      <div id="productDeptHint" class="hint" style="display:none;margin:0 0 8px;color:var(--danger);"></div>
       <div class="card">
         <table id="productTable">
           <thead id="productTableHead"></thead>
@@ -9164,6 +9165,7 @@ function saveProductsBulk(){
     };
   });
   products = newProducts;
+  revealProductsInView(newProducts);
   save();
   closeProductsBulk();
   alert(`${newProducts.length}件の商品を保存しました。`);
@@ -11612,6 +11614,7 @@ function saveProduct(){
   };
 
   if(idx>=0) products[idx] = record; else products.push(record);
+  revealProductsInView([record]);
   save();
   closeForm();
 }
@@ -11739,6 +11742,16 @@ function switchProductDeptView(v){
   try{ localStorage.setItem(PRODUCT_DEPT_VIEW_KEY, v); }catch(e){}
   render();
 }
+// 追加・保存した商品が、選んでいる大分類ビューに入らないと、保存したのに一覧に出ないように見える。そのときは「すべて」に切り替える。
+function productDeptViewShowAll(){
+  if(productDeptView === PRODUCT_DEPT_ALL) return;
+  productDeptView = PRODUCT_DEPT_ALL;
+  try{ localStorage.setItem(PRODUCT_DEPT_VIEW_KEY, PRODUCT_DEPT_ALL); }catch(e){}
+}
+function revealProductsInView(list){
+  if(productDeptView === PRODUCT_DEPT_ALL) return;
+  if((list || []).some(p=>(p.department || PRODUCT_DEPT_NONE) !== productDeptView)) productDeptViewShowAll();
+}
 function renderProductDeptTabs(){
   const box = document.getElementById("productDeptTabs");
   if(!box) return;
@@ -11752,6 +11765,13 @@ function renderProductDeptTabs(){
   if(!views.some(x=>x.v === productDeptView)) productDeptView = PRODUCT_DEPT_ALL;
   box.innerHTML = views.map(x=>`<button class="secondary ${x.v === productDeptView ? "active" : ""}" data-deptview="${escAttr(x.v)}">${escAttr(x.label)}（${x.n}）</button>`).join("");
   box.querySelectorAll("button").forEach(b=>{ b.onclick = ()=>switchProductDeptView(b.getAttribute("data-deptview")); });
+  const hint = document.getElementById("productDeptHint");
+  if(hint){
+    const cur = views.find(x=>x.v === productDeptView);
+    const hidden = products.length - (cur ? cur.n : 0);
+    hint.style.display = (productDeptView !== PRODUCT_DEPT_ALL && hidden > 0) ? "" : "none";
+    hint.textContent = `「${cur ? cur.label : ""}」の商品だけを表示しています（ほかの大分類の商品${hidden}件は、「すべて」で表示されます）。`;
+  }
 }
 
 function render(){
@@ -12035,6 +12055,7 @@ function importCSV(event){
         }]
       });
     });
+    productDeptViewShowAll();
     save();
     event.target.value = "";
   };
