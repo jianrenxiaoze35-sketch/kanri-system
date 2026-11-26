@@ -1442,20 +1442,29 @@
         <div class="card">
           <div class="topbar" style="margin-bottom:8px;">
             <h3 style="margin:0;">集計結果</h3>
-            <button class="secondary" onclick="clearSalesData()">本日分をクリア</button>
+            <div class="toolbar">
+              <button class="secondary" onclick="printRegiDetail(['cash','other'])" title="現金決済明細とその他決済明細を、A4用紙に印刷します">🖨 両方を印刷</button>
+              <button class="secondary" onclick="clearSalesData()">本日分をクリア</button>
+            </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
             <div class="regi-section">
               <div class="topbar" style="margin-bottom:4px;">
                 <h4 style="margin:0;">現金決済明細</h4>
-                <button class="secondary" onclick="openManualAdd('cash')">＋ 手動追加</button>
+                <div class="toolbar">
+                  <button class="secondary" onclick="printRegiDetail(['cash'])">🖨 印刷</button>
+                  <button class="secondary" onclick="openManualAdd('cash')">＋ 手動追加</button>
+                </div>
               </div>
               <div id="cashTable"></div>
             </div>
             <div class="regi-section">
               <div class="topbar" style="margin-bottom:4px;">
                 <h4 style="margin:0;">その他決済明細（カード・QR・電子マネー等）</h4>
-                <button class="secondary" onclick="openManualAdd('other')">＋ 手動追加</button>
+                <div class="toolbar">
+                  <button class="secondary" onclick="printRegiDetail(['other'])">🖨 印刷</button>
+                  <button class="secondary" onclick="openManualAdd('other')">＋ 手動追加</button>
+                </div>
               </div>
               <div id="otherTable"></div>
             </div>
@@ -18219,6 +18228,67 @@ function renderSalesTables(){
   lastRegiOtherSummary = otherRes;
   document.getElementById("cashTable").innerHTML = cashRes.html;
   document.getElementById("otherTable").innerHTML = otherRes.html;
+}
+
+/* ---- ②売上集計：現金決済明細・その他決済明細をA4（縦）に印刷する ----
+   画面と同じ表（単価・金額の税抜／税込、各合計）を使い、操作の列を除く。行が多い場合は複数ページになり、見出しは各ページに繰り返す。 */
+function regiDetailPrintTableHtml(tableHtml){
+  const box = document.createElement("div");
+  box.innerHTML = tableHtml;
+  const table = box.querySelector("table");
+  if(!table) return "";
+  table.querySelectorAll("tr").forEach(tr=>{
+    const cells = tr.children;
+    if(cells.length === 1){ if(cells[0].colSpan > 1) cells[0].colSpan -= 1; return; } // 区分の見出し行
+    tr.removeChild(tr.lastElementChild); // 操作（編集・削除）の列
+  });
+  table.querySelectorAll("button").forEach(b=>b.remove());
+  const cols = table.querySelectorAll("col");
+  if(cols.length) cols[cols.length - 1].remove();
+  const headRow = table.querySelector("tr");
+  if(headRow){ const thead = document.createElement("thead"); thead.appendChild(headRow); table.insertBefore(thead, table.querySelector("tbody")); }
+  table.removeAttribute("style");
+  return table.outerHTML;
+}
+function printRegiDetail(buckets){
+  recomputeAggregate();
+  renderSalesTables();
+  const LABELS = { cash: "現金決済明細", other: "その他決済明細（カード・QR・電子マネー等）" };
+  const d = new Date(regiCurrentDate + "T00:00:00");
+  const dateText = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${DOW_JA_REGI[d.getDay()]}曜日）`;
+  const sections = buckets.filter(b=>Object.keys((regiSalesState.agg && regiSalesState.agg[b]) || {}).length)
+    .map(b=>{
+      const res = regiBuildTemplateRows(regiSalesState.agg[b], b);
+      return `<section><div class="head"><h2>${LABELS[b]}</h2><div class="meta">${escAttr(regiSettings.storeName)}　${dateText}</div></div>${regiDetailPrintTableHtml(res.html)}</section>`;
+    });
+  if(!sections.length){ alert("印刷する明細がありません。"); return; }
+  const win = window.open("", "_blank", "width=900,height=1100");
+  if(!win){ alert("ポップアップがブロックされました。ブラウザのポップアップブロック設定を確認してください。"); return; }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>売上集計明細_${escAttr(regiCurrentDate)}</title>
+    <style>
+      @page{ size: A4 portrait; margin: 10mm 8mm; }
+      *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      body{ margin:0; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif; color:#222; }
+      section + section{ break-before:page; page-break-before:always; }
+      .head{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:6px; }
+      h2{ font-size:14px; margin:0; }
+      .meta{ font-size:11px; }
+      table{ width:100%; border-collapse:collapse; table-layout:fixed; }
+      thead{ display:table-header-group; }
+      tr{ break-inside:avoid; page-break-inside:avoid; }
+      th,td{ border:1px solid #888; padding:2px 4px; font-size:10px; line-height:1.35; text-align:right; overflow-wrap:anywhere; }
+      th{ background:#eef2f0; text-align:center; }
+      td.text{ text-align:left; }
+      .regi-dept-header td{ background:#3f6f52; color:#fff; font-weight:700; text-align:left; }
+      .regi-tier-header td{ background:#f4f6f5; text-align:left; }
+      .regi-tier-total td{ background:#f7f9f8; }
+      .regi-dept-total td{ background:#eef2f0; font-weight:700; }
+      .regi-group-total td{ background:#f4f6f5; }
+      .regi-grand-total td{ background:#fdf1e2; font-weight:700; }
+    </style></head><body>${sections.join("")}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(()=>{ win.print(); win.close(); }, 400);
 }
 
 /* ===================== ③入金・振替伝票 ===================== */
