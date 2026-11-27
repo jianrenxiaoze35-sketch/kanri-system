@@ -522,6 +522,34 @@
   #page-regi .regi-dept-total td{background:#eef2f0;font-weight:700;}
   #page-regi .regi-group-total td{background:var(--bg);}
   #page-regi .regi-grand-total td{background:#fdf1e2;font-weight:700;}
+  #page-regi .rm-toggle{margin:4px 0;}
+  #page-regi .rm-toggle>summary{cursor:pointer;padding:5px 4px;}
+  #page-regi .rm-level1>summary{font-weight:700;font-size:15px;border-bottom:1px solid var(--border);}
+  #page-regi .rm-body{padding:2px 0 4px 20px;}
+  #page-regi .rm-label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px;}
+  #page-regi .rm-text{white-space:pre-wrap;line-height:1.7;}
+  #page-regi .rm-note{width:100%;box-sizing:border-box;}
+  #page-regi table.rm-sys{width:auto;min-width:min(480px,100%);}
+  #page-regi table.rm-sys th{text-align:left;width:130px;}
+  #page-regi table.rm-sys td{word-break:break-all;}
+  #page-regi table.rm-sys input{width:100%;min-width:260px;box-sizing:border-box;}
+  #page-regi .ro-scroll{overflow-x:auto;}
+  #page-regi table.ro-table th,#page-regi table.ro-table td{border:1px solid var(--border);text-align:center;vertical-align:middle;padding:4px 5px;}
+  #page-regi table.ro-table th{background:#eef2f0;white-space:nowrap;}
+  #page-regi table.ro-table td.num{text-align:right;white-space:nowrap;}
+  #page-regi table.ro-table td.ro-date{text-align:left;white-space:nowrap;}
+  #page-regi table.ro-sales{min-width:1180px;font-size:12px;}
+  #page-regi table.ro-data{width:auto;min-width:min(640px,100%);}
+  #page-regi table.ro-data td{min-width:120px;}
+  #page-regi table.ro-weekly{min-width:min(420px,100%);}
+  #page-regi .ro-badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap;}
+  #page-regi .ro-green{background:#e6f4ea;color:#2c7a3d;}
+  #page-regi .ro-red{background:#fdecea;color:#c0392b;}
+  #page-regi .ro-gray{background:#eceeef;color:#6b7280;}
+  #page-regi .ro-plus{color:#2563eb;font-weight:700;}
+  #page-regi .ro-minus{color:#c0392b;font-weight:700;}
+  #page-regi .ro-file{font-size:10.5px;color:var(--muted);margin-top:3px;word-break:break-all;}
+  #page-regi .ro-file button{background:none;border:none;color:var(--muted);cursor:pointer;padding:0 3px;}
 
   /* ③入金・振替伝票 */
   #page-regi .slip-doc{position:relative;border:1px solid #999;padding:10px 16px;margin-bottom:14px;background:#fff;}
@@ -1288,13 +1316,14 @@
           </label>
         </div>
       </div>
-      <div class="hint" style="margin-bottom:12px;">「レジ締め・売上集計アプリ」を統合したページです。商品データベースは「商品マスタ」ページと共通です（POSシステム・税率などの項目は商品マスタの編集画面から設定できます。価格区分は商品マスタの小売価格(税抜)＝通常価格／卸価格(税抜)＝町民・町内価格／特別卸価格(税抜)＝従業員価格を、税率(POS)で税込換算して使用します）。①〜⑤・設定/Gmail送信/バックアップまで実装済みです。</div>
+      <div class="hint" style="margin-bottom:12px;">「レジ締め・売上集計アプリ」を統合したページです。商品データベースは「商品マスタ」ページと共通です（POSシステム・税率などの項目は商品マスタの編集画面から設定できます。価格区分は商品マスタの小売価格(税抜)＝通常価格／卸価格(税抜)＝町民・町内価格／特別卸価格(税抜)＝従業員価格を、税率(POS)で税込換算して使用します）。マニュアル・業務管理・①〜③・⑤・設定/Gmail送信/バックアップまで実装済みです。</div>
 
       <div class="toolbar" style="margin-bottom:10px;">
+        <button class="secondary" id="regiViewManualBtn" onclick="switchRegiView('manual')">マニュアル</button>
+        <button class="secondary" id="regiViewHistoryBtn" onclick="switchRegiView('history')">業務管理</button>
         <button class="secondary active" id="regiViewRegiBtn" onclick="switchRegiView('regi')">①レジ締め</button>
         <button class="secondary" id="regiViewSalesBtn" onclick="switchRegiView('sales')">②売上集計</button>
         <button class="secondary" id="regiViewSlipBtn" onclick="switchRegiView('slip')">③伝票</button>
-        <button class="secondary" id="regiViewHistoryBtn" onclick="switchRegiView('history')">④過去データ</button>
         <button class="secondary" id="regiViewOtherpayBtn" onclick="switchRegiView('otherpay')">⑤その他決済集計</button>
         <button class="secondary" id="regiViewSettingsBtn" onclick="switchRegiView('settings')">設定</button>
       </div>
@@ -1504,7 +1533,39 @@
         </div>
       </div>
 
+      <div id="regiManualView" style="display:none;">
+        <div class="card">
+          <div class="topbar" style="margin-bottom:8px;">
+            <h3 style="margin:0;">レジ締め・売上集計マニュアル</h3>
+            <div class="toolbar">
+              <button class="secondary" id="regiManualEditBtn" onclick="regiManualEdit()">✏️ 編集</button>
+              <button id="regiManualSaveBtn" onclick="regiManualSave()" style="display:none;">保存</button>
+              <button class="secondary" id="regiManualCancelBtn" onclick="regiManualCancel()" style="display:none;">キャンセル</button>
+            </div>
+          </div>
+          <div id="regiManualContent"></div>
+        </div>
+      </div>
+
       <div id="regiHistoryView" style="display:none;">
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:10px;">
+            <button class="secondary active" id="regiOpsSalesBtn" onclick="setRegiOpsView('sales')">売上金額</button>
+            <button class="secondary" id="regiOpsDataBtn" onclick="setRegiOpsView('data')">データ</button>
+          </div>
+          <div class="topbar" style="margin-bottom:8px;">
+            <h3 id="regiOpsTitle" style="margin:0;"></h3>
+            <div class="toolbar">
+              <button class="secondary" onclick="shiftRegiOpsMonth(-1)">‹ 前の月</button>
+              <input type="month" id="regiOpsMonth" onchange="setRegiOpsMonth(this.value)">
+              <button class="secondary" onclick="shiftRegiOpsMonth(1)">次の月 ›</button>
+            </div>
+          </div>
+          <div id="regiOpsContent"></div>
+          <input type="file" id="regiDataFileInput" multiple style="display:none" onchange="onRegiDataFileChange(event)">
+        </div>
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer;font-weight:700;padding:8px 0;">📁 過去データ・提出履歴・インポート</summary>
         <div class="card">
           <h3 style="margin-top:0;">過去データ・提出履歴</h3>
           <div class="hint">保存済みの日付データ一覧です。管理部へ送信済みかどうかを記録し、提出漏れを防ぎます。</div>
@@ -1528,6 +1589,7 @@
           </div>
           <div id="regiMergeResult" class="hint" style="margin-top:6px;"></div>
         </div>
+        </details>
       </div>
 
       <div id="regiOtherpayView" style="display:none;">
@@ -3064,7 +3126,8 @@ const CLOUD_KEY_LABELS = {
   recipe_master_data_v1: "原価・レシピ", purchase_master_data_v1: "請求書／仕入れ",
   sales_master_data_v1: "売上管理", labor_attendance_data_v1: "人件費（勤怠）",
   labor_employees_data_v1: "人件費（従業員）", product_master_options_v1: "設定（選択肢）",
-  regi_settings_v1: "レジ締め設定"
+  regi_settings_v1: "レジ締め設定", regi_manual_v1: "レジ締めマニュアル",
+  regi_extract_log_v1: "レジ締め・抽出の記録", regi_data_uploads_v1: "業務管理・添付データの記録"
 };
 function cloudKeyLabel(k){
   const m = /^dept:([^:]+):(.*)$/.exec(k);
@@ -6843,7 +6906,7 @@ const APP_ACCESS_REGISTRY = [
   { page:"budget", label:"予算管理", cur:()=>budgetView, go:v=>switchBudgetView(v),
     views:[["overview","全体","budgetViewOverviewBtn"],["expense","経費管理","budgetViewExpenseBtn"],["data","各種データ","budgetViewDataBtn"]] },
   { page:"regi", label:"レジ締め・売上集計", cur:()=>regiView, go:v=>switchRegiView(v),
-    views:[["regi","①レジ締め","regiViewRegiBtn"],["sales","②売上集計","regiViewSalesBtn"],["slip","③伝票","regiViewSlipBtn"],["history","④過去データ","regiViewHistoryBtn"],["otherpay","⑤その他決済集計","regiViewOtherpayBtn"],["settings","設定","regiViewSettingsBtn"]] },
+    views:[["manual","マニュアル","regiViewManualBtn"],["history","業務管理","regiViewHistoryBtn"],["regi","①レジ締め","regiViewRegiBtn"],["sales","②売上集計","regiViewSalesBtn"],["slip","③伝票","regiViewSlipBtn"],["otherpay","⑤その他決済集計","regiViewOtherpayBtn"],["settings","設定","regiViewSettingsBtn"]] },
   { page:"settings", label:"設定", cur:()=>settingsCurrentView, go:v=>switchSettingsView(v),
     views:[["classify","分類","settingsViewClassifyBtn"],["display","表示設定","settingsViewDisplayBtn"],["budget","予算管理設定","settingsViewBudgetBtn"],["account","アカウント","settingsViewAccountBtn"],["data","データ保存","settingsViewDataBtn"]] }
 ];
@@ -16433,7 +16496,7 @@ function onRegiDateChange(){
 
 function switchRegiView(view){
   regiView = view;
-  ["regi","sales","slip","history","otherpay","settings"].forEach(v=>{
+  ["manual","history","regi","sales","slip","otherpay","settings"].forEach(v=>{
     document.getElementById("regiView"+v.charAt(0).toUpperCase()+v.slice(1)+"Btn").classList.toggle("active", v===view);
     document.getElementById("regi"+v.charAt(0).toUpperCase()+v.slice(1)+"View").style.display = v===view ? "" : "none";
   });
@@ -16448,7 +16511,8 @@ function renderRegiActiveView(){
   if(regiView==="regi"){ renderRegiClose(); bindPosCash(); }
   else if(regiView==="sales"){ renderRegiSalesActiveView(); }
   else if(regiView==="slip"){ renderRegiSlipSettings(); renderSlips(); }
-  else if(regiView==="history"){ renderRegiHistory(); }
+  else if(regiView==="history"){ renderRegiOps(); }
+  else if(regiView==="manual"){ renderRegiManual(); }
   else if(regiView==="otherpay"){ renderOtherPayActiveView(); }
   else if(regiView==="settings"){ renderRegiSettingsView(); }
   document.getElementById("regiCountBadge").textContent = regiCurrentDate;
@@ -18288,6 +18352,7 @@ function printRegiDetail(buckets){
     </style></head><body>${sections.join("")}</body></html>`);
   win.document.close();
   win.focus();
+  regiRecordExtract("sales", "print");
   setTimeout(()=>{ win.print(); win.close(); }, 400);
 }
 
@@ -18422,11 +18487,13 @@ function exportSlipsToExcel(){
   XLSX.utils.book_append_sheet(wb, wsCash, "入金伝票");
   XLSX.utils.book_append_sheet(wb, wsOther, "振替伝票");
   XLSX.writeFile(wb, `伝票_${regiCurrentDate}.xlsx`);
+  regiRecordExtract("slips", "download");
 }
 
 function printSlips(){
   const slipContent = document.getElementById("slipsArea").innerHTML;
   const win = window.open("", "_blank", "width=900,height=1100");
+  if(!win){ alert("ポップアップがブロックされました。ブラウザのポップアップブロック設定を確認してください。"); return; }
   win.document.write(`<!DOCTYPE html><html><head>
     <meta charset="UTF-8"><title>伝票印刷</title>
     <style>
@@ -18470,10 +18537,361 @@ function printSlips(){
   </body></html>`);
   win.document.close();
   win.focus();
+  regiRecordExtract("slips", "print");
   setTimeout(()=>{ win.print(); win.close(); }, 400);
 }
 
-/* ===================== ④過去データ・提出履歴・他端末インポート ===================== */
+/* ===================== レジ締め・売上集計：マニュアル（2026-11-27） =====================
+   構成は「レジ締め・売り上げ集計マニュアル.xlsx」のマニュアルシートのとおり。「詳細」と決済管理画面の
+   ログイン情報は画面で入力して保存する（コードには書かない）。保存データは自動で消さない。 */
+const REGI_MANUAL_KEY = "regi_manual_v1";
+const REGI_MANUAL_TREE = [
+  { id:"daily", title:"日別", items:[
+    { id:"d1", title:"1. 伝票データアップロード" },
+    { id:"d2", title:"2. キャッシュレス取引データアップロード" },
+    { id:"d3", title:"3. 現金集計" },
+    { id:"d4", title:"4. 現金決済明細・キャッシュレス決済明細の抽出（印刷・メール）" },
+    { id:"d5", title:"5. 入金伝票・振替伝票の抽出（印刷・メール）※印刷した場合、検印する。" },
+    { id:"d6", title:"6. 金庫・現金、書類（現金決済明細・その他決済明細・入金伝票・振替伝票）を管理部へ提出" }
+  ]},
+  { id:"weekly", title:"週別", items:[ { id:"w1", title:"Square振込データの提出" } ]},
+  { id:"monthly", title:"月別", items:[
+    { id:"mid", title:"毎月15日前後", items:[
+      { id:"m1", title:"funfo入金データ（①クレジットカード・②アプリ）ダウンロード、保存、提出" },
+      { id:"m2", title:"PAYGATE：①清算明細・②クレジット取引明細・④電子マネー取引明細のダウンロード、保存、提出" }
+    ]},
+    { id:"end", title:"月末日", items:[
+      { id:"e1", title:"funfo入金データ（①クレジットカード・②アプリ）ダウンロード、保存、提出" },
+      { id:"e2", title:"PAYGATE：①清算明細・②クレジット取引明細・③QR取引明細・④電子マネー取引明細のダウンロード、保存、提出" }
+    ]}
+  ]},
+  { id:"systems", title:"レジ・決済管理画面", systems:[ {id:"funfo",title:"funfo"}, {id:"square",title:"Square"}, {id:"paygate",title:"PAYGATE"} ] }
+];
+const REGI_MANUAL_FIELDS = [["url","URL"],["loginId","ID"],["pass","Pass"],["mail","メールアドレス"],["tel","電話番号"]];
+let regiManualEditing = false;
+const regiManualOpen = new Set(["daily","weekly","monthly","systems"]);
+function loadRegiManual(){
+  let m = null;
+  try{ m = JSON.parse(appStore.getItem(REGI_MANUAL_KEY) || "null"); }catch(e){}
+  m = m || {};
+  return { notes: m.notes || {}, systems: m.systems || {} };
+}
+function regiManualToggle(id, open){ if(open) regiManualOpen.add(id); else regiManualOpen.delete(id); }
+function regiManualDetails(id, title, body, level){
+  return `<details class="rm-toggle rm-level${level}" ${regiManualOpen.has(id) ? "open" : ""} ontoggle="regiManualToggle('${id}',this.open)">
+    <summary>${cloudEsc(title)}</summary><div class="rm-body">${body}</div></details>`;
+}
+function regiManualItemsHtml(items, data, level){
+  return items.map(it=>{
+    if(it.items) return regiManualDetails(it.id, it.title, regiManualItemsHtml(it.items, data, level+1), level);
+    const text = data.notes[it.id] || "";
+    const body = regiManualEditing
+      ? `<label class="rm-label">詳細</label><textarea class="rm-note" data-note="${it.id}" rows="4">${cloudEsc(text)}</textarea>`
+      : `<div class="rm-label">詳細</div>` + (text ? `<div class="rm-text">${cloudEsc(text)}</div>` : `<div class="hint" style="margin:0;">（未入力。「✏️ 編集」から入力できます）</div>`);
+    return regiManualDetails(it.id, it.title, body, level);
+  }).join("");
+}
+function regiManualSystemsHtml(systems, data){
+  return systems.map(s=>{
+    const v = data.systems[s.id] || {};
+    const rows = REGI_MANUAL_FIELDS.map(([f,label])=>{
+      const val = v[f] || "";
+      let cell;
+      if(regiManualEditing) cell = `<input type="text" autocomplete="off" data-sys="${s.id}" data-field="${f}" value="${cloudEsc(val)}">`;
+      else if(!val) cell = `<span class="hint" style="margin:0;">（未入力）</span>`;
+      else if(f === "url" && /^https?:\/\//i.test(val)) cell = `<a href="${cloudEsc(val)}" target="_blank" rel="noopener noreferrer">${cloudEsc(val)}</a>`;
+      else if(f === "pass") cell = `<span id="rmPass-${s.id}">••••••••</span> <button type="button" class="secondary" style="padding:1px 8px;font-size:11px;" onclick="regiManualShowPass('${s.id}',this)">表示</button>`;
+      else cell = cloudEsc(val);
+      return `<tr><th>${label}</th><td>${cell}</td></tr>`;
+    }).join("");
+    return regiManualDetails("sys_"+s.id, s.title, `<table class="rm-sys">${rows}</table>`, 2);
+  }).join("");
+}
+function regiManualShowPass(sys, btn){
+  const el = document.getElementById("rmPass-"+sys);
+  if(!el) return;
+  const show = btn.textContent === "表示";
+  el.textContent = show ? ((loadRegiManual().systems[sys] || {}).pass || "") : "••••••••";
+  btn.textContent = show ? "隠す" : "表示";
+}
+function renderRegiManual(){
+  const box = document.getElementById("regiManualContent");
+  if(!box) return;
+  const data = loadRegiManual();
+  box.innerHTML = REGI_MANUAL_TREE.map(sec=>
+    regiManualDetails(sec.id, sec.title, sec.systems ? regiManualSystemsHtml(sec.systems, data) : regiManualItemsHtml(sec.items, data, 2), 1)
+  ).join("");
+  document.getElementById("regiManualEditBtn").style.display = regiManualEditing ? "none" : "";
+  document.getElementById("regiManualSaveBtn").style.display = regiManualEditing ? "" : "none";
+  document.getElementById("regiManualCancelBtn").style.display = regiManualEditing ? "" : "none";
+}
+function regiManualEdit(){
+  regiManualEditing = true;
+  REGI_MANUAL_TREE.forEach(sec=>regiManualOpen.add(sec.id));
+  renderRegiManual();
+}
+function regiManualCancel(){ regiManualEditing = false; renderRegiManual(); }
+function regiManualSave(){
+  const data = loadRegiManual();
+  document.querySelectorAll("#regiManualContent textarea[data-note]").forEach(el=>{ data.notes[el.dataset.note] = el.value; });
+  document.querySelectorAll("#regiManualContent input[data-sys]").forEach(el=>{
+    const s = data.systems[el.dataset.sys] = data.systems[el.dataset.sys] || {};
+    s[el.dataset.field] = el.value.trim();
+  });
+  appStore.setItem(REGI_MANUAL_KEY, JSON.stringify(data));
+  regiManualEditing = false;
+  renderRegiManual();
+}
+
+/* ===================== レジ締め・売上集計：業務管理（売上金額／データ、2026-11-27） ===================== */
+const REGI_EXTRACT_LOG_KEY = "regi_extract_log_v1";   // 日付ごとの 売上明細表・入金/振替伝票 のダウンロード・印刷の記録
+const REGI_DATA_UPLOADS_KEY = "regi_data_uploads_v1"; // 「データ」ビューで添付したファイルの記録（ファイル本体はドライブ）
+const REGI_OPS_COMPANIES = [ {id:"funfo",label:"funfo"}, {id:"square",label:"Square"}, {id:"paygate",label:"PAYGATE"} ];
+let regiOpsView = "sales";
+let regiOpsMonth = "";
+function regiLoadObj(key){
+  try{ const v = JSON.parse(appStore.getItem(key) || "null"); return v && typeof v === "object" ? v : {}; }catch(e){ return {}; }
+}
+function regiRecordExtract(kind, way){
+  const log = regiLoadObj(REGI_EXTRACT_LOG_KEY);
+  const day = log[regiCurrentDate] = log[regiCurrentDate] || {};
+  const rec = day[kind] = day[kind] || {};
+  rec[way] = new Date().toISOString();
+  appStore.setItem(REGI_EXTRACT_LOG_KEY, JSON.stringify(log));
+}
+function regiYmd(y, m, d){
+  const x = new Date(y, m-1, d);
+  return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+}
+function regiMd(iso){ return iso.slice(5,7) + "/" + iso.slice(8,10); }
+function setRegiOpsView(v){ regiOpsView = v; renderRegiOps(); }
+function setRegiOpsMonth(v){ if(v){ regiOpsMonth = v; renderRegiOps(); } }
+function shiftRegiOpsMonth(n){
+  const [y,m] = regiOpsMonth.split("-").map(Number);
+  setRegiOpsMonth(regiYmd(y, m+n, 1).slice(0,7));
+}
+function renderRegiOps(){
+  if(!regiOpsMonth) regiOpsMonth = (regiCurrentDate || todayStr()).slice(0,7);
+  document.getElementById("regiOpsMonth").value = regiOpsMonth;
+  document.getElementById("regiOpsSalesBtn").classList.toggle("active", regiOpsView === "sales");
+  document.getElementById("regiOpsDataBtn").classList.toggle("active", regiOpsView === "data");
+  const [y,m] = regiOpsMonth.split("-").map(Number);
+  document.getElementById("regiOpsTitle").textContent = `${y}年${m}月`;
+  document.getElementById("regiOpsContent").innerHTML = regiOpsView === "sales" ? regiOpsSalesHtml(y, m) : regiOpsDataHtml(y, m);
+  renderRegiHistory();
+}
+function regiBadge(text, color){ return `<span class="ro-badge ro-${color}">${cloudEsc(text)}</span>`; }
+function regiSignedYen(n){
+  if(n === 0) return "0";
+  return n > 0 ? `<span class="ro-plus">＋${fmtNum(n)}</span>` : `<span class="ro-minus">−${fmtNum(-n)}</span>`;
+}
+// 1日分の現金・売上の値。実数＝レジ締めの実数の合計そのまま、レジデータ＝③伝票の入金伝票の金額（②の現金決済の税込合計）
+function regiOpsDayAmounts(date){
+  let close = null, sales = null;
+  try{ close = JSON.parse(regiDailyStore.getItem(regiCloseKey(date)) || "null"); }catch(e){}
+  try{ sales = JSON.parse(regiDailyStore.getItem(regiSalesKey(date)) || "null"); }catch(e){}
+  let actual = null;
+  REGI_NAMES.forEach(n=>{
+    const a = (close && close[n] && close[n].actual) || {};
+    REGI_DENOMS.forEach(d=>{ if(a[d] != null && a[d] !== "") actual = (actual || 0) + Number(a[d]) * d; });
+  });
+  const sum = b=>Object.values((sales && sales.agg && sales.agg[b]) || {}).reduce((t,it)=>t + (Number(it.amount)||0), 0);
+  const has = b=>Object.keys((sales && sales.agg && sales.agg[b]) || {}).length > 0;
+  const hasSales = has("cash") || has("other");
+  return { actual, hasSales, hasClose: !!close, cash: Math.round(sum("cash")), other: Math.round(sum("other")) };
+}
+// その日の取引明細（⑤の取込データ）があるか
+function regiOpsDetailCovered(company, date){
+  const srcs = company === "paygate" ? ["paygateEmoney","paygateBarcode","paygateCredit"] : [company];
+  return srcs.some(s=>(otherPayArchives[s] || []).some(a=>a.dateFrom && a.dateFrom <= date && date <= a.dateTo));
+}
+function regiOpsSalesHtml(y, m){
+  const month = regiOpsMonth;
+  buildOtherPayRows();
+  buildPaygateDailyDetailRows();
+  const checks = REGI_OPS_COMPANIES.map(c=>({ c, res: computeOtherPayCheck(month, c.id) }));
+  const log = regiLoadObj(REGI_EXTRACT_LOG_KEY);
+  const days = new Date(y, m, 0).getDate();
+  let body = "";
+  for(let day = 1; day <= days; day++){
+    const date = regiYmd(y, m, day);
+    const a = regiOpsDayAmounts(date);
+    const dow = DOW_JA_REGI[new Date(date+"T00:00:00").getDay()];
+
+    // 現金決済
+    let cashStatus, cashDiff = null;
+    if(a.actual === null) cashStatus = regiBadge("未入力", "gray");
+    else if(!a.hasSales) cashStatus = regiBadge("売上データなし", "gray");
+    else{
+      cashDiff = a.actual - a.cash;
+      cashStatus = cashDiff === 0 ? regiBadge("誤差なし", "green") : regiBadge(`誤差あり：${cashDiff > 0 ? "＋" : "−"}${fmtNum(Math.abs(cashDiff))}`, "red");
+    }
+
+    // その他決済（会社ごとに ②のレジ と ⑤の取引明細）
+    let cells = "", count = 0, diffAmt = 0, checked = 0, pending = false;
+    checks.forEach(({ c, res })=>{
+      const regAmt = res.L.filter(r=>r.date === date).reduce((t,r)=>t + r.amount, 0);
+      const det = res.R.filter(r=>r.date === date);
+      const detAmt = det.reduce((t,r)=>t + r.amount, 0);
+      const covered = !res.unavailable && (det.length > 0 || regiOpsDetailCovered(c.id, date));
+      cells += `<td class="num">${regAmt ? fmtNum(regAmt) : "—"}</td>`;
+      if(covered){
+        cells += `<td class="num">${fmtNum(detAmt)}</td>`;
+        if(regAmt || det.length){
+          checked++;
+          diffAmt += regAmt - detAmt;
+          count += res.rows.filter(x=>(x.type === "leftOnly" && x.l.date === date) || (x.type === "rightOnly" && x.r.date === date)).length;
+        }
+      }else if(regAmt){
+        pending = true;
+        cells += `<td>${regiBadge("未取込", "gray")}</td>`;
+      }else{
+        cells += `<td class="num">—</td>`;
+      }
+    });
+    diffAmt = Math.round(diffAmt);
+    let countCell = "—", amtCell = "—";
+    if(count) countCell = regiBadge(`${count}件`, "red");
+    else if(pending) countCell = regiBadge("未取込", "gray");
+    else if(checked) countCell = regiBadge("無し", "green");
+    if(diffAmt) amtCell = regiBadge(`${diffAmt > 0 ? "＋" : "−"}${fmtNum(Math.abs(diffAmt))}`, "red");
+    else if(pending) amtCell = regiBadge("未取込", "gray");
+    else if(checked) amtCell = regiBadge("無し", "green");
+
+    // 合計：どこかに誤差があれば赤、全部確かめられて誤差がなければ緑、確かめられない分があればグレー
+    let totalCell = "—";
+    if(a.hasSales){
+      const bad = (cashDiff !== null && cashDiff !== 0) || count > 0 || diffAmt !== 0;
+      const unknown = a.actual === null || pending;
+      totalCell = regiBadge(fmtNum(a.cash + a.other), bad ? "red" : unknown ? "gray" : "green");
+    }
+
+    const extractCell = kind=>{
+      const rec = (log[date] || {})[kind] || {};
+      if(!rec.download && !rec.print) return a.hasSales ? regiBadge("未抽出", "red") : "—";
+      return [rec.download ? regiBadge("ダウンロード", "green") : "", rec.print ? regiBadge("印刷", "green") : ""].join(" ");
+    };
+
+    body += `<tr>
+      <td class="ro-date">${day}日（${dow}）</td>
+      <td class="num">${a.actual === null ? "" : `<div>${fmtNum(a.actual)}</div>`}${cashStatus}</td>
+      <td class="num">${a.hasSales ? fmtNum(a.cash) : "—"}</td>
+      <td class="num">${cashDiff === null ? "—" : regiSignedYen(cashDiff)}</td>
+      ${cells}
+      <td>${countCell}</td>
+      <td>${amtCell}</td>
+      <td>${totalCell}</td>
+      <td>${extractCell("sales")}</td>
+      <td>${extractCell("slips")}</td>
+      <td>${a.hasSales || a.hasClose ? `<button type="button" class="secondary" style="padding:2px 8px;font-size:11px;" onclick="openRegiHistoryModal('${date}','${a.hasSales ? "sales" : "regi"}')">表示</button>` : "—"}</td>
+    </tr>`;
+  }
+  return `<div class="ro-scroll"><table class="ro-table ro-sales">
+    <thead>
+      <tr><th rowspan="3">日付</th><th colspan="3">現金決済</th><th colspan="8">その他決済</th><th rowspan="3">合計</th><th rowspan="3">売上明細表</th><th rowspan="3">入金・振替伝票</th><th rowspan="3">データ表示</th></tr>
+      <tr><th rowspan="2">レジ金（実数）</th><th rowspan="2">レジデータ</th><th rowspan="2">誤差</th><th colspan="2">funfo</th><th colspan="2">Square</th><th colspan="2">PAYGATE</th><th colspan="2">誤差</th></tr>
+      <tr><th>レジ</th><th>取引明細</th><th>レジ</th><th>取引明細</th><th>レジ</th><th>取引明細</th><th>件数</th><th>金額</th></tr>
+    </thead><tbody>${body}</tbody></table></div>
+    <div class="hint" style="margin-top:8px;">レジ金（実数）＝①レジ締めの実数の合計（レジ1〜3・金庫）／レジデータ＝③伝票の入金伝票の金額／その他決済の「レジ」＝②売上集計、「取引明細」＝⑤その他決済集計で取り込んだデータ（「未取込」はその日のデータがまだありません）。売上明細表・入金/振替伝票の状況は、この機能を追加した後のダウンロード・印刷から記録します。</div>`;
+}
+
+/* ---- データ（振込データ・入金データ・清算明細の提出状況） ---- */
+function regiOpsUploadCell(key, periodEnd){
+  const list = regiLoadObj(REGI_DATA_UPLOADS_KEY)[key] || [];
+  const files = list.map((f,i)=>`<div class="ro-file" title="${cloudEsc(f.savedName || f.name)}">${cloudEsc(f.name)} <button type="button" onclick="removeRegiDataUpload('${key}',${i})" title="この記録を取り消す">✕</button></div>`).join("");
+  const status = list.length ? regiBadge("アップロード済", "green") : regiBadge("未", todayStr() > periodEnd ? "red" : "gray");
+  return `<td>${status}<div style="margin-top:4px;"><button type="button" class="secondary" style="padding:2px 8px;font-size:11px;" onclick="pickRegiDataFile('${key}')">📎 添付</button></div>${files}</td>`;
+}
+function regiOpsDataHtml(y, m){
+  const days = new Date(y, m, 0).getDate();
+  let weekly = "";
+  for(let day = 1; day <= days; day++){
+    if(new Date(y, m-1, day).getDay() !== 4) continue; // 木曜が振込日。集計期間は前の木曜〜水曜
+    const pay = regiYmd(y, m, day), from = regiYmd(y, m, day-7), to = regiYmd(y, m, day-1);
+    weekly += `<tr><td class="ro-date">${regiMd(pay)}（木）</td>${regiOpsUploadCell("square:" + pay, to)}<td>${regiMd(from)}〜${regiMd(to)}</td></tr>`;
+  }
+  // 月中間（15日の振込）＝前月16日〜末日、月末（末日の振込）＝当月1日〜15日
+  const midFrom = regiYmd(y, m-1, 16), midTo = regiYmd(y, m, 0);
+  const endFrom = regiYmd(y, m, 1), endTo = regiYmd(y, m, 15);
+  const half = (title, slot, payDate, from, to)=>`
+    <h3 style="margin:18px 0 6px;">${title}<span class="hint" style="font-weight:400;margin:0 0 0 8px;">振込日 ${regiMd(payDate)}</span></h3>
+    <div class="ro-scroll"><table class="ro-table ro-data">
+      <thead><tr><th colspan="3">funfo</th><th colspan="2">PAYGATE</th></tr>
+      <tr><th>クレジットカード</th><th>アプリ</th><th>集計期間</th><th>清算明細</th><th>集計期間</th></tr></thead>
+      <tbody><tr>
+        ${regiOpsUploadCell(`funfo_card:${regiOpsMonth}:${slot}`, to)}
+        ${regiOpsUploadCell(`funfo_app:${regiOpsMonth}:${slot}`, to)}
+        <td>${regiMd(from)}〜${regiMd(to)}</td>
+        ${regiOpsUploadCell(`paygate_settle:${regiOpsMonth}:${slot}`, to)}
+        <td>${regiMd(from)}〜${regiMd(to)}</td>
+      </tr></tbody>
+    </table></div>`;
+  return `
+    <h3 style="margin:4px 0 6px;">各週</h3>
+    <div class="ro-scroll"><table class="ro-table ro-data ro-weekly">
+      <thead><tr><th colspan="3">Square</th></tr><tr><th>振込日</th><th>ステータス</th><th>集計期間</th></tr></thead>
+      <tbody>${weekly}</tbody></table></div>
+    ${half("月中間", "mid", regiYmd(y, m, 15), midFrom, midTo)}
+    ${half("月末", "end", regiYmd(y, m+1, 0), endFrom, endTo)}
+    <div id="regiDataUploadResult" class="hint" style="min-height:18px;margin-top:10px;"></div>
+    <div class="hint">「📎 添付」で選んだファイルは、Googleドライブのフォルダ「キャッシュレス決済CSV」に保存します（funfo→「funfo 支払履歴」、Square→「Square お取引」、PAYGATE→「PAYGATE 精算明細」の中。ファイル名の先頭に種類と期間が付きます）。ドライブへの保存に成功したものだけが「アップロード済」になります。「未」は、集計期間を過ぎていれば赤、過ぎていなければグレーです。</div>`;
+}
+let _regiDataUploadKey = "";
+function pickRegiDataFile(key){
+  if(_cloudMode !== "cloud"){ alert("ファイルの添付は、クラウドに接続しているときだけ使えます"); return; }
+  _regiDataUploadKey = key;
+  const input = document.getElementById("regiDataFileInput");
+  input.value = "";
+  input.click();
+}
+function regiDataUploadTarget(key){
+  const [kind, a, slot] = key.split(":");
+  const half = slot === "mid" ? "月中間" : "月末";
+  if(kind === "square") return { source: "square", prefix: `振込データ_${a}振込_` };
+  if(kind === "funfo_card") return { source: "funfo", prefix: `入金データ_クレジットカード_${a}${half}_` };
+  if(kind === "funfo_app") return { source: "funfo", prefix: `入金データ_アプリ_${a}${half}_` };
+  return { source: "paygate", prefix: `清算明細_${a}${half}_` };
+}
+async function onRegiDataFileChange(event){
+  const files = [...event.target.files];
+  const key = _regiDataUploadKey;
+  if(!files.length || !key) return;
+  const say = msg=>{ const el = document.getElementById("regiDataUploadResult"); if(el) el.textContent = msg; };
+  const target = regiDataUploadTarget(key);
+  const saved = [], failed = [];
+  say("ドライブに保存しています…");
+  for(const file of files){
+    if(file.size > 20 * 1024 * 1024){ failed.push(`${file.name}（20MBを超えています）`); continue; }
+    try{
+      const savedName = target.prefix + file.name;
+      const res = await cloudApi("otherpayCsv", { source: target.source, name: savedName, mime: file.type || "application/octet-stream", b64: otherPayArrayBufferToBase64(await file.arrayBuffer()) });
+      saved.push({ name: file.name, savedName, driveId: res.id || "", at: new Date().toISOString() });
+    }catch(err){
+      console.warn("データのドライブ保存に失敗:", file.name, err);
+      failed.push(`${file.name}（${(err && (err.message || err.code)) || err}）`);
+    }
+  }
+  if(saved.length){
+    const all = regiLoadObj(REGI_DATA_UPLOADS_KEY);
+    const list = all[key] || [];
+    saved.forEach(s=>{ if(!list.some(x=>x.savedName === s.savedName && x.driveId === s.driveId)) list.push(s); });
+    all[key] = list;
+    appStore.setItem(REGI_DATA_UPLOADS_KEY, JSON.stringify(all));
+    renderRegiOps();
+  }
+  say(`保存 ${saved.length}件` + (failed.length ? `／失敗 ${failed.length}件：${failed.join("、")}` : ""));
+}
+function removeRegiDataUpload(key, i){
+  const all = regiLoadObj(REGI_DATA_UPLOADS_KEY);
+  const f = (all[key] || [])[i];
+  if(!f) return;
+  if(!confirm(`「${f.name}」の記録を取り消します。\nドライブに保存したファイルは残ります。よろしいですか？`)) return;
+  all[key].splice(i, 1);
+  appStore.setItem(REGI_DATA_UPLOADS_KEY, JSON.stringify(all));
+  renderRegiOps();
+}
+
+/* ===================== 業務管理：過去データ・提出履歴・他端末インポート ===================== */
 let regiSubmittedStatus = {}; // 安全なデフォルト値。実際の内容はブート時に読み込む
 registerBootStep(function(){
   regiSubmittedStatus = JSON.parse(appStore.getItem("regi_submitted_v1") || "null") || {};
@@ -19972,6 +20390,7 @@ function exportRegiSalesExcel(){
   XLSX.utils.book_append_sheet(wb, wsCash, "現金決済");
   XLSX.utils.book_append_sheet(wb, wsOther, "その他決済");
   XLSX.writeFile(wb, `売上集計_${regiCurrentDate}.xlsx`);
+  regiRecordExtract("sales", "download");
 }
 
 function fillRegiTemplate(tpl){
