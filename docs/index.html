@@ -542,6 +542,7 @@
   #page-regi table.ro-data{width:auto;min-width:min(640px,100%);}
   #page-regi table.ro-data td{min-width:120px;}
   #page-regi table.ro-weekly{min-width:min(420px,100%);}
+  #page-regi .ro-sub{font-size:10.5px;color:var(--muted);line-height:1.35;}
   #page-regi .ro-badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap;}
   #page-regi .ro-green{background:#e6f4ea;color:#2c7a3d;}
   #page-regi .ro-red{background:#fdecea;color:#c0392b;}
@@ -18685,20 +18686,28 @@ function regiSignedYen(n){
   if(n === 0) return "0";
   return n > 0 ? `<span class="ro-plus">＋${fmtNum(n)}</span>` : `<span class="ro-minus">−${fmtNum(-n)}</span>`;
 }
-// 1日分の現金・売上の値。実数＝レジ締めの実数の合計そのまま、レジデータ＝③伝票の入金伝票の金額（②の現金決済の税込合計）
+// 1日分の現金・売上の値。実数＝レジ締めの実数の合計そのまま、レジデータ＝①レジ締めの理論値合計＋現金売上（funfo＋スマレジの入力欄。レジ締めの期待値と同じ）。
+// cash / other は②売上集計の税込合計（「合計」列に使う）
 function regiOpsDayAmounts(date){
   let close = null, sales = null;
   try{ close = JSON.parse(regiDailyStore.getItem(regiCloseKey(date)) || "null"); }catch(e){}
   try{ sales = JSON.parse(regiDailyStore.getItem(regiSalesKey(date)) || "null"); }catch(e){}
-  let actual = null;
-  REGI_NAMES.forEach(n=>{
-    const a = (close && close[n] && close[n].actual) || {};
-    REGI_DENOMS.forEach(d=>{ if(a[d] != null && a[d] !== "") actual = (actual || 0) + Number(a[d]) * d; });
-  });
+  const countTotal = kind=>{
+    let total = null;
+    REGI_NAMES.forEach(n=>{
+      const c = (close && close[n] && close[n][kind]) || {};
+      REGI_DENOMS.forEach(d=>{ if(c[d] != null && c[d] !== "") total = (total || 0) + Number(c[d]) * d; });
+    });
+    return total;
+  };
+  const actual = countTotal("actual"), theory = countTotal("theory");
+  const pc = (close && close.posCash) || {};
+  const posCash = (pc.funfo == null && pc.smaregi == null) ? null : (Number(pc.funfo)||0) + (Number(pc.smaregi)||0);
+  const expected = (theory === null && posCash === null) ? null : (theory || 0) + (posCash || 0);
   const sum = b=>Object.values((sales && sales.agg && sales.agg[b]) || {}).reduce((t,it)=>t + (Number(it.amount)||0), 0);
   const has = b=>Object.keys((sales && sales.agg && sales.agg[b]) || {}).length > 0;
   const hasSales = has("cash") || has("other");
-  return { actual, hasSales, hasClose: !!close, cash: Math.round(sum("cash")), other: Math.round(sum("other")) };
+  return { actual, theory, posCash, expected, hasSales, hasClose: !!close, cash: Math.round(sum("cash")), other: Math.round(sum("other")) };
 }
 // その日の取引明細（⑤の取込データ）があるか
 function regiOpsDetailCovered(company, date){
@@ -18721,9 +18730,9 @@ function regiOpsSalesHtml(y, m){
     // 現金決済
     let cashStatus, cashDiff = null;
     if(a.actual === null) cashStatus = regiBadge("未入力", "gray");
-    else if(!a.hasSales) cashStatus = regiBadge("売上データなし", "gray");
+    else if(a.expected === null) cashStatus = regiBadge("レジデータなし", "gray");
     else{
-      cashDiff = a.actual - a.cash;
+      cashDiff = a.actual - a.expected;
       cashStatus = cashDiff === 0 ? regiBadge("誤差なし", "green") : regiBadge(`誤差あり：${cashDiff > 0 ? "＋" : "−"}${fmtNum(Math.abs(cashDiff))}`, "red");
     }
 
@@ -18762,7 +18771,7 @@ function regiOpsSalesHtml(y, m){
     let totalCell = "—";
     if(a.hasSales){
       const bad = (cashDiff !== null && cashDiff !== 0) || count > 0 || diffAmt !== 0;
-      const unknown = a.actual === null || pending;
+      const unknown = cashDiff === null || pending;
       totalCell = regiBadge(fmtNum(a.cash + a.other), bad ? "red" : unknown ? "gray" : "green");
     }
 
@@ -18775,7 +18784,7 @@ function regiOpsSalesHtml(y, m){
     body += `<tr>
       <td class="ro-date">${day}日（${dow}）</td>
       <td class="num">${a.actual === null ? "" : `<div>${fmtNum(a.actual)}</div>`}${cashStatus}</td>
-      <td class="num">${a.hasSales ? fmtNum(a.cash) : "—"}</td>
+      <td class="num">${a.expected === null ? "—" : `<div>${fmtNum(a.expected)}</div><div class="ro-sub">理論値 ${a.theory === null ? "未入力" : fmtNum(a.theory)}<br>現金売上 ${a.posCash === null ? "未入力" : fmtNum(a.posCash)}</div>`}</td>
       <td class="num">${cashDiff === null ? "—" : regiSignedYen(cashDiff)}</td>
       ${cells}
       <td>${countCell}</td>
@@ -18792,7 +18801,7 @@ function regiOpsSalesHtml(y, m){
       <tr><th rowspan="2">レジ金（実数）</th><th rowspan="2">レジデータ</th><th rowspan="2">誤差</th><th colspan="2">funfo</th><th colspan="2">Square</th><th colspan="2">PAYGATE</th><th colspan="2">誤差</th></tr>
       <tr><th>レジ</th><th>取引明細</th><th>レジ</th><th>取引明細</th><th>レジ</th><th>取引明細</th><th>件数</th><th>金額</th></tr>
     </thead><tbody>${body}</tbody></table></div>
-    <div class="hint" style="margin-top:8px;">レジ金（実数）＝①レジ締めの実数の合計（レジ1〜3・金庫）／レジデータ＝③伝票の入金伝票の金額／その他決済の「レジ」＝②売上集計、「取引明細」＝⑤その他決済集計で取り込んだデータ（「未取込」はその日のデータがまだありません）。売上明細表・入金/振替伝票の状況は、この機能を追加した後のダウンロード・印刷から記録します。</div>`;
+    <div class="hint" style="margin-top:8px;">レジ金（実数）＝①レジ締めの実数の合計（レジ1〜3・金庫）／レジデータ＝①レジ締めの理論値合計＋現金売上（funfo＋スマレジの入力欄）／合計＝②売上集計の現金決済＋その他決済／その他決済の「レジ」＝②売上集計、「取引明細」＝⑤その他決済集計で取り込んだデータ（「未取込」はその日のデータがまだありません）。売上明細表・入金/振替伝票の状況は、この機能を追加した後のダウンロード・印刷から記録します。</div>`;
 }
 
 /* ---- データ（振込データ・入金データ・清算明細の提出状況） ---- */
