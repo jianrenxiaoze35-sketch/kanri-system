@@ -1322,7 +1322,7 @@
       <div class="toolbar" style="margin-bottom:10px;">
         <button class="secondary" id="regiViewManualBtn" onclick="switchRegiView('manual')">マニュアル</button>
         <button class="secondary" id="regiViewHistoryBtn" onclick="switchRegiView('history')">業務管理</button>
-        <button class="secondary" id="regiViewSalesBtn" onclick="switchRegiView('sales')">①②④</button>
+        <button class="secondary" id="regiViewSalesBtn" onclick="switchRegiView('sales')">①②④売上集計</button>
         <button class="secondary active" id="regiViewRegiBtn" onclick="switchRegiView('regi')">③現金集計</button>
         <button class="secondary" id="regiViewSlipBtn" onclick="switchRegiView('slip')">⑤入金・振替伝票</button>
         <button class="secondary" id="regiViewOtherpayBtn" onclick="switchRegiView('otherpay')">入金確認</button>
@@ -1346,9 +1346,9 @@
 
         <div class="card">
           <h3 style="margin-top:0;">現金売上（POS報告値）</h3>
-          <div class="hint">理論値合計 ＋ 現金売上 が実数合計と一致するか自動でチェックします。現金売上は、①②④の集計結果から自動入力もできます。</div>
+          <div class="hint">理論値合計 ＋ 現金売上 が実数合計と一致するか自動でチェックします。現金売上は、①②④売上集計の集計結果から自動入力もできます。</div>
           <div class="toolbar" style="margin-bottom:10px;">
-            <button class="secondary" onclick="autofillPosCashFromSales()">①②④の集計から自動入力（対象日のみ）</button>
+            <button class="secondary" onclick="autofillPosCashFromSales()">①②④売上集計の集計から自動入力（対象日のみ）</button>
           </div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
             <div class="form-field"><label>funfo 現金売上</label><input type="number" id="posCashFunfo"></div>
@@ -1357,7 +1357,7 @@
           <div id="posCashSubBox" class="hint" style="margin-top:6px;"></div>
           <details style="margin-top:10px;">
             <summary style="cursor:pointer;font-size:12.5px;color:var(--main-dark);font-weight:600;" onclick="setTimeout(renderPosCashMultiDateList,0)">複数日をまとめて合算入力する（数日分レジ締めしていない場合など）</summary>
-            <div class="hint" style="margin-top:6px;">対象にしたい日にちにチェックを入れて「合算して入力」を押すと、①②④から計算されたfunfo・スマレジの現金売上を合計して上の欄に入力します。</div>
+            <div class="hint" style="margin-top:6px;">対象にしたい日にちにチェックを入れて「合算して入力」を押すと、①②④売上集計から計算されたfunfo・スマレジの現金売上を合計して上の欄に入力します。</div>
             <div id="posCashMultiDateList" style="margin-top:6px;max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;"></div>
             <div class="toolbar" style="margin-top:8px;">
               <button class="secondary" onclick="applyPosCashMultiDateSum()">合算して入力</button>
@@ -1392,7 +1392,7 @@
         <div class="card" id="regiBulkDeleteCard">
           <details>
             <summary style="cursor:pointer;font-weight:700;">選択した日のデータを一括削除</summary>
-            <div class="hint" style="margin:8px 0;">指定した期間の、①②④のデータを、まとめて削除します。funfo伝票とスマレジ明細のどちらを削除するかを選べます（片方だけ選ぶと、もう片方は残ります）。重複して取り込んだ日などの、やり直しに使います。削除の前に、その期間のデータをバックアップファイル（JSON）として自動でダウンロードします。③現金集計の入力と、売上管理に反映済みの集計は、消えません。</div>
+            <div class="hint" style="margin:8px 0;">指定した期間の、①②④売上集計のデータを、まとめて削除します。funfo伝票とスマレジ明細のどちらを削除するかを選べます（片方だけ選ぶと、もう片方は残ります）。重複して取り込んだ日などの、やり直しに使います。削除の前に、その期間のデータをバックアップファイル（JSON）として自動でダウンロードします。③現金集計の入力と、売上管理に反映済みの集計は、消えません。</div>
             <div class="toolbar" style="flex-wrap:wrap;align-items:center;gap:8px;">
               <input type="date" id="regiBulkDeleteFrom" onchange="renderRegiBulkDeletePreview()">
               <span>〜</span>
@@ -1514,7 +1514,7 @@
       <div id="regiSlipView" style="display:none;">
         <div class="card">
           <h3 style="margin-top:0;">伝票 設定</h3>
-          <div class="hint">入金伝票・振替伝票に印字する店舗名・相手先を設定します（①②④の集計結果から自動作成されます）。</div>
+          <div class="hint">入金伝票・振替伝票に印字する店舗名・相手先を設定します（①②④売上集計の集計結果から自動作成されます）。</div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
             <div class="form-field"><label>店舗名</label><input type="text" id="slipStoreName" onchange="saveRegiSlipSettings()"></div>
             <div class="form-field"><label>相手先</label><input type="text" id="slipPartner" onchange="saveRegiSlipSettings()"></div>
@@ -1529,7 +1529,7 @@
               <button class="secondary" onclick="exportSlipsToExcel()">📥 Excel出力</button>
             </div>
           </div>
-          <div class="hint" style="margin-bottom:10px;">①②④の「集計結果」（現金決済明細・その他決済明細）をもとに、会計区分ごとに入金伝票・振替伝票を自動作成します。①②④で内容を修正した場合は「伝票を再作成」を押してください。</div>
+          <div class="hint" style="margin-bottom:10px;">①②④売上集計の「集計結果」（現金決済明細・その他決済明細）をもとに、会計区分ごとに入金伝票・振替伝票を自動作成します。①②④売上集計で内容を修正した場合は「伝票を再作成」を押してください。</div>
           <div id="slipsArea"></div>
         </div>
       </div>
@@ -1644,7 +1644,7 @@
             <button type="button" class="secondary" id="otherPayPaygateDetailToggleBtn" style="padding:2px 10px;font-size:12px;" onclick="event.stopPropagation();toggleOtherPayCard('paygateDetail')">しまう</button>
           </div>
           <div id="otherPayPaygateDetailBody">
-          <div class="hint">PAYGATEの精算明細CSVには実際の取引日が無く、支払日（数週間分の入金日）でしかまとまりません。PAYGATE管理画面からダウンロードできる「電子マネー取引履歴」「バーコード決済（QRコード決済）取引履歴」「クレジットカード（都度決済）処理結果」の3つのCSVを取り込むと、「その他決済確認」でPAYGATEも取引単位で、①②④（レジ）のデータと照合できます。</div>
+          <div class="hint">PAYGATEの精算明細CSVには実際の取引日が無く、支払日（数週間分の入金日）でしかまとまりません。PAYGATE管理画面からダウンロードできる「電子マネー取引履歴」「バーコード決済（QRコード決済）取引履歴」「クレジットカード（都度決済）処理結果」の3つのCSVを取り込むと、「その他決済確認」でPAYGATEも取引単位で、①②④売上集計（レジ）のデータと照合できます。</div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px;">
             <div class="form-field">
               <label>電子マネー取引履歴</label>
@@ -1728,7 +1728,7 @@
               <span id="otherPayCheckCompanyChips" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
               <button class="secondary" style="margin-left:auto;" onclick="exportOtherPayCheckToExcel()">📥 Excel出力</button>
             </div>
-            <div class="hint" style="margin-bottom:8px;">指定した月・決済会社の、①②④（レジ）のその他決済と、入金確認（決済端末）のデータを、日付・金額で突き合わせて、横に並べて表示します。どちらか一方にしかないデータは、アラートで示します（レジと決済端末のデータの食い違いを防ぐための確認です）。</div>
+            <div class="hint" style="margin-bottom:8px;">指定した月・決済会社の、①②④売上集計（レジ）のその他決済と、入金確認（決済端末）のデータを、日付・金額で突き合わせて、横に並べて表示します。どちらか一方にしかないデータは、アラートで示します（レジと決済端末のデータの食い違いを防ぐための確認です）。</div>
             <div id="otherPayCheckAlert" style="margin-bottom:8px;"></div>
             <div id="otherPayCheckNote" class="hint" style="margin-bottom:8px;"></div>
             <div style="overflow-x:auto;">
@@ -1736,7 +1736,7 @@
                 <thead>
                   <tr style="background:var(--bg);">
                     <th rowspan="2" style="padding:5px 8px;border:1px solid var(--border);">状態</th>
-                    <th colspan="4" style="padding:5px 8px;border:1px solid var(--border);background:#e8f1ea;">①②④（レジのデータ）</th>
+                    <th colspan="4" style="padding:5px 8px;border:1px solid var(--border);background:#e8f1ea;">①②④売上集計（レジのデータ）</th>
                     <th colspan="5" style="padding:5px 8px;border:1px solid var(--border);background:#e6ecf6;">入金確認（決済端末のデータ）</th>
                   </tr>
                   <tr style="background:var(--bg);">
@@ -1775,8 +1775,8 @@
         </div>
 
         <div class="card">
-          <h3 style="margin-top:0;">①②④ 送信先設定</h3>
-          <div class="hint">①②④の「管理部へ提出」ボタンで使われる宛先・件名・本文です。入力欄から離れる（Tabキー／他の場所をクリック）と自動的に保存されます。</div>
+          <h3 style="margin-top:0;">①②④売上集計 送信先設定</h3>
+          <div class="hint">①②④売上集計の「管理部へ提出」ボタンで使われる宛先・件名・本文です。入力欄から離れる（Tabキー／他の場所をクリック）と自動的に保存されます。</div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;margin-top:8px;">
             <div class="form-field"><label>管理部メールアドレス（送信先）</label><input type="text" id="set_email" onchange="saveRegiSettingsFromForm()"></div>
             <div class="form-field"><label>管理部CCメールアドレス（任意）</label><input type="text" id="set_cc" onchange="saveRegiSettingsFromForm()"></div>
@@ -1789,7 +1789,7 @@
 
         <div class="card">
           <h3 style="margin-top:0;">入金確認 送信先設定</h3>
-          <div class="hint">入金確認の「管理部へ送信」ボタンで使われる宛先・件名・本文です。①②④とは送り先が異なる場合、ここで別に設定できます。入力欄から離れると自動的に保存されます。</div>
+          <div class="hint">入金確認の「管理部へ送信」ボタンで使われる宛先・件名・本文です。①②④売上集計とは送り先が異なる場合、ここで別に設定できます。入力欄から離れると自動的に保存されます。</div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;margin-top:8px;">
             <div class="form-field"><label>送信先メールアドレス</label><input type="text" id="set_otherPayEmail" onchange="saveRegiSettingsFromForm()"></div>
             <div class="form-field"><label>CCメールアドレス（任意）</label><input type="text" id="set_otherPayCc" onchange="saveRegiSettingsFromForm()"></div>
@@ -1819,7 +1819,7 @@
 
         <div class="card">
           <h3 style="margin-top:0;">Excel出力・Gmail送信</h3>
-          <div class="hint">対象日（③現金集計タブ上部の「対象日」）の①②④データをExcel（現金決済／その他決済シート）としてダウンロードし、続けてGmailの作成画面を開きます（宛先・件名・本文を自動入力。送信は手動で行ってください）。実行すると対象日は自動的に「提出済」になります。</div>
+          <div class="hint">対象日（③現金集計タブ上部の「対象日」）の①②④売上集計データをExcel（現金決済／その他決済シート）としてダウンロードし、続けてGmailの作成画面を開きます（宛先・件名・本文を自動入力。送信は手動で行ってください）。実行すると対象日は自動的に「提出済」になります。</div>
           <div class="toolbar" style="margin-top:10px;">
             <button class="secondary" onclick="exportRegiSalesExcel()">📊 Excelをダウンロード</button>
             <button class="secondary" onclick="sendRegiToManagement()">📧 Gmail作成画面を開く</button>
@@ -6907,7 +6907,7 @@ const APP_ACCESS_REGISTRY = [
   { page:"budget", label:"予算管理", cur:()=>budgetView, go:v=>switchBudgetView(v),
     views:[["overview","全体","budgetViewOverviewBtn"],["expense","経費管理","budgetViewExpenseBtn"],["data","各種データ","budgetViewDataBtn"]] },
   { page:"regi", label:"レジ締め・売上集計", cur:()=>regiView, go:v=>switchRegiView(v),
-    views:[["manual","マニュアル","regiViewManualBtn"],["history","業務管理","regiViewHistoryBtn"],["sales","①②④","regiViewSalesBtn"],["regi","③現金集計","regiViewRegiBtn"],["slip","⑤入金・振替伝票","regiViewSlipBtn"],["otherpay","入金確認","regiViewOtherpayBtn"],["settings","設定","regiViewSettingsBtn"]] },
+    views:[["manual","マニュアル","regiViewManualBtn"],["history","業務管理","regiViewHistoryBtn"],["sales","①②④売上集計","regiViewSalesBtn"],["regi","③現金集計","regiViewRegiBtn"],["slip","⑤入金・振替伝票","regiViewSlipBtn"],["otherpay","入金確認","regiViewOtherpayBtn"],["settings","設定","regiViewSettingsBtn"]] },
   { page:"settings", label:"設定", cur:()=>settingsCurrentView, go:v=>switchSettingsView(v),
     views:[["classify","分類","settingsViewClassifyBtn"],["display","表示設定","settingsViewDisplayBtn"],["budget","予算管理設定","settingsViewBudgetBtn"],["account","アカウント","settingsViewAccountBtn"],["data","データ保存","settingsViewDataBtn"]] }
 ];
@@ -16814,7 +16814,7 @@ function runRegiBulkDelete(){
   if(!targets.length){ alert("この期間に、削除できるデータはありません。"); return; }
   const f = targets.reduce((s,t)=>s+t.funfo, 0), m = targets.reduce((s,t)=>s+t.smaregi, 0);
   const range = targets[0].date + (targets.length > 1 ? " 〜 " + targets[targets.length-1].date : "");
-  if(!confirm(`${targets.length}日分（${range}）の①②④の「${kindLabel}」を削除します。\nfunfo伝票 ${f}枚・スマレジ明細 ${m}行\n\n削除の前に、バックアップファイル（JSON）をダウンロードします。この操作は取り消せません。削除しますか？`)) return;
+  if(!confirm(`${targets.length}日分（${range}）の①②④売上集計の「${kindLabel}」を削除します。\nfunfo伝票 ${f}枚・スマレジ明細 ${m}行\n\n削除の前に、バックアップファイル（JSON）をダウンロードします。この操作は取り消せません。削除しますか？`)) return;
   // バックアップ（削除する日のデータ）を先に保存する
   const backup = {};
   targets.forEach(t=>{ try{ backup[regiSalesKey(t.date)] = JSON.parse(t.raw); }catch(e){ backup[regiSalesKey(t.date)] = t.raw; } });
@@ -16839,7 +16839,7 @@ function runRegiBulkDelete(){
   regiSalesState = migrateRegiSalesState(JSON.parse(regiDailyStore.getItem(regiSalesKey(regiCurrentDate)) || "null"));
   try{ renderRegiActiveView(); }catch(e){}
   renderRegiBulkDeletePreview();
-  alert(`${targets.length}日分の①②④の「${kindLabel}」を削除しました。バックアップファイルは、ダウンロードフォルダに保存されています。`);
+  alert(`${targets.length}日分の①②④売上集計の「${kindLabel}」を削除しました。バックアップファイルは、ダウンロードフォルダに保存されています。`);
 }
 
 /* ---- funfo ---- */
@@ -17296,7 +17296,7 @@ async function bulkImportSmaregiFiles(event){
       const header = splitCsvLine(text.replace(/^﻿/,"").split(/\r\n|\n|\r/)[0]).map(h=>h.trim());
       const isProductSales = header.includes("販売点数") && header.includes("純売上") && !header.includes("取引日時");
       if(isProductSales){
-        errors.push(`${f.name}：「商品別売上」CSVは日付情報が無いため一括取込の対象外です。①②④の画面の欄から個別にアップロードしてください。`);
+        errors.push(`${f.name}：「商品別売上」CSVは日付情報が無いため一括取込の対象外です。①②④売上集計の画面の欄から個別にアップロードしてください。`);
         continue;
       }
       const parsed = parseSmaregiTransactionCSV(text, null);
@@ -18394,7 +18394,7 @@ function slipDocHTML(title, debitAccount, memoLabel, groupTotals, partner, dateS
   } else {
     allGroups.forEach(g=>{
       const incl = Math.round(groupTotals[g]||0);
-      const excl = (groupExcl && groupExcl[g] !== undefined) ? Math.round(groupExcl[g]) : Math.round(incl/1.1); // 税抜は、①②④の税率ごとの合計から
+      const excl = (groupExcl && groupExcl[g] !== undefined) ? Math.round(groupExcl[g]) : Math.round(incl/1.1); // 税抜は、①②④売上集計の税率ごとの合計から
       const tax  = incl - excl;
       totalIncl += incl;
       const credit = creditMap[g] || (g + "（売上）");
@@ -18801,7 +18801,7 @@ function regiOpsSalesHtml(y, m){
       <tr><th rowspan="2">レジ金（実数）</th><th rowspan="2">レジデータ</th><th rowspan="2">誤差</th><th colspan="2">funfo</th><th colspan="2">Square</th><th colspan="2">PAYGATE</th><th colspan="2">誤差</th></tr>
       <tr><th>レジ</th><th>取引明細</th><th>レジ</th><th>取引明細</th><th>レジ</th><th>取引明細</th><th>件数</th><th>金額</th></tr>
     </thead><tbody>${body}</tbody></table></div>
-    <div class="hint" style="margin-top:8px;">レジ金（実数）＝③現金集計の実数の合計（レジ1〜3・金庫）／レジデータ＝③現金集計の理論値合計＋現金売上（funfo＋スマレジの入力欄）／合計＝①②④の現金決済＋その他決済／その他決済の「レジ」＝①②④、「取引明細」＝入金確認で取り込んだデータ（「未取込」はその日のデータがまだありません）。売上明細表・入金/振替伝票の状況は、この機能を追加した後のダウンロード・印刷から記録します。</div>`;
+    <div class="hint" style="margin-top:8px;">レジ金（実数）＝③現金集計の実数の合計（レジ1〜3・金庫）／レジデータ＝③現金集計の理論値合計＋現金売上（funfo＋スマレジの入力欄）／合計＝①②④売上集計の現金決済＋その他決済／その他決済の「レジ」＝①②④売上集計、「取引明細」＝入金確認で取り込んだデータ（「未取込」はその日のデータがまだありません）。売上明細表・入金/振替伝票の状況は、この機能を追加した後のダウンロード・印刷から記録します。</div>`;
 }
 
 /* ---- データ（振込データ・入金データ・清算明細の提出状況） ---- */
@@ -19944,7 +19944,7 @@ function renderOtherPayCompanyView(){
 }
 
 /* ===================== その他決済確認 =====================
-   指定した月（決済日）・決済会社ごとに、①②④（レジ）のその他決済データと、入金確認（決済端末）の
+   指定した月（決済日）・決済会社ごとに、①②④売上集計（レジ）のその他決済データと、入金確認（決済端末）の
    データを、日付と金額で突き合わせて、横に並べて表示する。どちらか一方にしかないデータはアラートで示す。
    ②側の対応（実店舗の運用に基づく）：
      ・funfo   … funfo伝票の支払い方法が「funfo」のもの
@@ -20115,10 +20115,10 @@ function renderOtherPayCheckView(){
   const noteEl = document.getElementById("otherPayCheckNote");
   const notes = [];
   if(isAll && res.partlyUnavailable && !res.unavailable) notes.push("PAYGATEの日別内訳が取り込まれていないため、PAYGATEは取引単位の照合ができません（下の表では「照合不可」と表示し、合計にも含めていません）。");
-  if(isAll){ OTHERPAY_CHECK_COMPANIES.forEach(c=>{ const r = results[c.id]; if(!r.unavailable && !r.R.length) notes.push(`入金確認に、${c.label}の${monthKey}の決済データがありません。`); if(!r.L.length) notes.push(`①②④に、${c.label}に該当する${monthKey}のその他決済がありません。`); }); }
+  if(isAll){ OTHERPAY_CHECK_COMPANIES.forEach(c=>{ const r = results[c.id]; if(!r.unavailable && !r.R.length) notes.push(`入金確認に、${c.label}の${monthKey}の決済データがありません。`); if(!r.L.length) notes.push(`①②④売上集計に、${c.label}に該当する${monthKey}のその他決済がありません。`); }); }
   else if(res.unavailable) notes.push("PAYGATEの日別内訳（電子マネー取引履歴・バーコード決済取引履歴・クレジット処理結果）が取り込まれていないため、取引単位の照合ができません。アラートは出していません。");
   if(!isAll && !res.unavailable && !res.R.length) notes.push(`入金確認に、${company.label}の${monthKey}の決済データがありません（CSVを取り込んでいるか確認してください）。`);
-  if(!isAll && !res.L.length) notes.push(`①②④に、${company.label}に該当する${monthKey}のその他決済がありません。`);
+  if(!isAll && !res.L.length) notes.push(`①②④売上集計に、${company.label}に該当する${monthKey}のその他決済がありません。`);
   noteEl.innerHTML = notes.map(n=>`<div style="color:#a8740a;">${escAttr(n)}</div>`).join("");
   // 表
   const tdS = "padding:3px 8px;border:1px solid var(--border);";
@@ -21350,7 +21350,7 @@ function computeManualAdjustmentByChannel(st){
 
 function autofillPosCashFromSales(){
   const pst = regiSalesState.posSystemTotals;
-  if(!pst){ alert("①②④データがありません。先にCSV・伝票をアップロードしてください。"); return; }
+  if(!pst){ alert("①②④売上集計データがありません。先にCSV・伝票をアップロードしてください。"); return; }
   // funfo・スマレジの現金額は、集計結果(agg)の商品部門別合計（レストラン＝funfo、Shop＝スマレジ）を
   // そのまま使う。値引き除外・未マッチ除外・手動追加/編集がすべて反映された最終値のため、これが実際の金額になる。
   const channelFinal = pst.channelFinal || { funfo: {cash:0,other:0}, smaregi: {cash:0,other:0}, unclassified: {cash:0,other:0} };
