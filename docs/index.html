@@ -1468,6 +1468,36 @@
           </div>
         </div>
 
+        <div style="margin:26px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--main);font-size:14px;font-weight:700;color:var(--main-dark);">STEP 2　取引データを取り込む</div>
+        <div class="card">
+          <h3 style="margin-top:0;">取引データアップロード</h3>
+          <div class="hint">データ内容：<br>funfo：MO決済履歴（支払履歴CSV）<br>Square：お取引<br>PAYGATE：クレジット決済履歴・QR決済履歴・電子マネー決済履歴<br>ファイルの種類は中身から自動で判別します。複数まとめて選べます。入金確認の振込金額データ（funfo・Square・PAYGATE精算明細）とは別に保存します。</div>
+          <div class="toolbar" style="margin:8px 0;">
+            <button class="secondary" onclick="document.getElementById('regiTxnFileInput').click()">アップロード</button>
+            <input type="file" id="regiTxnFileInput" accept=".csv,.tsv,.txt" multiple style="display:none" onchange="onRegiTxnFilesChange(event)">
+          </div>
+          <div id="regiTxnStatus" class="hint" style="min-height:18px;"></div>
+          <details style="margin-top:6px;"><summary style="cursor:pointer;font-size:12.5px;">取込済みファイル <span id="regiTxnFileCount"></span></summary><div id="regiTxnFileList" style="margin-top:6px;"></div></details>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">取引確認表 <span id="regiTxnCheckDate" class="hint" style="font-weight:400;margin-left:6px;"></span></h3>
+          <div id="regiTxnAlert" style="margin-bottom:8px;"></div>
+          <div style="overflow-x:auto;">
+            <table style="border-collapse:collapse;font-size:12.5px;width:100%;min-width:760px;">
+              <thead>
+                <tr style="background:var(--bg);">
+                  <th rowspan="2" style="padding:5px 8px;border:1px solid var(--border);">状態</th>
+                  <th colspan="4" style="padding:5px 8px;border:1px solid var(--border);background:#e8f1ea;">レジ</th>
+                  <th colspan="4" style="padding:5px 8px;border:1px solid var(--border);background:#e6ecf6;">データ</th>
+                </tr>
+                <tr style="background:var(--bg);"><th style="padding:4px 8px;border:1px solid var(--border);">日付</th><th style="padding:4px 8px;border:1px solid var(--border);">時間</th><th style="padding:4px 8px;border:1px solid var(--border);">決済方法</th><th style="padding:4px 8px;border:1px solid var(--border);">金額</th><th style="padding:4px 8px;border:1px solid var(--border);">日付</th><th style="padding:4px 8px;border:1px solid var(--border);">時間</th><th style="padding:4px 8px;border:1px solid var(--border);">決済方法</th><th style="padding:4px 8px;border:1px solid var(--border);">金額</th></tr>
+              </thead>
+              <tbody id="regiTxnCheckBody"></tbody>
+            </table>
+          </div>
+          <div id="regiTxnCheckEmpty" class="hint" style="display:none;margin-top:8px;">この日の取引はありません。</div>
+        </div>
+
         <div style="margin:26px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--main);font-size:14px;font-weight:700;color:var(--main-dark);">STEP 3　明細を確認して提出する</div>
         <div class="card">
           <div class="topbar" style="margin-bottom:8px;">
@@ -1645,23 +1675,7 @@
           </div>
           <div id="otherPayPaygateDetailBody">
           <div class="hint">PAYGATEの精算明細CSVには実際の取引日が無く、支払日（数週間分の入金日）でしかまとまりません。PAYGATE管理画面からダウンロードできる「電子マネー取引履歴」「バーコード決済（QRコード決済）取引履歴」「クレジットカード（都度決済）処理結果」の3つのCSVを取り込むと、「その他決済確認」でPAYGATEも取引単位で、①②④売上集計（レジ）のデータと照合できます。</div>
-          <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px;">
-            <div class="form-field">
-              <label>電子マネー取引履歴</label>
-              <button class="secondary" onclick="document.getElementById('otherPayFilePaygateEmoney').click()">ファイルを選択</button>
-              <input type="file" id="otherPayFilePaygateEmoney" accept=".csv" multiple style="display:none" onchange="onOtherPayFilesChange(event,'paygateEmoney')">
-            </div>
-            <div class="form-field">
-              <label>バーコード決済（QR）取引履歴</label>
-              <button class="secondary" onclick="document.getElementById('otherPayFilePaygateBarcode').click()">ファイルを選択</button>
-              <input type="file" id="otherPayFilePaygateBarcode" accept=".csv" multiple style="display:none" onchange="onOtherPayFilesChange(event,'paygateBarcode')">
-            </div>
-            <div class="form-field">
-              <label>クレジットカード（都度決済）処理結果</label>
-              <button class="secondary" onclick="document.getElementById('otherPayFilePaygateCredit').click()">ファイルを選択</button>
-              <input type="file" id="otherPayFilePaygateCredit" accept=".csv" multiple style="display:none" onchange="onOtherPayFilesChange(event,'paygateCredit')">
-            </div>
-          </div>
+          <div class="hint" style="margin-top:8px;font-weight:600;">PAYGATEの取引データは、①②④売上集計の「STEP 2　取引データを取り込む」でアップロードします。下は取り込み済みのファイルです。</div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px;">
             <div>
               <div class="hint" style="font-weight:600;margin-bottom:4px;">電子マネー取引履歴 <button class="secondary" style="padding:1px 6px;font-size:11px;" onclick="otherPayClearSource('paygateEmoney')">🗑 クリア</button></div>
@@ -3128,7 +3142,7 @@ const CLOUD_KEY_LABELS = {
   sales_master_data_v1: "売上管理", labor_attendance_data_v1: "人件費（勤怠）",
   labor_employees_data_v1: "人件費（従業員）", product_master_options_v1: "設定（選択肢）",
   regi_settings_v1: "レジ締め設定", regi_manual_v1: "レジ締めマニュアル",
-  regi_extract_log_v1: "レジ締め・抽出の記録", regi_data_uploads_v1: "業務管理・添付データの記録"
+  regi_extract_log_v1: "レジ締め・抽出の記録", regi_data_uploads_v1: "業務管理・添付データの記録", regi_txn_archives_v1: "取引データ（funfo・Square）"
 };
 function cloudKeyLabel(k){
   const m = /^dept:([^:]+):(.*)$/.exec(k);
@@ -16757,6 +16771,7 @@ function renderRegiSalesActiveView(){
   renderFunfoSlips();
   renderSmaregiStatus();
   recomputeAggregate();
+  renderRegiTxn();
 }
 
 /* ---- ②売上集計：選択した期間のデータを一括削除 ---- */
@@ -17788,6 +17803,7 @@ function setSmaregiManualSplit(index, cashAmountStr){
 
 /* ---- 集計処理 ---- */
 function recomputeAggregate(){
+  setTimeout(renderRegiTxn, 0);   // レジ側が変わったら、取引確認表も作り直す
   const agg = { cash: {}, other: {} };
   function addToAgg(bucket, code, name, category, group, department, tier, taxRatePct, qty, amount, unitPrice, creditAccount, viaMatch, productId, isUnmatched, sourceChannel){
     const safeTier = (tier==="normal"||tier==="town"||tier==="employee") ? tier : "normal";
@@ -18355,6 +18371,205 @@ function printRegiDetail(buckets){
   win.focus();
   regiRecordExtract("sales", "print");
   setTimeout(()=>{ win.print(); win.close(); }, 400);
+}
+
+/* ===================== ①②④売上集計 STEP 2：取引データ（2026-11-27） =====================
+   当日の取引データ。入金確認の振込金額データ（funfo・Square・PAYGATE精算明細）とは別のもの。
+   funfo・Square はここ専用の保存先（regi_txn_archives_v1）。PAYGATE の取引履歴3種は、
+   入金確認の日別内訳と同じ保存先（otherPayArchives の paygateEmoney/Barcode/Credit）で、取り込み口はここだけ。
+   データは残す：同じ名前のファイルでも置き換えず追加し、重なる取引は表示のときに1件にまとめる。 */
+const REGI_TXN_KEY = "regi_txn_archives_v1";
+const REGI_TXN_LABELS = { funfo: "funfo MO決済履歴", square: "Square お取引", paygateCredit: "PAYGATE クレジット決済履歴", paygateBarcode: "PAYGATE QR決済履歴", paygateEmoney: "PAYGATE 電子マネー決済履歴" };
+function txnNormDate(s){
+  const m = /^\s*(\d{4})[-\/年]?(\d{1,2})[-\/月]?(\d{1,2})/.exec(String(s || ""));
+  return m ? `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}` : "";
+}
+function txnNormTime(s){
+  const m = /(\d{1,2}):(\d{2})/.exec(String(s || ""));
+  return m ? `${m[1].padStart(2,"0")}:${m[2]}` : "";
+}
+// 複数ファイルの行をまとめる。PAYGATEの重複キーは末尾が行番号なので外し、同じファイル内の同じ内容は件数分残す。
+function txnMergeRows(archives){
+  const have = new Map(), out = [];
+  (archives || []).forEach(arc=>{
+    const inFile = new Map();
+    (arc.rows || []).forEach(r=>{
+      let k = String(r.uniqueKey || (r.date + "|" + r.time + "|" + r.brand + "|" + r.amount));
+      if(k.indexOf("paygate-detail-") === 0) k = k.replace(/\|\d+$/, "");
+      const n = (inFile.get(k) || 0) + 1;
+      inFile.set(k, n);
+      if(n > (have.get(k) || 0)){
+        have.set(k, n);
+        // 以前に取り込んだ行は時間を持たないので、重複キーから読み取る
+        out.push(r.time ? r : Object.assign(r, { time: txnNormTime(k) }));
+      }
+    });
+  });
+  return out;
+}
+function loadRegiTxn(){
+  let v = null;
+  try{ v = JSON.parse(appStore.getItem(REGI_TXN_KEY) || "null"); }catch(e){}
+  v = v || {};
+  return { funfo: Array.isArray(v.funfo) ? v.funfo : [], square: Array.isArray(v.square) ? v.square : [] };
+}
+// funfoの支払履歴CSV。状態の列は見出しが空のことがある（先頭の列）。
+function parseRegiTxnFunfoCSV(text){
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l=>l.trim().length);
+  if(lines.length < 2) return [];
+  const header = parseCSVLine(lines[0]).map(h=>(h || "").trim());
+  const col = n => header.indexOf(n);
+  const st = col("決済ステータス") >= 0 ? col("決済ステータス") : (header[0] === "" ? 0 : -1);
+  if(st < 0 || ["決済時間","決済金額","決済番号","決済方法"].some(n=>col(n) < 0)) return [];
+  const rows = [];
+  lines.slice(1).forEach(l=>{
+    const c = parseCSVLine(l);
+    if((c[st] || "").trim() !== "支払い") return;
+    const brand = (c[col("決済方法")] || "").trim(), dt = c[col("決済時間")], date = txnNormDate(dt);
+    if(!brand || !date) return;
+    rows.push({ brand, date, time: txnNormTime(String(dt).split(" ")[1]), amount: otherPayParseYen(c[col("決済金額")]), uniqueKey: "funfo:" + (c[col("決済番号")] || "").trim() });
+  });
+  return rows;
+}
+// 中身の見出しから種類を判別して読み取る
+function parseRegiTxnFile(buffer){
+  const u8 = new Uint8Array(buffer);
+  let text;
+  if(u8[0] === 0xFF && u8[1] === 0xFE) text = new TextDecoder("utf-16le").decode(new Uint8Array(buffer, 2));
+  else if(u8[0] === 0xFE && u8[1] === 0xFF) text = new TextDecoder("utf-16be").decode(new Uint8Array(buffer, 2));
+  else {
+    try{ text = new TextDecoder("utf-8", { fatal: true }).decode(buffer); }
+    catch(e){ text = new TextDecoder("shift_jis").decode(buffer); }
+  }
+  text = text.replace(/^\uFEFF/, "");
+  const head = text.split(/\r?\n/)[0] || "";
+  if(head.includes("支払いID") && head.includes("\t")) return { type: "square", rows: parseSquareOtherPayCSV(buffer).map(r=>Object.assign(r, { date: txnNormDate(r.date), time: txnNormTime(r.time) })) };
+  if(head.includes("PAYGATE登録日時")) return { type: "paygateEmoney", rows: parsePaygateEmoneyDetailCSV(text) };
+  if(head.includes("取引開始日時")) return { type: "paygateBarcode", rows: parsePaygateBarcodeDetailCSV(text) };
+  if(head.includes("都度決済金額")) return { type: "paygateCredit", rows: parsePaygateCreditDetailCSV(text) };
+  if(head.includes("決済番号")) return { type: "funfo", rows: parseRegiTxnFunfoCSV(text) };
+  return { type: null, rows: [] };
+}
+function onRegiTxnFilesChange(event){
+  const files = Array.from(event.target.files || []);
+  event.target.value = "";
+  if(files.length) handleRegiTxnFiles(files);
+}
+async function handleRegiTxnFiles(files){
+  const status = document.getElementById("regiTxnStatus");
+  if(!_appDataLoaded){ status.textContent = "データの読み込み中です。少し待ってから、もう一度選んでください。"; return; }
+  status.textContent = "読み込み中…";
+  const done = [], bad = [], toDrive = [];
+  for(const file of files){
+    try{
+      const buf = await readFileAsArrayBuffer(file);
+      const { type, rows } = parseRegiTxnFile(buf);
+      if(!type || !rows.length){ bad.push(file.name); continue; }
+      const dates = rows.map(r=>r.date).filter(Boolean).sort();
+      const entry = { id: String(Date.now()) + Math.random().toString(36).slice(2), name: file.name, uploadedAt: todayStr(),
+        dateFrom: dates[0] || "", dateTo: dates[dates.length - 1] || "", count: rows.length, rows, submitted: false, submittedAt: null };
+      const isPaygate = type.indexOf("paygate") === 0;
+      const store = isPaygate ? otherPayArchives : loadRegiTxn();
+      if(!store[type]) store[type] = [];
+      const same = store[type].some(a=>a.name === file.name && JSON.stringify(a.rows.map(r=>r.uniqueKey)) === JSON.stringify(rows.map(r=>r.uniqueKey)));
+      if(!same){
+        store[type].push(entry);
+        if(isPaygate) persistOtherPayArchives(); else appStore.setItem(REGI_TXN_KEY, JSON.stringify(store));
+      }
+      done.push(`${REGI_TXN_LABELS[type]} ${rows.length}件（${entry.dateFrom === entry.dateTo ? entry.dateFrom : entry.dateFrom + "〜" + entry.dateTo}）${same ? "＝取込済み" : ""}`);
+      toDrive.push({ source: type, file: { name: file.name, type: file.type, buf } });
+    }catch(err){
+      console.warn("取引データの読込に失敗:", file.name, err);
+      bad.push(file.name);
+    }
+  }
+  const msg = (done.length ? "取り込みました：" + done.join("、") : "取り込めたファイルはありません。") + (bad.length ? `　読み取れなかったファイル：${bad.join("、")}` : "");
+  status.textContent = msg;
+  renderRegiTxn();
+  // 元のファイルもドライブに保存する（失敗しても取り込みは済んでいる）
+  for(const d of toDrive) await otherPaySaveCsvToDrive(d.source, [d.file], null, "");
+}
+function deleteRegiTxnFile(type, id){
+  const isPaygate = type.indexOf("paygate") === 0;
+  const store = isPaygate ? otherPayArchives : loadRegiTxn();
+  const hit = (store[type] || []).find(a=>a.id === id);
+  if(!hit || !confirm(`取り込んだ「${hit.name}」（${hit.count}件）を削除しますか？`)) return;
+  store[type] = store[type].filter(a=>a.id !== id);
+  if(isPaygate) persistOtherPayArchives(); else appStore.setItem(REGI_TXN_KEY, JSON.stringify(store));
+  renderRegiTxn();
+}
+// 会社ごとの取引データ（データ側）
+function regiTxnDataRows(date){
+  const t = loadRegiTxn();
+  buildOtherPayRows();
+  buildPaygateDailyDetailRows();
+  const pick = rows => rows.filter(r=>r.date === date).map(r=>({ date: r.date, time: r.time || "", brand: r.brand || "", amount: Number(r.amount) || 0 }));
+  return { funfo: pick(txnMergeRows(t.funfo)), square: pick(txnMergeRows(t.square)), paygate: pick(paygateDetailRows) };
+}
+// その会社の取引データが、その日を含むファイルとして取り込まれているか
+function regiTxnCovered(company, date){
+  const t = loadRegiTxn();
+  const lists = company === "paygate" ? ["paygateEmoney","paygateBarcode","paygateCredit"].map(k=>otherPayArchives[k] || []) : [t[company]];
+  return lists.some(l=>l.some(a=>a.dateFrom && a.dateFrom <= date && date <= a.dateTo));
+}
+function computeRegiTxnCheck(date){
+  const data = regiTxnDataRows(date);
+  const out = { rows: [], missing: [] };
+  OTHERPAY_CHECK_COMPANIES.forEach(c=>{
+    const L = regiOtherPayRowsForCheck(date.slice(0, 7), c.id).filter(r=>r.date === date);
+    const R = data[c.id] || [];
+    if(!R.length && !regiTxnCovered(c.id, date)){
+      if(L.length){ out.missing.push(c.label); L.forEach(l=>out.rows.push({ type: "unchecked", l, r: null, company: c.label })); }
+      return;
+    }
+    matchOtherPayCheckRows(L, R).forEach(x=>out.rows.push(Object.assign(x, { company: c.label })));
+  });
+  const tm = x => { const t = checkTimeToMin((x.l || x.r).time); return t === null ? 9999 : t; };
+  out.rows.sort((a, b)=>tm(a) - tm(b));
+  return out;
+}
+function renderRegiTxnFiles(){
+  const box = document.getElementById("regiTxnFileList");
+  if(!box) return;
+  const t = loadRegiTxn();
+  const all = [];
+  Object.keys(REGI_TXN_LABELS).forEach(type=>((type.indexOf("paygate") === 0 ? otherPayArchives[type] : t[type]) || []).forEach(a=>all.push({ type, a })));
+  all.sort((x, y)=>String(y.a.dateTo).localeCompare(String(x.a.dateTo)));
+  document.getElementById("regiTxnFileCount").textContent = `（${all.length}件）`;
+  box.innerHTML = all.length ? all.map(({ type, a })=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0;font-size:11.5px;border-bottom:1px dotted var(--border);flex-wrap:wrap;">
+      <span style="font-weight:600;">${REGI_TXN_LABELS[type]}</span><span style="flex:1;min-width:120px;word-break:break-all;">${cloudEsc(a.name)}</span>
+      <span class="hint" style="margin:0;">${a.count}件（${cloudEsc(a.dateFrom)}〜${cloudEsc(a.dateTo)}）</span>
+      <button class="danger" style="padding:1px 6px;" onclick="deleteRegiTxnFile('${type}','${jsStrEsc(a.id)}')">削除</button></div>`).join("") : '<div class="hint">まだアップロードされていません</div>';
+}
+function renderRegiTxn(){
+  const body = document.getElementById("regiTxnCheckBody");
+  if(!body || regiView !== "sales") return;
+  const date = regiCurrentDate;
+  const res = computeRegiTxnCheck(date);
+  document.getElementById("regiTxnCheckDate").textContent = `対象日：${date}`;
+  renderRegiTxnFiles();
+  const count = t => res.rows.filter(x=>x.type === t).length;
+  const lo = count("leftOnly"), ro = count("rightOnly");
+  const notes = [];
+  if(lo + ro) notes.push(`<div style="padding:8px 12px;border:1px solid #e0a8a0;background:#fdecea;color:#c0392b;border-radius:8px;font-size:13px;"><b>⚠ 対応しない取引があります。</b>　レジのみ ${lo}件／データのみ ${ro}件</div>`);
+  else if(count("pair") && !res.missing.length) notes.push(`<div style="padding:8px 12px;border:1px solid #b9dcc4;background:#eef8f1;color:#1a8a3d;border-radius:8px;font-size:13px;">✅ レジと取引データが、全て対応しています。</div>`);
+  if(res.missing.length) notes.push(`<div class="hint" style="color:#a8740a;">${res.missing.join("・")} の取引データが、この日の分はまだ取り込まれていません（「未取込」と表示しています）。</div>`);
+  document.getElementById("regiTxnAlert").innerHTML = notes.join("");
+  const td = "padding:3px 8px;border:1px solid var(--border);";
+  const cell = r => r ? `<td style="${td}">${r.date}</td><td style="${td}text-align:center;">${cloudEsc(r.time || "－")}</td><td style="${td}">${cloudEsc(r.brand || "")}</td><td style="${td}text-align:right;">${fmtNum(Math.round(r.amount))}円</td>`
+    : `<td style="${td}background:#f4f4f4;color:var(--muted);text-align:center;" colspan="4">－</td>`;
+  const label = { pair: ["✅ 一致", "#1a8a3d", ""], leftOnly: ["⚠ レジのみ", "#c0392b", "background:#fdecea;"], rightOnly: ["⚠ データのみ", "#c0392b", "background:#fff3e0;"], unchecked: ["未取込", "var(--muted)", ""] };
+  let html = res.rows.map(x=>{
+    const [txt, color, bg] = label[x.type];
+    return `<tr style="${bg}"><td style="${td}font-weight:700;color:${color};white-space:nowrap;"><span style="font-weight:400;color:var(--muted);">【${x.company}】</span> ${txt}</td>${cell(x.l)}${cell(x.r)}</tr>`;
+  }).join("");
+  if(res.rows.length){
+    const sum = k => res.rows.reduce((t, x)=>t + (x[k] ? x[k].amount : 0), 0);
+    const n = k => res.rows.filter(x=>x[k]).length;
+    html += `<tr style="font-weight:700;background:var(--bg);"><td style="${td}">合計</td><td style="${td}text-align:right;" colspan="3">${n("l")}件</td><td style="${td}text-align:right;">${fmtNum(Math.round(sum("l")))}円</td><td style="${td}text-align:right;" colspan="3">${n("r")}件</td><td style="${td}text-align:right;">${fmtNum(Math.round(sum("r")))}円</td></tr>`;
+  }
+  body.innerHTML = html;
+  document.getElementById("regiTxnCheckEmpty").style.display = res.rows.length ? "none" : "block";
 }
 
 /* ===================== ③入金・振替伝票 ===================== */
@@ -19491,9 +19706,9 @@ function parsePaygateEmoneyDetailCSV(text){
     if(!brand) continue;
     const amount = otherPayParseYen(cols[idx["取引金額"]]);
     const dt = (cols[idx["PAYGATE登録日時"]] || "").trim();
-    const date = dt.slice(0, 10);
+    const date = txnNormDate(dt);
     if(!date) continue;
-    rows.push({ source: "paygate", companyLabel: "PAYGATE", brand, method: classifyOtherPayMethod(brand), date, amount, feeAmount: null, feeRatePct: null, net: null, uniqueKey: "paygate-detail-emoney:" + dt + "|" + brand + "|" + amount + "|" + i });
+    rows.push({ source: "paygate", companyLabel: "PAYGATE", brand, method: classifyOtherPayMethod(brand), date, time: txnNormTime(dt), amount, feeAmount: null, feeRatePct: null, net: null, uniqueKey: "paygate-detail-emoney:" + dt + "|" + brand + "|" + amount + "|" + i });
   }
   return rows;
 }
@@ -19513,9 +19728,9 @@ function parsePaygateBarcodeDetailCSV(text){
     if(!brand) continue;
     const amount = otherPayParseYen(cols[idx["取引金額"]]);
     const dt = (cols[idx["取引開始日時"]] || "").trim();
-    const date = dt.slice(0, 10);
+    const date = txnNormDate(dt);
     if(!date) continue;
-    rows.push({ source: "paygate", companyLabel: "PAYGATE", brand, method: classifyOtherPayMethod(brand), date, amount, feeAmount: null, feeRatePct: null, net: null, uniqueKey: "paygate-detail-barcode:" + dt + "|" + brand + "|" + amount + "|" + i });
+    rows.push({ source: "paygate", companyLabel: "PAYGATE", brand, method: classifyOtherPayMethod(brand), date, time: txnNormTime(dt), amount, feeAmount: null, feeRatePct: null, net: null, uniqueKey: "paygate-detail-barcode:" + dt + "|" + brand + "|" + amount + "|" + i });
   }
   return rows;
 }
@@ -19532,12 +19747,12 @@ function parsePaygateCreditDetailCSV(text){
     const status = (cols[idx["決済内容"]] || "").trim();
     if(status !== "売上") continue; // 取消等を除外
     const amount = otherPayParseYen(cols[idx["都度決済金額"]]);
-    const date = (cols[idx["取引日"]] || "").trim();
+    const date = txnNormDate(cols[idx["取引日"]]);
     if(!date) continue;
     // カードブランドは「VISA/Master」「JCB/AMEX/DINERS/DISCOVER」のようにグループ表記のため、
     // 個別ブランドの手数料率とは紐付けず、決済方法(credit)単位で手数料を日割り配分する。
     const brand = (cols[idx["カードブランド"]] || "クレジットカード").trim();
-    rows.push({ source: "paygate", companyLabel: "PAYGATE", brand, method: "credit", amount, feeAmount: null, feeRatePct: null, net: null, date, uniqueKey: "paygate-detail-credit:" + date + "|" + (cols[idx["取引時間"]] || "") + "|" + amount + "|" + i });
+    rows.push({ source: "paygate", companyLabel: "PAYGATE", brand, method: "credit", time: txnNormTime(cols[idx["取引時間"]]), amount, feeAmount: null, feeRatePct: null, net: null, date, uniqueKey: "paygate-detail-credit:" + date + "|" + (cols[idx["取引時間"]] || "") + "|" + amount + "|" + i });
   }
   return rows;
 }
@@ -19564,16 +19779,9 @@ function buildOtherPayRows(){
 // PAYGATE日別内訳（3ソース分）から、重複排除済みの明細一覧を再構築し、手数料を日割り配分する。
 let paygateDetailRows = [];
 function buildPaygateDailyDetailRows(){
-  const seen = new Set();
   paygateDetailRows = [];
   ["paygateEmoney", "paygateBarcode", "paygateCredit"].forEach(src => {
-    (otherPayArchives[src] || []).forEach(arc => {
-      (arc.rows || []).forEach(r => {
-        if(r.uniqueKey && seen.has(r.uniqueKey)) return;
-        if(r.uniqueKey) seen.add(r.uniqueKey);
-        paygateDetailRows.push(r);
-      });
-    });
+    paygateDetailRows.push(...txnMergeRows(otherPayArchives[src]));
   });
   allocatePaygateDetailFees();
 }
@@ -20001,7 +20209,7 @@ function terminalOtherPayRowsForCheck(monthKey, company){
   if(company === "paygate"){
     if(!paygateDetailRows || !paygateDetailRows.length) return null;
     return paygateDetailRows.filter(r=>inMonth(r.date)).map(r=>({
-      date: r.date, time: "", brand: r.brand || "", amount: Number(r.amount) || 0,
+      date: r.date, time: r.time || "", brand: r.brand || "", amount: Number(r.amount) || 0,
       payDate: (r._period && r._period.payDate) || ""
     }));
   }
@@ -21058,6 +21266,7 @@ function clearSalesData(){
   renderFunfoSlips();
   renderSmaregiStatus();
   recomputeAggregate();
+  renderRegiTxn();
 }
 
 function renderRegiClose(){
