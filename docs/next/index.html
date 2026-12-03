@@ -101,7 +101,7 @@ table{width:100%;border-collapse:collapse}
 .eq .hl{border-color:var(--main);background:var(--soft)}.eq .okv{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}.eq .badv{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
 /* 在庫 */
 .newrow{display:flex;gap:6px;flex-wrap:wrap}.newrow input{padding:6px 10px;border:1px solid var(--line);border-radius:8px}
-#printArea{display:none}
+#printArea,#printSheet{display:none}
 /* AI */
 .aibox{background:#fff;border:2px solid var(--main);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .aibox textarea{width:100%;border:0;resize:vertical;font-size:15px;padding:4px;outline:0}
@@ -131,7 +131,7 @@ table{width:100%;border-collapse:collapse}
  @page{size:A4;margin:11mm}
  body{background:#fff}
  .app,.savebar,#toast,.gate,.modal{display:none !important}
- #printArea{display:block !important}
+ #printSheet{display:block !important}
  .sheet{font-size:8.8pt;color:#111}
  .sheet h1{font-size:14pt;margin:0 0 2mm;color:#123a78}
  .sheet .meta{display:flex;gap:6mm;margin-bottom:3mm}.sheet .meta span{display:inline-block;border-bottom:.3mm solid #888;min-width:32mm}
@@ -651,8 +651,7 @@ function stockHTML(){
     <div class="newrow"><input id="nrName" placeholder="品名"><input id="nrPlace" placeholder="保管場所" style="width:130px"><input id="nrUnit" placeholder="単位" style="width:70px"><button class="btn" onclick="addNewRow()">足す</button></div>
     ${nr.length ? `<div class="chips" style="margin-top:6px">${nr.map((x,i)=>`<span class="chip">${esc(x.name)}${x.place?"（"+esc(x.place)+"）":""}<button onclick="delNewRow(${i})">×</button></span>`).join("")}</div><div class="sub">原料マスタに入れるときは ${L("master","マスタ管理 › 原料・資材",{mt:"materials"})} で「＋ 行を足す」。</div>` : ""}</div>
    <div class="sub" style="margin:4px 0">${rows.length}品（レシピで使う ${rows.filter(r=>r.recipe).length}品）</div>
-   <div class="gridwrap"><table class="grid"><thead><tr><th>区分</th><th>品名</th><th>保管場所</th><th class="r">前回</th><th>単位</th><th>ﾚｼﾋﾟ</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="sub">${esc(r.grp)}</td><td>${esc(r.name)}</td><td>${esc(r.place)}</td><td class="r">${esc(r.prev)}<span class="sub"> ${esc(String(r.prevAt).slice(0,7))}</span></td><td>${esc(r.unit)}</td><td class="c">${r.recipe}</td></tr>`).join("")}</tbody></table></div>
-   <div id="printArea"></div>`;
+   <div class="gridwrap"><table class="grid"><thead><tr><th>区分</th><th>品名</th><th>保管場所</th><th class="r">前回</th><th>単位</th><th>ﾚｼﾋﾟ</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="sub">${esc(r.grp)}</td><td>${esc(r.name)}</td><td>${esc(r.place)}</td><td class="r">${esc(r.prev)}<span class="sub"> ${esc(String(r.prevAt).slice(0,7))}</span></td><td>${esc(r.unit)}</td><td class="c">${r.recipe}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function addNewRow(){ const n = document.getElementById("nrName").value.trim(); if(!n) return; const a = newRows(); a.push({name:n, place:document.getElementById("nrPlace").value.trim(), unit:document.getElementById("nrUnit").value.trim()}); setNewRows(a); render(); }
 function delNewRow(i){ const a = newRows(); a.splice(i,1); setNewRows(a); render(); }
@@ -669,7 +668,9 @@ async function stockXlsx(){
 }
 function printStock(){
   const t = stockTable(), grps = [...new Set(t.map(r=>r[0]))];
-  document.getElementById("printArea").innerHTML = `<div class="sheet"><h1>${esc(stockTitle())}</h1><div class="meta">数えた日：<span></span>数えた人：<span></span>確認：<span></span></div>` +
+  let pa = document.getElementById("printSheet");
+  if(!pa){ pa = document.createElement("div"); pa.id = "printSheet"; document.body.appendChild(pa); }  // .app の外に置く（印刷では .app を隠すため）
+  pa.innerHTML = `<div class="sheet"><h1>${esc(stockTitle())}</h1><div class="meta">数えた日：<span></span>数えた人：<span></span>確認：<span></span></div>` +
     grps.map(g=>`<h2>${esc(g)}</h2><table><colgroup><col style="width:40%"><col style="width:14%"><col style="width:11%"><col style="width:11%"><col style="width:6%"><col style="width:5%"><col></colgroup><tr><th>品名</th><th>保管場所</th><th class="r">前回</th><th>今回の数</th><th>単位</th><th>ﾚｼﾋﾟ</th><th>メモ</th></tr>${t.filter(r=>r[0]===g).map(r=>`<tr${r[1]?"":' class="blank"'}><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="r">${esc(r[3])}</td><td class="w"></td><td>${esc(r[5])}</td><td class="c">${r[6]}</td><td></td></tr>`).join("")}</table>`).join("") + `</div>`;
   setTimeout(()=>window.print(), 50);
 }
