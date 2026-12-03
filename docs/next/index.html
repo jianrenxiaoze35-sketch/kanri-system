@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商品管理 NEXT</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--ink:#16233a;--sub:#5f6b7f;--line:#dde4ee;--main:#1f5fbf;--main-d:#123a78;--main-dd:#0c2a5a;--soft:#e7effb;--ok:#1d7a4c;--ok-bg:#e6f4ec;--warn:#9a5b00;--warn-bg:#fff3dc;--bad:#b3261e;--bad-bg:#fdeceb;--ch:#fff6c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+nav{width:228px;background:linear-gradient(180deg,var(--main-d),var(--main-dd));color:#fff;flex-shrink:0;padding:16px 0 24px;position:sticky;top:0;height:100vh;overflow:auto}
+nav .brand{margin:0 18px 4px;font-size:18px;display:flex;align-items:baseline;gap:6px}
+nav .brand span{font-size:11px;background:#fff;color:var(--main-d);border-radius:4px;padding:0 6px;font-weight:700}
+nav .who{font-size:11px;opacity:.8;margin:0 18px 8px;line-height:1.8}
+nav .who button{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:4px;font-size:11px;padding:0 6px;margin-left:4px}
+nav .grp{font-size:11px;opacity:.6;margin:14px 18px 2px;letter-spacing:.08em}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 18px;color:#fff;text-decoration:none;cursor:pointer;font-size:14.5px;border-left:3px solid transparent}
+nav a:hover{background:rgba(255,255,255,.08)}
+nav a.on{background:rgba(255,255,255,.16);font-weight:700;border-left-color:#8fc0ff}
+nav a .ic{width:20px;text-align:center}
+nav a .n{margin-left:auto;background:#ff9f43;color:#2b1700;border-radius:99px;font-size:11px;padding:0 7px;font-weight:700}
+main{flex:1;min-width:0;padding:22px 28px 90px}
+.phead h2{margin:0;font-size:22px;color:var(--main-d)}
+.lead{color:var(--sub);margin:4px 0 14px;font-size:13px}
+.sub{color:var(--sub);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(18,58,120,.04)}
+.ctitle{font-weight:700;margin-bottom:8px;color:var(--main-d)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.tiles.sm{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:3px solid var(--main)}
+.tile span{display:block;font-size:12px;color:var(--sub)}.tile b{font-size:24px;color:var(--main-d)}.tile b small{font-size:12px;margin-left:2px;color:var(--sub);font-weight:400}.tile em{display:block;font-style:normal;font-size:12px;color:var(--sub)}
+.todo{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.todo:last-child{border-bottom:0}
+.todo i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px;flex-shrink:0}
+.todo.ok i{background:var(--ok-bg);color:var(--ok)}.todo.warn i{background:var(--warn-bg);color:var(--warn)}.todo.bad i{background:var(--bad-bg);color:var(--bad)}
+.todo button{margin-left:auto}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.flow div{background:var(--soft);border-radius:10px;padding:8px 12px}.flow div b{display:block;color:var(--main-d)}.flow div span{font-size:12px;color:var(--sub)}.flow i{color:var(--main);font-style:normal;font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--main);background:#fff;color:var(--main);border-radius:8px;padding:6px 12px;font-size:13px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn:hover{background:var(--soft)}.btn.primary{background:var(--main);color:#fff}.btn.primary:hover{background:var(--main-d)}.btn.ghost{border-color:var(--line);color:var(--sub)}.btn.sm{padding:3px 10px;font-size:12.5px}.btn:disabled{opacity:.45;cursor:default}
+.lk{color:var(--main);cursor:pointer;font-weight:600;text-decoration:none}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.toolbar .sp,.row-r .sp{flex:1}
+input.q,select,textarea{padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input.q{flex:1;min-width:200px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:12px;overflow-x:auto}
+.tab{border:0;background:transparent;padding:9px 14px;color:var(--sub);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab.on{color:var(--main-d);font-weight:700;border-bottom-color:var(--main)}
+.tab .dot{background:#ffcf33;color:#3a2a00;border-radius:99px;font-size:11px;padding:0 6px;margin-left:4px}
+.gridwrap{overflow:auto;max-height:calc(100vh - 290px);background:#fff;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse}
+.grid th{position:sticky;top:0;background:#f5f8fd;text-align:left;color:var(--sub);font-weight:600;font-size:12px;border-bottom:1px solid var(--line);padding:7px 8px;z-index:1}
+.grid td{border-bottom:1px solid #edf1f6;padding:4px 8px;vertical-align:middle}
+.grid td input,.grid td select{width:100%;border:1px solid transparent;background:transparent;padding:5px 6px;border-radius:6px}
+.grid td input:hover{border-color:var(--line)}.grid td input:focus{border-color:var(--main);background:#fff;outline:0}
+.grid td.ch{background:var(--ch)}.grid tr.new td{background:#eef6ff}
+.grid td.r,.grid th.r,.r{text-align:right}.c{text-align:center}.nw{white-space:nowrap}.grid td.sm{font-size:12.5px}
+.grid td.r input{text-align:right}
+.x{border:0;background:transparent;color:#a0a8b6;font-size:16px}.x:hover{color:var(--bad)}
+.badin{color:var(--bad)}
+.savebar{position:fixed;left:228px;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 28px;display:flex;gap:10px;align-items:center;justify-content:flex-end;color:var(--sub);z-index:5}
+.savebar span{margin-right:auto}.savebar.on{background:#fffbe6;border-top-color:#f2d36b;color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(12,42,90,.35);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.mbox{background:#fff;border-radius:14px;padding:18px 20px;width:620px;max-width:100%;max-height:80vh;overflow:auto}
+.mbox h3{margin:0 0 8px;color:var(--main-d)}.chg{margin:0 0 12px;padding-left:18px;font-size:13px}
+.row-r{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.split{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:14px;align-items:start}.split.wide{grid-template-columns:1fr 300px}
+.list{background:#fff;border:1px solid var(--line);border-radius:10px;max-height:calc(100vh - 380px);overflow:auto;margin-top:8px}
+.row{padding:8px 12px;border-bottom:1px solid #edf1f6;cursor:pointer;display:flex;gap:8px;align-items:center}.row:hover{background:#f6f9fe}.row.on{background:var(--soft)}.row .r{margin-left:auto}
+.detail{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:sticky;top:16px}
+.detail h3{margin:0 0 2px;color:var(--main-d)}
+.empty{color:var(--sub);padding:24px;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;font-size:12.5px}
+.chip button{border:0;background:transparent;color:#99a3b3;padding:0 0 0 2px}.chip.pick{cursor:pointer}.chip.pick:hover{border-color:var(--main);color:var(--main)}
+.optin{border:1px dashed var(--line);border-radius:99px;padding:3px 10px;width:120px}
+.fld{display:flex;gap:10px;align-items:center;margin:6px 0}.fld span{width:110px;color:var(--sub);font-size:13px}.fld input{padding:6px 10px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+.pill{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--main-d)}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.warnbox{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;margin-top:8px}
+.okbox{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:8px 12px;margin-top:8px}
+/* レジ締め */
+.datebar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.stepper{display:flex;list-style:none;padding:0;margin:0 0 14px;gap:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stepper li{flex:1;display:flex;align-items:center;gap:8px;padding:10px 14px;color:var(--sub);font-size:13.5px;border-right:1px solid var(--line);position:relative}
+.stepper li:last-child{border-right:0}
+.stepper li i{width:24px;height:24px;border-radius:50%;background:#e9eef5;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:12px;flex-shrink:0}
+.stepper li.done{color:var(--ok)}.stepper li.done i{background:var(--ok);color:#fff}
+.stepper li.now{color:var(--main-d);font-weight:700;background:var(--soft)}.stepper li.now i{background:var(--main);color:#fff}
+.stp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;border-left:4px solid #cfd8e5}
+.stp.now{border-left-color:var(--main);box-shadow:0 2px 10px rgba(31,95,191,.10)}.stp.done{border-left-color:var(--ok)}
+.stp h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px;color:var(--main-d)}
+.stp h3 i{width:24px;height:24px;border-radius:50%;background:var(--main);color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.stp.done h3 i{background:var(--ok)}
+.regs{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.reg{flex:1;min-width:300px;max-width:440px}
+.grid.cash td input{text-align:right;border:1px solid var(--line);background:#fff;width:90px;margin-left:auto;display:block}
+.more{margin-top:8px}.more summary{cursor:pointer;color:var(--main);font-size:13px}
+.calc{margin-top:12px;background:#f6f9fe;border-radius:12px;padding:10px 12px}
+.eq{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:6px 0}
+.eq div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:140px}.eq div span{display:block;font-size:11.5px;color:var(--sub)}.eq div b{font-size:18px}.eq div em{font-style:normal;font-size:12px;margin-left:6px}
+.eq i{align-self:center;font-style:normal;font-weight:700;color:var(--main);font-size:18px}
+.eq .hl{border-color:var(--main);background:var(--soft)}.eq .okv{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}.eq .badv{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+/* 在庫 */
+.newrow{display:flex;gap:6px;flex-wrap:wrap}.newrow input{padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+#printArea{display:none}
+/* AI */
+.aibox{background:#fff;border:2px solid var(--main);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.aibox textarea{width:100%;border:0;resize:vertical;font-size:15px;padding:4px;outline:0}
+.hit{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid #edf1f6;cursor:pointer}.hit:hover{background:#f6f9fe}.hit .go{margin-left:auto;color:var(--main);font-size:12.5px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.op{display:flex;justify-content:space-between;background:var(--soft);border-radius:8px;padding:8px 12px;color:var(--main-d);cursor:pointer;font-size:13.5px}.op:hover{background:#d9e6fa}
+#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:var(--main-dd);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
+#toast.show{opacity:1}#toast.bad{background:var(--bad)}
+.gate{position:fixed;inset:0;background:linear-gradient(160deg,var(--main-d),var(--main-dd));display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.gate form,.gate .box{background:#fff;border-radius:14px;padding:24px 26px;width:370px;max-width:100%}
+.gate h3{margin:0 0 6px;color:var(--main-d)}
+.gate input,.gate select{width:100%;padding:10px;font-size:15px;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.gate .go{width:100%;padding:11px;background:var(--main);color:#fff;border:0;border-radius:8px;margin-top:8px}
+.gate .err{color:var(--bad);font-size:12px;min-height:18px}.gate .hint{color:var(--sub);font-size:12px}
+@media (max-width:860px){
+ .app{flex-direction:column}
+ nav{width:100%;height:auto;position:sticky;top:0;z-index:6;display:flex;overflow-x:auto;padding:0;white-space:nowrap}
+ nav .brand,nav .who,nav .grp{display:none}
+ nav a{padding:12px 14px;border-left:0;border-bottom:3px solid transparent}nav a.on{border-bottom-color:#8fc0ff}
+ main{padding:14px 16px 90px}
+ .split,.split.wide{grid-template-columns:1fr}.detail{position:static}
+ .savebar{left:0;padding:10px 16px}
+ .stepper{flex-direction:column}.stepper li{border-right:0;border-bottom:1px solid var(--line)}
+ .gridwrap{max-height:none}
+}
+@media print{
+ @page{size:A4;margin:11mm}
+ body{background:#fff}
+ .app,.savebar,#toast,.gate,.modal{display:none !important}
+ #printArea{display:block !important}
+ .sheet{font-size:8.8pt;color:#111}
+ .sheet h1{font-size:14pt;margin:0 0 2mm;color:#123a78}
+ .sheet .meta{display:flex;gap:6mm;margin-bottom:3mm}.sheet .meta span{display:inline-block;border-bottom:.3mm solid #888;min-width:32mm}
+ .sheet h2{font-size:10pt;margin:3.5mm 0 1.2mm;padding-left:2mm;border-left:3px solid #1f5fbf;break-after:avoid}
+ .sheet table{table-layout:fixed}.sheet tr{break-inside:avoid}
+ .sheet th{background:#1f5fbf !important;color:#fff;font-weight:400;padding:1mm 1.3mm;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sheet td{border-bottom:.25mm solid #c9d3e3;padding:1mm 1.3mm;height:5.4mm}
+ .sheet td.w{border-left:.3mm solid #8aa0c4;border-right:.3mm solid #8aa0c4}
+ .sheet tr.blank td{height:7.5mm}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" style="display:none">
+ <nav id="nav"></nav>
+ <main id="main"></main>
+</div>
+<div class="gate" id="gate"><div class="box"><h3>商品管理 NEXT</h3><div class="hint">読み込み中…</div></div></div>
+<script>
+/* =====================================================================
+   商品管理 NEXT v1（2026-12-03）
+   今の商品管理（kanri-system の index.html）と同じ保存先（スプレッドシート「商品管理システム データ」の kv シート）を、
+   同じ GAS の入口（load / ping / put）で読み書きする、並走用のアプリ。
+   ・合言葉・氏名・暗証番号は今のアプリと同じ。
+   ・保存は今のアプリと同じ put。読んだときの版（baseVer）を付けて送り、別の画面が先に書いていたら保存せずに止める。
+   ・データの形（キーごとの JSON）とキーの名前は今のアプリと同じ。
+   ・画面：ホーム／レジ締め（4段・自動計算）／在庫・棚卸（A4・Excel・CSV）／マスタ管理（全マスタ一括）／請求書（ドライブの目次）／AI入口
+   ===================================================================== */
+const API_URL = "https://script.google.com/macros/s/AKfycbzHLwuhJxkL0l9MLwo8gy9jLxHaPqQqH4UXimT1Kklgi4jziBkiSWx-6YQZxoLXVqcWLg/exec";
+const PASS_KEY = "kanri_pass_v1";           // 今のアプリと同じ名前（サイトが違うので中身は別に覚える）
+const SESSION_KEY = "kanri_next_session_v1"; // ログインはこのアプリ専用（今のアプリのログインには触らない）
+const DEPTS = [{id:"craft",name:"クラフトビール事業部"},{id:"shop",name:"売店"},{id:"eigyo",name:"営業"},{id:"ec",name:"EC"}];
+const DEFAULT_DEPT = "craft";
+const SHARED_KEYS = ["app_accounts_v1"];
+const TAB_ID = "next-" + Date.now().toString(36);
+
+const KV = new Map();      // 実キー → 文字列
+const VER = new Map();     // 実キー → 版（保存を足すときの baseVer）
+let LOADED_AT = null, account = null, dept = DEFAULT_DEPT;
+
+/* ---------- GAS ---------- */
+function getPass(){ try{ return localStorage.getItem(PASS_KEY) || ""; }catch(e){ return ""; } }
+async function api(action, body, pass){
+  const payload = Object.assign({}, body||{}, {action, pass: pass !== undefined ? pass : getPass(), tab: TAB_ID});
+  for(let i=0;;i++){
+    try{
+      const res = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
+      if(!res.ok) throw {code:"unavailable", message:"HTTP " + res.status};
+      const j = await res.json();
+      if(j.action !== action || j.error === "not_post") throw {code:"unavailable", message:"届きませんでした"};
+      if(!j.ok) throw {code: j.error || "server_error", message: j.message || j.error};
+      return j;
+    }catch(err){
+      if(err && err.code && err.code !== "unavailable" && err.code !== "server_error") throw err;
+      if(i >= 2) throw err;
+      await new Promise(r=>setTimeout(r, 1500*(i+1)));
+    }
+  }
+}
+async function decode(enc, d){
+  if(enc !== "gz") return d;
+  const bin = atob(d); const buf = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
+  return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+function realKey(k){ return (dept === DEFAULT_DEPT || SHARED_KEYS.includes(k)) ? k : `dept:${dept}:${k}`; }
+function getJSON(k, def){ const v = KV.get(realKey(k)); if(v == null) return def; try{ return JSON.parse(v); }catch(e){ return def; } }
+
+/* ---------- 入口（合言葉 → 部門・氏名・暗証番号） ---------- */
+const gate = document.getElementById("gate");
+function gateHTML(h){ gate.style.display = "flex"; gate.innerHTML = h; }
+function askPass(msg){
+  return new Promise(resolve=>{
+    gateHTML(`<form><h3>商品管理 NEXT</h3><div class="hint">今の商品管理と同じ合言葉です。この端末では次回から入力不要です。</div>
+      <input type="password" placeholder="合言葉" autocomplete="current-password"><div class="err">${msg||""}</div><button class="go" type="submit">開く</button></form>`);
+    const f = gate.querySelector("form"), inp = f.querySelector("input");
+    inp.focus();
+    f.onsubmit = async e=>{
+      e.preventDefault();
+      const p = inp.value.trim(); if(!p) return;
+      f.querySelector(".err").textContent = "確認中…";
+      try{ await api("ping", {}, p); try{ localStorage.setItem(PASS_KEY, p); }catch(_){} resolve(); }
+      catch(err){ f.querySelector(".err").textContent = err && err.code === "bad_pass" ? "合言葉が違います。" : "接続できませんでした。"; }
+    };
+  });
+}
+async function pinHash(id, pin){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`kanri-pin:${id}:${pin}`));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function login(){
+  const accounts = (()=>{ try{ return JSON.parse(KV.get("app_accounts_v1") || "[]"); }catch(e){ return []; } })();
+  if(!accounts.length) return Promise.resolve(null);
+  try{
+    const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    const a = s && accounts.find(x=>x.id === s.accountId);
+    if(a && (a.deptIds||[]).includes(s.deptId)){ dept = s.deptId; return Promise.resolve(a); }
+  }catch(e){}
+  return new Promise(resolve=>{
+    gateHTML(`<form><h3>商品管理 NEXT</h3><div class="hint">今の商品管理と同じ氏名・暗証番号です。</div>
+      <select id="gDept">${DEPTS.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select>
+      <select id="gName"></select><input type="password" id="gPin" inputmode="numeric" placeholder="暗証番号">
+      <div class="err"></div><button class="go" type="submit">入る</button></form>`);
+    const f = gate.querySelector("form"), sd = f.querySelector("#gDept"), sn = f.querySelector("#gName");
+    const fill = ()=>{ sn.innerHTML = accounts.filter(a=>(a.deptIds||[]).includes(sd.value)).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join(""); };
+    sd.onchange = fill; fill();
+    f.onsubmit = async e=>{
+      e.preventDefault();
+      const a = accounts.find(x=>x.id === sn.value); if(!a) return;
+      if(await pinHash(a.id, f.querySelector("#gPin").value) !== a.pinHash){ f.querySelector(".err").textContent = "暗証番号が違います。"; return; }
+      dept = sd.value;
+      try{ sessionStorage.setItem(SESSION_KEY, JSON.stringify({accountId:a.id, deptId:dept})); }catch(_){}
+      resolve(a);
+    };
+  });
+}
+function logout(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){} location.reload(); }
+async function boot(){
+  if(!getPass()) await askPass("");
+  else { try{ await api("ping"); }catch(err){ if(err && err.code === "bad_pass"){ try{ localStorage.removeItem(PASS_KEY); }catch(_){} await askPass("合言葉が変わっています。"); } else { gateHTML(`<div class="box"><h3>接続できませんでした</h3><div class="hint">通信を確かめて、開き直してください。</div></div>`); return; } } }
+  gateHTML(`<div class="box"><h3>商品管理 NEXT</h3><div class="hint">データを読み込み中…</div></div>`);
+  const res = await api("load");
+  for(const it of res.items || []){ try{ KV.set(it.k, await decode(it.enc, it.d)); VER.set(it.k, it.ver); }catch(e){ console.warn("読めなかった", it.k); } }
+  LOADED_AT = new Date();
+  account = await login();
+  gate.style.display = "none";
+  document.getElementById("app").style.display = "";
+  prepare(); go(location.hash.slice(1) || "home");
+}
+
+/* ---------- データの準備（今のアプリと同じ計算） ---------- */
+let P = [], M = [], R = [], PUR = [], SALES = [], ATT = [], TANA = [], SUBMIT = {};
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const yen = v => v==null||isNaN(v) ? "—" : Math.round(v).toLocaleString("ja-JP")+"円";
+const yen1 = v => v==null||isNaN(v) ? "—" : (Math.abs(v)<10 ? v.toFixed(2) : Math.round(v).toLocaleString("ja-JP"))+"円";
+const levelUnit = (o, lv)=> lv === "大" ? o.lotUnit : lv === "中" ? o.midUnit : o.unit;
+const levelNone = (o, lv)=> String(levelUnit(o, lv) || "").trim() === "なし";
+function unitSmallPer(o, lv){
+  const num = (v, l)=> (!levelNone(o, l) && parseFloat(v) > 0) ? parseFloat(v) : 1;
+  const s = num(o.packQty, "小"), m = num(o.lotQty, "中"), L = num(o.largeQty, "大");
+  return lv === "大" ? s*m : lv === "中" ? s : 1;
+}
+function itemLevel(it, m){ const lv = ["大","中","なし"].includes(it.usageLevel) ? it.usageLevel : "小"; return (lv !== "なし" && levelNone(m, lv)) ? "なし" : lv; }
+const byM = {}; let recFor = {};
+function unitPrice(m, seen){
+  const r = recFor["material:" + m.id];
+  const qty = parseFloat(m.packQty) || 0;
+  if(!qty) return null;
+  if(r && !(seen||new Set()).has(m.id)){ const s = new Set(seen||[]); s.add(m.id); const c = recipeCost(r, s); return c.total / qty; }
+  const p = parseFloat(m.packPrice); return isNaN(p) ? null : p / qty;   // 仕入れの「その他経費按分」は、仕入れが入ったら足す
+}
+function recipeCost(r, seen){
+  let total = 0, missing = 0, noPrice = 0; const lines = [];
+  (r.items||[]).forEach(it=>{
+    const m = byM[it.materialId];
+    if(!m){ missing++; lines.push({it, m:null, sub:null}); return; }
+    const up = unitPrice(m, seen);
+    const use = (parseFloat(it.usage)||0) * unitSmallPer(m, itemLevel(it, m));
+    if(up == null || !up){ noPrice++; lines.push({it, m, up, sub:null}); return; }
+    const sub = up * use; total += sub; lines.push({it, m, up, sub, lv:itemLevel(it, m)});
+  });
+  return {total, missing, noPrice, lines};
+}
+function prepare(){
+  P = getJSON("product_master_data_v1", []); M = getJSON("material_master_data_v1", []); R = getJSON("recipe_master_data_v1", []);
+  PUR = getJSON("purchase_master_data_v1", []); SALES = getJSON("sales_master_data_v1", []); ATT = getJSON("labor_attendance_data_v1", []);
+  TANA = getJSON("inventory_stocktake_records_v1", []); SUBMIT = getJSON("regi_submitted_v1", {});
+  M.forEach(m=>byM[m.id] = m);
+  recFor = {}; R.forEach(r=>recFor[r.targetType + ":" + r.targetId] = r);
+  const used = {}; R.forEach(r=>(r.items||[]).forEach(it=>{ (used[it.materialId] ||= new Set()).add(r.targetType + ":" + r.targetId); }));
+  M.forEach(m=>{ m._up = unitPrice(m); m._used = [...(used[m.id]||[])]; });
+  P.forEach(p=>{
+    const r = recFor["product:" + p.id];
+    p._rc = r ? recipeCost(r) : null;
+    const price = parseFloat(p.retailPrice);
+    p._ratio = (p._rc && p._rc.total && price) ? p._rc.total / price * 100 : null;   // 今のアプリと同じ「原価÷小売価格(税抜)」
+    p._state = !r ? "norecipe" : (p._rc.missing || p._rc.noPrice) ? "partial" : (p._ratio != null && p._ratio > 100) ? "suspect" : "ok";
+  });
+}
+
+function latest(arr, f){ let x = ""; (arr||[]).forEach(a=>{ const v = String(f(a)||"").replace(/\//g,"-"); if(v > x) x = v; }); return x; }
+function daysAgo(iso){ if(!iso) return null; const d = new Date(iso.slice(0,10) + "T00:00:00"); return isNaN(d) ? null : Math.floor((Date.now() - d) / 86400000); }
+const num = v => { const n = parseFloat(String(v==null?"":v).replace(/,/g,"")); return isNaN(n) ? 0 : n; };
+const yenS = v => Math.round(v).toLocaleString("ja-JP");
+
+/* ---------- 保存（今のアプリと同じ put。baseVer を付け、先にだれかが書いていたら止める） ---------- */
+const newVer = ()=> Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+async function encz(s){ const buf = new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); let b = ""; for(let i=0;i<buf.length;i+=0x8000) b += String.fromCharCode.apply(null, buf.subarray(i, i+0x8000)); return btoa(b); }
+async function saveKey(k, value, sum){
+  const rk = realKey(k), ver = newVer();
+  const j = await api("put", {items:[{k:rk, ver, enc:"gz", d: await encz(JSON.stringify(value)), baseVer: VER.has(rk) ? VER.get(rk) : null, sum}], force:false, who:{name: account ? account.name : "商品管理NEXT", dept}});
+  if(j.conflicts && j.conflicts.length) throw {code:"conflict", message:"読み込んだあとに、別の画面が同じデータを保存しました。右上の「読み直す」を押してから、もう一度直してください。"};
+  KV.set(rk, JSON.stringify(value)); VER.set(rk, ver);
+  prepare();
+}
+let TOAST = null;
+function toast(msg, bad){ TOAST = {msg, bad}; renderToast(); clearTimeout(toast.t); toast.t = setTimeout(()=>{ TOAST=null; renderToast(); }, 4500); }
+function renderToast(){ let el = document.getElementById("toast"); if(!el){ el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); } el.className = TOAST ? (TOAST.bad ? "show bad" : "show") : ""; el.textContent = TOAST ? TOAST.msg : ""; }
+async function reloadAll(){
+  const res = await api("load");
+  KV.clear(); VER.clear();
+  for(const it of res.items || []){ try{ KV.set(it.k, await decode(it.enc, it.d)); VER.set(it.k, it.ver); }catch(e){} }
+  LOADED_AT = new Date(); DRAFT = {}; prepare(); renderNav(); render(); toast("最新のデータを読み直しました");
+}
+
+/* ---------- 画面の骨組み ---------- */
+const MENU = [
+  {grp:"", items:[["home","🏠","ホーム"]]},
+  {grp:"毎日", items:[["regi","🧮","レジ締め"],["stock","📦","在庫・棚卸"]]},
+  {grp:"そろえる", items:[["master","🗂️","マスタ管理"],["invoice","🧾","請求書"]]},
+  {grp:"たずねる", items:[["ai","✨","AI入口"]]}
+];
+let page = "home";
+const st = {mt:"products", mq:"", mSel:null, rSel:null, rq:"", regiDate:null, regiOpen:{}, iMonth:"all", iq:"", iType:"all", sDept:"レストラン", sAll:false, sBlank:12, sq:"", aiq:""};
+let DRAFT = {};       // マスタの書きかけ（キー → 配列/オブジェクト）
+function go(p, patch){ page = p; Object.assign(st, patch||{}); try{ history.replaceState(null, "", "#" + p); }catch(e){} renderNav(); render(); window.scrollTo(0,0); }
+function renderNav(){
+  const deptName = (DEPTS.find(d=>d.id===dept)||{}).name || dept;
+  const badge = {home: homeTodo().filter(t=>t.mk!=="ok").length, regi: regiPending().length};
+  document.getElementById("nav").innerHTML = `<div class="brand"><b>商品管理</b><span>NEXT</span></div>
+   <div class="who">${account ? esc(account.name) + "・" : ""}${esc(deptName)}${account ? `<button onclick="logout()">切替</button>` : ""}<br>読み込み ${LOADED_AT ? LOADED_AT.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}) : ""} <button onclick="reloadAll()">読み直す</button></div>` +
+   MENU.map(g=>(g.grp?`<div class="grp">${g.grp}</div>`:"") + g.items.map(([p,ic,l])=>`<a class="${p===page?"on":""}" data-p="${p}"><span class="ic">${ic}</span>${l}${badge[p]?`<span class="n">${badge[p]}</span>`:""}</a>`).join("")).join("") +
+   `<div class="grp">ほか</div><a href="https://jianrenxiaoze35-sketch.github.io/kanri-system/" target="_blank" rel="noopener"><span class="ic">↗</span>今の商品管理</a>`;
+  document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>go(a.dataset.p));
+}
+function render(){
+  const el = document.getElementById("main");
+  const f = {home:homeHTML, master:masterHTML, regi:regiHTML, stock:stockHTML, invoice:invoiceHTML, ai:aiHTML}[page] || homeHTML;
+  el.innerHTML = f();
+  bind();
+}
+const L = (p, t, patch)=>`<a class="lk" onclick='go(${JSON.stringify(p)}, ${JSON.stringify(patch||{})})'>${t}</a>`;
+const head = (t, lead)=>`<div class="phead"><h2>${t}</h2>${lead?`<p class="lead">${lead}</p>`:""}</div>`;
+
+/* ---------- ホーム ---------- */
+function regiDates(){
+  const pre = realKey("regi_sales_v1_"); const out = [];
+  for(const k of KV.keys()) if(k.startsWith(pre)){ const d = k.slice(pre.length); if(/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today()) out.push(d); }
+  return out.sort();
+}
+function regiPending(){ const from = new Date(Date.now() - 30*86400000).toISOString().slice(0,10); return regiDates().filter(d=>d >= from && !(SUBMIT[d] && SUBMIT[d].submitted)); }
+function homeTodo(){
+  const t = [];
+  const pend = regiPending();
+  t.push({mk: pend.length ? "warn" : "ok", t:"レジ締め", s: pend.length ? `提出していない日が ${pend.length}日（${pend.slice(-3).join("・")}）` : "直近の日はすべて提出済みです", p:"regi"});
+  const nore = P.filter(p=>p._state==="norecipe").length, part = P.filter(p=>p._state==="partial").length, sus = P.filter(p=>p._state==="suspect").length;
+  t.push({mk: nore ? "warn" : "ok", t:"レシピ", s: nore ? `レシピの無い商品 ${nore}件（全${P.length}件）。原価0円で計算されます` : "全商品にレシピがあります", p:"master", patch:{mt:"recipes"}});
+  if(part) t.push({mk:"warn", t:"レシピの一部がつながっていない", s:`${part}件。見つからない品目や、価格の無い品目があります`, p:"master", patch:{mt:"recipes"}});
+  if(sus) t.push({mk:"bad", t:"原価率が100%をこえる商品", s:`${sus}件。原料の価格(中)に箱の値段が入っている疑い`, p:"master", patch:{mt:"products"}});
+  const noPrice = M.filter(m=>["原料","資材","仕込み"].includes(m.bunrui) && m._used.length && m._up == null).length;
+  if(noPrice) t.push({mk:"warn", t:"レシピで使うのに価格が無い原料", s:`${noPrice}件`, p:"master", patch:{mt:"materials"}});
+  const lt = latest(TANA, r=>r.month);
+  t.push({mk: lt ? "ok" : "warn", t:"棚卸", s: lt ? `最後に確定した棚卸：${lt}` : "確定した棚卸がありません", p:"stock"});
+  return t;
+}
+function homeHTML(){
+  const todo = homeTodo();
+  const d = regiDates().slice(-1)[0];
+  const s = d ? getJSON("regi_sales_v1_" + d, null) : null;
+  const tot = s && s.posSystemTotals && s.posSystemTotals.aggFinal || {cash:0, other:0};
+  const mk = {ok:"✓", warn:"!", bad:"!!"};
+  return head("ホーム", "今日やることと、止まっている所です。") +
+  `<div class="tiles">
+     <div class="tile"><span>最新のレジ日（${esc(d||"—")}）</span><b>${yenS(num(tot.cash)+num(tot.other))}<small>円</small></b><em>現金 ${yenS(num(tot.cash))}・その他 ${yenS(num(tot.other))}</em></div>
+     <div class="tile"><span>商品</span><b>${P.length}<small>件</small></b><em>レシピあり ${P.filter(p=>p._rc).length}件</em></div>
+     <div class="tile"><span>原料・資材</span><b>${M.length}<small>件</small></b><em>レシピで使用 ${M.filter(m=>m._used.length).length}件</em></div>
+     <div class="tile"><span>未提出のレジ締め</span><b>${regiPending().length}<small>日</small></b><em>この30日のうち</em></div>
+   </div>
+   <div class="card"><div class="ctitle">やること</div>${todo.map(x=>`<div class="todo ${x.mk}"><i>${mk[x.mk]}</i><div><b>${x.t}</b><div class="sub">${x.s}</div></div><button class="btn sm" onclick='go(${JSON.stringify(x.p)}, ${JSON.stringify(x.patch||{})})'>開く</button></div>`).join("")}</div>
+   <div class="card"><div class="ctitle">データの流れ</div><div class="flow">
+     <div><b>① マスタ</b><span>商品・原料・レシピ</span></div><i>→</i><div><b>② 仕入れ・請求書</b><span>原料の値段</span></div><i>→</i><div><b>③ 売る・締める</b><span>レジ締め</span></div><i>→</i><div><b>④ 在庫・棚卸</b><span>数と金額</span></div>
+   </div><div class="sub" style="margin-top:8px">どれかを直すと、後ろの数字（原価・原価率・粗利・在庫金額）が自動で変わります。</div></div>`;
+}
+
+/* ---------- マスタ管理（全マスタを一か所で・まとめて直す） ---------- */
+const OPTS = ()=> getJSON("product_master_options_v1", {}) || {};
+const MDEF = {
+  products:{k:"product_master_data_v1", label:"商品", cols:[["code","コード",90],["name","商品名",230],["department","部門",100,"department"],["category","分類",110,"category"],["retailPrice","小売(税抜)",90,"num"],["wholesalePrice","卸",80,"num"],["specialWholesalePrice","特別卸",80,"num"],["posSystem","レジ",80,"posSystem"],["displayOrder","並び",60,"num"]]},
+  materials:{k:"material_master_data_v1", label:"原料・資材", cols:[["name","品名",280],["department","部門",95,"department"],["bunrui","分類",80,"bunrui"],["subCategory","中分類",95,"category"],["unit","単位(小)",70,"unit"],["packQty","数(小)/中",75,"num"],["midUnit","単位(中)",70,"unitMid"],["packPrice","価格(中)",90,"num"],["supplier","仕入れ先",170,"supplier"],["status","状態",90,"status"]]},
+  recipes:{k:"recipe_master_data_v1", label:"レシピ"},
+  employees:{k:"labor_employees_data_v1", label:"従業員", cols:[["employeeNumber","番号",70],["name","氏名",150],["department","部署",130],["employmentType","雇用",90],["displayNo","表示順",70,"num"]]},
+  options:{k:"product_master_options_v1", label:"選択肢"},
+  regiset:{k:"regi_settings_v1", label:"レジ設定"}
+};
+function draftOf(t){ const k = MDEF[t].k; if(!DRAFT[k]) DRAFT[k] = {orig: JSON.stringify(getJSON(k, MDEF[t].cols||t==="recipes" ? [] : {})), val: getJSON(k, MDEF[t].cols||t==="recipes" ? [] : {})}; return DRAFT[k]; }
+function dirtyCount(t){
+  const k = MDEF[t].k, d = DRAFT[k]; if(!d) return 0;
+  if(!Array.isArray(d.val)) return d.orig === JSON.stringify(d.val) ? 0 : 1;
+  const o = JSON.parse(d.orig), om = new Map(o.map(x=>[x.id, JSON.stringify(x)])), nm = new Set(d.val.map(x=>x.id));
+  let n = 0; d.val.forEach(x=>{ if(om.get(x.id) !== JSON.stringify(x)) n++; }); o.forEach(x=>{ if(!nm.has(x.id)) n++; }); return n;
+}
+function changeList(t){
+  const k = MDEF[t].k, d = DRAFT[k]; if(!d || !Array.isArray(d.val)) return [];
+  const o = JSON.parse(d.orig), om = new Map(o.map(x=>[x.id, x])), nm = new Set(d.val.map(x=>x.id)), out = [];
+  const nameOf = x => x.name || (t==="recipes" ? recipeTitle(x) : x.id);
+  d.val.forEach(x=>{ const b = om.get(x.id); if(!b) out.push(`＋ 追加：${nameOf(x)}`); else if(JSON.stringify(b) !== JSON.stringify(x)){ const f = Object.keys(x).filter(kk=>!kk.startsWith("_") && JSON.stringify(b[kk]) !== JSON.stringify(x[kk])); out.push(`✎ ${nameOf(x)}：${f.map(kk=>kk==="items"?"中身":`${colLabel(t,kk)} ${b[kk]??""}→${x[kk]??""}`).join("、")}`); } });
+  o.forEach(x=>{ if(!nm.has(x.id)) out.push(`− 削除：${nameOf(x)}`); });
+  return out;
+}
+const colLabel = (t,k)=> ((MDEF[t].cols||[]).find(c=>c[0]===k)||[k,k])[1];
+const genId = ()=> Date.now().toString() + Math.random().toString(36).slice(2,7);
+let CONFIRM = null;
+function masterHTML(){
+  const tabs = Object.entries(MDEF).map(([t,d])=>{ const n = dirtyCount(t); return `<button class="tab ${st.mt===t?"on":""}" data-mt="${t}">${d.label}${n?`<span class="dot">${n}</span>`:""}</button>`; }).join("");
+  const t = st.mt, body = t==="recipes" ? recipeEditHTML() : t==="options" ? optionsHTML() : t==="regiset" ? regiSetHTML() : gridHTML(t);
+  const n = dirtyCount(t), ch = CONFIRM === t ? changeList(t) : null;
+  return head("マスタ管理", "全部のマスタをここで見て、まとめて直せます。直したら下の「保存」で1回に書きます（今の商品管理と同じ保存先）。") +
+   `<div class="tabs">${tabs}</div>${body}
+    <div class="savebar ${n?"on":""}"><span>${n ? `<b>${MDEF[t].label}</b> の変更 ${n}件（まだ保存していません）` : "変更はありません"}</span>
+     ${n?`<button class="btn ghost" onclick="discard('${t}')">元に戻す</button><button class="btn primary" onclick="CONFIRM='${t}';render()">保存する</button>`:""}</div>
+    ${ch ? `<div class="modal"><div class="mbox"><h3>${MDEF[t].label} を保存します</h3><ul class="chg">${ch.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join("")}${ch.length>40?`<li>ほか ${ch.length-40}件</li>`:""}</ul>${!Array.isArray(DRAFT[MDEF[t].k].val)?`<p class="sub">設定を丸ごと書きます。</p>`:""}<div class="row-r"><button class="btn ghost" onclick="CONFIRM=null;render()">やめる</button><button class="btn primary" id="doSave" onclick="doSave('${t}')">この内容で保存</button></div></div></div>` : ""}`;
+}
+function discard(t){ delete DRAFT[MDEF[t].k]; render(); }
+async function doSave(t){
+  const b = document.getElementById("doSave"); if(b){ b.disabled = true; b.textContent = "保存中…"; }
+  const d = DRAFT[MDEF[t].k];
+  try{
+    const val = Array.isArray(d.val) ? d.val.map(x=>{ const y = {}; Object.keys(x).forEach(k=>{ if(!k.startsWith("_")) y[k] = x[k]; }); return y; }) : d.val;
+    await saveKey(MDEF[t].k, val, `商品管理NEXT：${MDEF[t].label}を${changeList(t).length || 1}件直し`);
+    delete DRAFT[MDEF[t].k]; CONFIRM = null; renderNav(); render(); toast(`${MDEF[t].label} を保存しました`);
+  }catch(e){ CONFIRM = null; render(); toast(e.message || "保存できませんでした", true); }
+}
+function gridHTML(t){
+  const def = MDEF[t], d = draftOf(t), q = st.mq.toLowerCase(), opts = OPTS();
+  const rows = d.val.map((x,i)=>({x,i})).filter(({x})=>!q || def.cols.some(c=>String(x[c[0]]??"").toLowerCase().includes(q)));
+  const o = new Map(JSON.parse(d.orig).map(x=>[x.id, x]));
+  const lists = def.cols.filter(c=>c[3] && c[3]!=="num").map(c=>`<datalist id="dl_${c[3]}">${[...new Set([...(opts[c[3]]||[]), ...d.val.map(x=>x[c[0]]).filter(Boolean)])].map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`).join("");
+  const shown = rows.slice(0, 400);
+  return `<div class="toolbar"><input class="q" id="mq" placeholder="${def.label}の中を探す（名前・分類・仕入れ先など）" value="${esc(st.mq)}">
+     <button class="btn" onclick="addRow('${t}')">＋ 行を足す</button>
+     <button class="btn" onclick="exportCSV('${t}')">CSVに出す</button>
+     <label class="btn">CSVを取り込む<input type="file" accept=".csv,text/csv" hidden onchange="importCSV('${t}', this)"></label></div>
+   <div class="sub" style="margin:0 0 6px">${rows.length}件${rows.length>shown.length?`（先頭${shown.length}件を表示。探すで絞れます）`:""}。セルを直接書きかえられます。黄色は保存前の変更です。CSV は Excel で直して取り込めます（id が同じ行を上書き、id が空の行は追加）。</div>
+   ${lists}<div class="gridwrap"><table class="grid"><thead><tr>${def.cols.map(c=>`<th style="min-width:${c[2]}px">${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>
+   ${shown.map(({x,i})=>{ const b = o.get(x.id); return `<tr class="${!b?"new":""}">${def.cols.map(c=>{ const ch = b && JSON.stringify(b[c[0]]??"") !== JSON.stringify(x[c[0]]??""); return `<td class="${ch?"ch":""} ${c[3]==="num"?"r":""}"><input data-g="${t}" data-i="${i}" data-f="${c[0]}" ${c[3]==="num"?'inputmode="decimal"':""} ${c[3]&&c[3]!=="num"?`list="dl_${c[3]}"`:""} value="${esc(x[c[0]]??"")}"></td>`; }).join("")}<td><button class="x" title="この行を消す" onclick="delRow('${t}',${i})">×</button></td></tr>`; }).join("")}
+   </tbody></table></div>`;
+}
+function addRow(t){ const d = draftOf(t), x = {id: genId()}; MDEF[t].cols.forEach(c=>x[c[0]] = ""); if(t==="materials"){ x.department = st.sDept || ""; x.storageLocations = []; } d.val.unshift(x); st.mq = ""; render(); const el = document.querySelector('[data-g][data-i="0"]'); if(el) el.focus(); }
+function delRow(t, i){ draftOf(t).val.splice(i, 1); render(); }
+function setCell(t, i, f, v){ const def = MDEF[t], c = def.cols.find(c=>c[0]===f), x = draftOf(t).val[i]; if(!x) return; x[f] = c && c[3]==="num" ? (v==="" ? "" : num(v)) : v; }
+function csvEsc(v){ v = String(v==null?"":v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type: type || "text/csv"})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
+function exportCSV(t){ const def = MDEF[t], d = draftOf(t); const lines = [["id"].concat(def.cols.map(c=>c[1])).map(csvEsc).join(",")].concat(d.val.map(x=>[x.id].concat(def.cols.map(c=>x[c[0]])).map(csvEsc).join(","))); download(`${def.label}_${today()}.csv`, "﻿" + lines.join("\r\n")); }
+function parseCSV(s){ const rows = []; let r = [], f = "", q = false; s = s.replace(/^﻿/, ""); for(let i=0;i<s.length;i++){ const ch = s[i]; if(q){ if(ch === '"'){ if(s[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; } else if(ch === '"') q = true; else if(ch === ","){ r.push(f); f = ""; } else if(ch === "\n"){ r.push(f.replace(/\r$/,"")); rows.push(r); r = []; f = ""; } else f += ch; } if(f || r.length){ r.push(f); rows.push(r); } return rows.filter(x=>x.some(v=>v!=="")); }
+function importCSV(t, input){
+  const file = input.files[0]; if(!file) return;
+  file.text().then(s=>{
+    const rows = parseCSV(s), h = rows.shift(), def = MDEF[t], d = draftOf(t);
+    const idx = h.map(x=>x==="id" ? "id" : (def.cols.find(c=>c[1]===x||c[0]===x)||[])[0]);
+    let up = 0, add = 0;
+    rows.forEach(r=>{ const o = {}; idx.forEach((f,j)=>{ if(f) o[f] = r[j]; }); def.cols.forEach(c=>{ if(c[3]==="num" && o[c[0]]!==undefined && o[c[0]]!=="") o[c[0]] = num(o[c[0]]); });
+      const cur = o.id && d.val.find(x=>x.id===o.id);
+      if(cur){ Object.keys(o).forEach(f=>{ if(f!=="id") cur[f] = o[f]; }); up++; } else { o.id = o.id || genId(); d.val.push(o); add++; } });
+    toast(`取り込みました：上書き ${up}行・追加 ${add}行（まだ保存していません）`); render();
+  });
+}
+/* レシピ */
+const recipeTitle = r => { const t = r.targetType==="product" ? P.find(p=>p.id===r.targetId) : byM[r.targetId]; return (t ? t.name : r.targetId) + (r.targetType==="material" ? "（仕込み）" : ""); };
+function recipeEditHTML(){
+  const d = draftOf("recipes"), q = st.rq.toLowerCase();
+  const list = d.val.map((r,i)=>({r,i,t:recipeTitle(r)})).filter(x=>!q || x.t.toLowerCase().includes(q)).sort((a,b)=>a.t.localeCompare(b.t,"ja"));
+  const sel = d.val.find(r=>r.id===st.rSel);
+  const noR = P.filter(p=>!d.val.some(r=>r.targetType==="product" && r.targetId===p.id));
+  const mats = `<datalist id="dl_mat">${M.map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist>`;
+  let det = `<div class="empty">左からレシピを選ぶか、レシピの無い商品を下から選んで作ります。</div>`;
+  if(sel){
+    const si = d.val.indexOf(sel), rc = recipeCost(sel), tp = sel.targetType==="product" ? P.find(p=>p.id===sel.targetId) : null;
+    det = `<h3>${esc(recipeTitle(sel))}</h3><div class="sub">${tp ? `小売(税抜) ${yen(num(tp.retailPrice))}・原価 ${yen1(rc.total)}・原価率 ${tp.retailPrice ? (rc.total/num(tp.retailPrice)*100).toFixed(1)+"%" : "—"}` : `原価 ${yen1(rc.total)}`}（直すとすぐ計算し直します）</div>
+     <table class="grid" style="margin-top:8px"><thead><tr><th>使う品目</th><th class="r">量</th><th>単位</th><th class="r">小計</th><th></th></tr></thead><tbody>
+     ${(sel.items||[]).map((it,j)=>{ const m = byM[it.materialId], l = rc.lines[j]||{}; return `<tr><td><input list="dl_mat" data-ri="${si}" data-j="${j}" data-rf="mat" value="${esc(m?m.name:it.materialId)}" class="${m?"":"badin"}"></td><td class="r"><input data-ri="${si}" data-j="${j}" data-rf="usage" inputmode="decimal" value="${esc(it.usage)}" style="width:80px"></td><td><select data-ri="${si}" data-j="${j}" data-rf="lv">${["小","中","大"].map(v=>`<option ${ (it.usageLevel||"小")===v?"selected":""}>${v}</option>`).join("")}</select> <span class="sub">${m?esc(levelUnit(m, it.usageLevel||"小")||""):""}</span></td><td class="r">${l.sub!=null?yen1(l.sub):"—"}</td><td><button class="x" onclick="recDelLine(${si},${j})">×</button></td></tr>`; }).join("")}
+     </tbody></table><div class="row-r" style="justify-content:flex-start;margin-top:8px"><button class="btn" onclick="recAddLine(${si})">＋ 品目を足す</button><button class="btn ghost" onclick="recDel(${si})">このレシピを消す</button></div>`;
+  }
+  return `${mats}<div class="split"><div><input class="q" id="rq" placeholder="レシピを探す" value="${esc(st.rq)}"><div class="list">${list.map(x=>`<div class="row ${x.r.id===st.rSel?"on":""}" data-rsel="${esc(x.r.id)}"><div class="nm">${esc(x.t)}</div><div class="r sub">${(x.r.items||[]).length}品目</div></div>`).join("")}</div>
+    <div class="card" style="margin-top:10px"><div class="ctitle">レシピの無い商品（${noR.length}件）</div><select id="newRec"><option value="">選んで作る…</option>${noR.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></div></div>
+    <div class="detail">${det}</div></div>`;
+}
+function recAddLine(i){ const r = draftOf("recipes").val[i]; (r.items ||= []).push({materialId:"", usage:""}); render(); }
+function recDelLine(i,j){ draftOf("recipes").val[i].items.splice(j,1); prepareDraftRecipes(); render(); }
+function recDel(i){ draftOf("recipes").val.splice(i,1); st.rSel = null; render(); }
+function prepareDraftRecipes(){ const d = DRAFT["recipe_master_data_v1"]; if(!d) return; recFor = {}; d.val.forEach(r=>recFor[r.targetType + ":" + r.targetId] = r); }
+/* 選択肢 */
+function optionsHTML(){
+  const d = draftOf("options");
+  return `<div class="sub" style="margin-bottom:8px">各マスタのプルダウンに出る選択肢です。× で外し、右の欄に入れて Enter で足します。</div>` + Object.entries(d.val).map(([k,arr])=>Array.isArray(arr) ? `<div class="card"><div class="ctitle">${esc(k)}<span class="sub">（${arr.length}）</span></div><div class="chips">${arr.map((v,i)=>`<span class="chip">${esc(v)}<button onclick="optDel('${esc(k)}',${i})">×</button></span>`).join("")}<input class="optin" data-ok="${esc(k)}" placeholder="＋ 足す"></div></div>` : "").join("");
+}
+function optDel(k,i){ draftOf("options").val[k].splice(i,1); render(); }
+/* レジ設定 */
+const DENOMS = ["10000","5000","2000","1000","500","100","50","10","5","1"];
+const REGIS = ["レジ1","レジ2","レジ3","金庫"];
+function regiSetHTML(){
+  const d = draftOf("regiset").val, tpl = d.regiTheoryTemplate ||= {};
+  const f = (k,l,w)=>`<label class="fld"><span>${l}</span><input data-rs="${k}" value="${esc(d[k]||"")}" style="width:${w||320}px"></label>`;
+  return `<div class="card"><div class="ctitle">報告メール</div>${f("storeName","店の名前",220)}${f("email","宛先",420)}${f("cc","CC",420)}${f("subjectTemplate","件名のひな形",420)}</div>
+   <div class="card"><div class="ctitle">釣銭（毎朝レジに入れておく枚数）</div><div class="sub">レジ締めの「釣銭」はここから自動で入ります。合計 ${REGIS.map(r=>`${r} ${yenS(DENOMS.reduce((a,v)=>a+num((tpl[r]||{})[v])*v,0))}円`).join("・")}</div>
+   <div class="gridwrap"><table class="grid"><thead><tr><th>金種</th>${REGIS.map(r=>`<th class="r">${r}</th>`).join("")}</tr></thead><tbody>${DENOMS.map(v=>`<tr><td>${Number(v).toLocaleString()}円</td>${REGIS.map(r=>`<td class="r"><input data-tpl="${r}" data-v="${v}" inputmode="numeric" value="${esc((tpl[r]||{})[v]??"")}" style="width:70px"></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
+
+/* ---------- レジ締め（4段の流れ・計算はすべて自動） ---------- */
+function regiState(d){
+  const s = getJSON("regi_sales_v1_" + d, null) || {}, c = getJSON("regi_close_v1_" + d, null);
+  const tot = (s.posSystemTotals && s.posSystemTotals.aggFinal) || {cash:0, other:0};
+  const ch = (s.posSystemTotals && s.posSystemTotals.channelFinal) || {};
+  const tpl = (getJSON("regi_settings_v1", {})||{}).regiTheoryTemplate || {};
+  const close = c ? JSON.parse(JSON.stringify(c)) : {};
+  REGIS.forEach(r=>{ close[r] ||= {}; if(!close[r].theory || Object.values(close[r].theory).every(v=>v==null)) close[r].theory = JSON.parse(JSON.stringify(tpl[r]||{})); close[r].actual ||= {}; });
+  const used = REGIS.filter(r=>DENOMS.some(v=>num(close[r].theory[v]) || num(close[r].actual[v])));
+  const sum = o => DENOMS.reduce((a,v)=>a + num((o||{})[v])*Number(v), 0);
+  const theory = REGIS.reduce((a,r)=>a+sum(close[r].theory),0), actual = REGIS.reduce((a,r)=>a+sum(close[r].actual),0);
+  const unm = Object.entries(s.unmatchedItems||{}).filter(([k,v])=>num(v.amount)!==0);
+  const hasSales = !!(s.funfoSlips || s.smaregi || s.agg);
+  const counted = !!c && REGIS.some(r=>Object.keys((c[r]||{}).actual||{}).length);
+  const sub = SUBMIT[d] && SUBMIT[d].submitted;
+  const expect = theory + num(tot.cash);
+  return {s, c, close, tot, ch, used: used.length ? used : ["レジ1"], sum, theory, actual, expect, diff: actual - expect, unm, hasSales, counted, sub};
+}
+let REGI_EDIT = null;   // {date, close}
+function regiHTML(){
+  const dates = regiDates(); if(!dates.length) return head("レジ締め") + `<div class="empty">売上のデータがまだありません。</div>`;
+  const d = st.regiDate && dates.includes(st.regiDate) ? st.regiDate : (dates.includes(getJSON("regi_current_date_v1","")) ? getJSON("regi_current_date_v1","") : dates[dates.length-1]);
+  st.regiDate = d;
+  if(!REGI_EDIT || REGI_EDIT.date !== d) REGI_EDIT = {date:d, close: regiState(d).close, dirty:false};
+  const R = regiState(d); R.close = REGI_EDIT.close;
+  const actual = REGIS.reduce((a,r)=>a+R.sum(R.close[r].actual),0), theory = REGIS.reduce((a,r)=>a+R.sum(R.close[r].theory),0);
+  const expect = theory + num(R.tot.cash), diff = actual - expect;
+  const steps = [
+    {t:"売上を取り込む", done:R.hasSales},
+    {t:"売上を確かめる", done:R.hasSales && !R.unm.length},
+    {t:"現金を数える", done:R.counted && !REGI_EDIT.dirty},
+    {t:"提出する", done:!!R.sub}
+  ];
+  const cur = steps.findIndex(x=>!x.done);
+  const i = dates.indexOf(d);
+  const fmt = v => yenS(v) + "円";
+  const chRow = (k,l)=> R.ch[k] ? `<tr><td>${l}</td><td class="r">${fmt(num(R.ch[k].cash))}</td><td class="r">${fmt(num(R.ch[k].other))}</td></tr>` : "";
+  const regTable = r => `<div class="reg"><div class="ctitle">${r}<span class="sub">　数えた ${fmt(R.sum(R.close[r].actual))}・釣銭 ${fmt(R.sum(R.close[r].theory))}</span></div><table class="grid cash"><thead><tr><th>金種</th><th class="r">釣銭（自動）</th><th class="r">数えた枚数</th><th class="r">金額</th></tr></thead><tbody>${DENOMS.map(v=>`<tr><td>${Number(v).toLocaleString()}円</td><td class="r sub">${R.close[r].theory[v]??""}</td><td class="r"><input data-cash="${r}" data-v="${v}" inputmode="numeric" value="${esc(R.close[r].actual[v]??"")}"></td><td class="r" data-amt="${r}:${v}">${num(R.close[r].actual[v]) ? yenS(num(R.close[r].actual[v])*v) : ""}</td></tr>`).join("")}</tbody></table></div>`;
+  const others = REGIS.filter(r=>!R.used.includes(r));
+  return head("レジ締め", "上から順に進めます。計算はすべて自動です。押すボタンは「保存」と「提出」だけです。") +
+  `<div class="datebar"><button class="btn sm" ${i<=0?"disabled":""} onclick="REGI_EDIT=null;go('regi',{regiDate:'${dates[i-1]||""}'})">‹ 前の日</button><select id="regiDate">${dates.slice().reverse().map(x=>`<option ${x===d?"selected":""}>${x}</option>`).join("")}</select><button class="btn sm" ${i>=dates.length-1?"disabled":""} onclick="REGI_EDIT=null;go('regi',{regiDate:'${dates[i+1]||""}'})">次の日 ›</button>${R.sub?`<span class="pill ok">提出済み</span>`:`<span class="pill warn">未提出</span>`}</div>
+   <ol class="stepper">${steps.map((x,j)=>`<li class="${x.done?"done":j===cur?"now":""}"><i>${x.done?"✓":j+1}</i>${x.t}</li>`).join("")}</ol>
+
+   <section class="stp ${steps[0].done?"done":"now"}"><h3><i>1</i>売上を取り込む</h3>
+    ${R.hasSales ? `<div class="sub">funfo の伝票 ${(R.s.funfoSlips||[]).length||"—"}枚・スマレジ ${((R.s.smaregi||{}).rows||[]).length||"—"}行 を取り込み済みです。</div>` : `<div class="warnbox">まだ取り込んでいません。funfo・スマレジのファイルの取り込みは、今は今の商品管理の「レジ締め」で行います（次の版でここへ移します）。</div>`}</section>
+
+   <section class="stp ${steps[1].done?"done":steps[0].done?"now":""}"><h3><i>2</i>売上を確かめる</h3>
+    <div class="tiles sm"><div class="tile"><span>現金の売上</span><b>${yenS(num(R.tot.cash))}<small>円</small></b></div><div class="tile"><span>現金以外</span><b>${yenS(num(R.tot.other))}<small>円</small></b></div><div class="tile"><span>合計</span><b>${yenS(num(R.tot.cash)+num(R.tot.other))}<small>円</small></b></div></div>
+    <table class="grid" style="max-width:520px"><thead><tr><th>レジ</th><th class="r">現金</th><th class="r">現金以外</th></tr></thead><tbody>${chRow("funfo","funfo")}${chRow("smaregi","スマレジ")}${chRow("unclassified","どれでもない")}</tbody></table>
+    ${R.unm.length ? `<div class="warnbox">商品とつながっていない売上が ${R.unm.length}件あります（${R.unm.map(([k,v])=>esc(k)+" "+fmt(num(v.amount))).join("、")}）。今の商品管理のレジ締めでつないでください。</div>` : `<div class="okbox">すべての売上が商品とつながっています。</div>`}</section>
+
+   <section class="stp ${steps[2].done?"done":steps[1].done?"now":""}"><h3><i>3</i>現金を数える</h3>
+    <div class="sub">数えた枚数だけ入れます。釣銭と差額は自動です。</div>
+    <div class="regs">${R.used.map(regTable).join("")}</div>
+    ${others.length ? `<details class="more"><summary>${others.join("・")} も数える（ふだんは空）</summary><div class="regs">${others.map(regTable).join("")}</div></details>` : ""}
+    <div class="calc" id="calc">${calcHTML(theory, num(R.tot.cash), actual, diff)}</div>
+    <div class="row-r"><span class="sub" id="cashDirty">${REGI_EDIT.dirty ? "まだ保存していません" : R.counted ? "保存済み" : ""}</span><button class="btn primary" id="saveCash" onclick="saveCash()">数えた結果を保存</button></div></section>
+
+   <section class="stp ${steps[3].done?"done":steps[2].done?"now":""}"><h3><i>4</i>提出する</h3>
+    ${R.sub ? `<div class="okbox">提出済みです（${esc((SUBMIT[d].at||"").replace("T"," ").slice(0,16))}）。</div>` :
+     `<div class="sub">管理部へのメール（Excel 添付）は、今は今の商品管理から送ります。送ったら、ここで「提出済みにする」を押します。</div>`}
+    <div class="row-r"><button class="btn" onclick="copyMail()">報告メールの文を写す</button>${R.sub ? `<button class="btn ghost" onclick="setSubmitted(false)">提出済みを取り消す</button>` : `<button class="btn primary" onclick="setSubmitted(true)" ${Math.round(diff)!==0 && !REGI_EDIT.ackDiff ? "" : ""}>提出済みにする</button>`}</div></section>`;
+}
+function calcHTML(theory, cashSales, actual, diff){
+  const fmt = v => yenS(v) + "円";
+  return `<div class="eq"><div><span>釣銭</span><b>${fmt(theory)}</b></div><i>＋</i><div><span>現金の売上</span><b>${fmt(cashSales)}</b></div><i>＝</i><div class="hl"><span>レジにあるはずの現金</span><b>${fmt(theory+cashSales)}</b></div></div>
+   <div class="eq"><div><span>数えた現金</span><b>${fmt(actual)}</b></div><i>−</i><div><span>あるはずの現金</span><b>${fmt(theory+cashSales)}</b></div><i>＝</i><div class="${Math.round(diff)===0?"okv":"badv"}"><span>差額</span><b>${diff>0?"+":""}${fmt(diff)}</b><em>${Math.round(diff)===0?"ぴったり":diff>0?"多い":"足りない"}</em></div></div>`;
+}
+function recalcCash(){
+  const d = st.regiDate, R = regiState(d); R.close = REGI_EDIT.close;
+  const actual = REGIS.reduce((a,r)=>a+R.sum(R.close[r].actual),0), theory = REGIS.reduce((a,r)=>a+R.sum(R.close[r].theory),0);
+  document.getElementById("calc").innerHTML = calcHTML(theory, num(R.tot.cash), actual, actual - theory - num(R.tot.cash));
+  const cd = document.getElementById("cashDirty"); if(cd) cd.textContent = "まだ保存していません";
+}
+async function saveCash(){
+  const d = st.regiDate, R = regiState(d), b = document.getElementById("saveCash"); b.disabled = true; b.textContent = "保存中…";
+  const val = Object.assign({}, R.c || {}, REGI_EDIT.close);
+  val.posCash = {funfo: num((R.ch.funfo||{}).cash), smaregi: num((R.ch.smaregi||{}).cash)};
+  REGIS.forEach(r=>{ const a = {}; Object.entries(val[r].actual||{}).forEach(([k,v])=>{ if(v!=="" && v!=null) a[k] = num(v); }); val[r] = {theory: val[r].theory, actual: a}; });
+  try{ await saveKey("regi_close_v1_" + d, val, `商品管理NEXT：${d} の現金を保存`); REGI_EDIT = null; render(); toast(`${d} の現金を保存しました`); }
+  catch(e){ toast(e.message || "保存できませんでした", true); b.disabled = false; b.textContent = "数えた結果を保存"; }
+}
+async function setSubmitted(on){
+  const d = st.regiDate, cur = JSON.parse(JSON.stringify(getJSON("regi_submitted_v1", {})||{}));
+  cur[d] = on ? {submitted:true, at:new Date().toISOString()} : {submitted:false, at:new Date().toISOString()};
+  try{ await saveKey("regi_submitted_v1", cur, `商品管理NEXT：${d} を${on?"提出済み":"未提出"}に`); renderNav(); render(); toast(on ? `${d} を提出済みにしました` : "取り消しました"); }
+  catch(e){ toast(e.message || "保存できませんでした", true); }
+}
+function copyMail(){
+  const s = getJSON("regi_settings_v1", {})||{}, d = st.regiDate, R = regiState(d);
+  const fill = t => String(t||"").replace(/{{storeName}}/g, s.storeName||"").replace(/{{date}}/g, d).replace(/{{partner}}/g, s.partner||"");
+  const text = `宛先：${s.email||""}\n件名：${fill(s.subjectTemplate)}\n\n${fill(s.bodyTemplate)}\n\n現金売上 ${yenS(num(R.tot.cash))}円／現金以外 ${yenS(num(R.tot.other))}円／差額 ${yenS(R.diff)}円`;
+  navigator.clipboard.writeText(text).then(()=>toast("報告メールの文を写しました（貼り付けて使えます）"), ()=>toast("写せませんでした", true));
+}
+
+/* ---------- 在庫・棚卸（A4 PDF・Excel・CSV、新規品の手書き欄） ---------- */
+const NEWROW_KEY = "kanri_next_stock_newrows_v1";
+function stockRows(){
+  const last = (TANA||[]).filter(r=>r.items).sort((a,b)=>String(b.month).localeCompare(String(a.month)));
+  const prev = {}; last.slice(0,1).forEach(r=>r.items.forEach(it=>{ if(it.sourceType==="material") prev[it.sourceId] = (prev[it.sourceId]||0) + num(it.aggregateActual ?? it.actual); }));
+  const ms = M.filter(m=>(st.sDept==="all" || m.department===st.sDept) && (st.sAll ? ["原料","資材","消耗品","備品","仕込み"].includes(m.bunrui) : (m._used.length || m.status==="在庫〇" || prev[m.id]!=null || (m.stockCount!==""&&m.stockCount!=null))) && !["コスト／割引"].includes(m.bunrui));
+  const q = st.sq.toLowerCase();
+  return ms.filter(m=>!q || (m.name||"").toLowerCase().includes(q)).map(m=>({id:m.id, grp: GRP2(m), name:m.name, place:(m.storageLocations||[]).join("・"), prev: prev[m.id]!=null ? prev[m.id] : (m.stockCount!==""&&m.stockCount!=null ? m.stockCount : ""), prevAt: prev[m.id]!=null ? last[0].month : (m.stockCountAsOfDate||""), unit: (m.midUnit && m.midUnit!=="なし") ? m.midUnit : "", recipe: m._used.length ? "○" : "", price: m.packPrice}))
+    .sort((a,b)=>STOCK_GRPS.indexOf(a.grp)-STOCK_GRPS.indexOf(b.grp) || a.place.localeCompare(b.place,"ja") || a.name.localeCompare(b.name,"ja"));
+}
+const STOCK_GRPS = ["食材","ドリンク・ソフトクリーム","日本酒・酒","容器・消耗品","備品","その他"];
+function GRP2(m){ const s = m.subCategory||"", b = m.bunrui||""; if(["ソフトクリーム","飲料","ソフトドリンク"].includes(s)) return "ドリンク・ソフトクリーム"; if(["日本酒","酒","リキュール","クラフトビール"].includes(s)) return "日本酒・酒"; if(b==="資材"||b==="消耗品") return "容器・消耗品"; if(b==="備品") return "備品"; if(b==="原料"||b==="仕込み") return "食材"; return "その他"; }
+function newRows(){ try{ return JSON.parse(localStorage.getItem(NEWROW_KEY)||"[]"); }catch(e){ return []; } }
+function setNewRows(a){ try{ localStorage.setItem(NEWROW_KEY, JSON.stringify(a)); }catch(e){} }
+function stockHTML(){
+  const rows = stockRows(), depts = ["all", ...new Set(M.map(m=>m.department).filter(Boolean))], nr = newRows();
+  return head("在庫・棚卸", "棚卸表を A4 の PDF・Excel・CSV で出せます。レシピで使う原料（○）と、前回の棚卸に出た品を自動で載せます。新しく扱い始めた品は手書き欄、または下で足せます。") +
+  `<div class="toolbar"><select id="sDept">${depts.map(d=>`<option value="${esc(d)}" ${st.sDept===d?"selected":""}>${d==="all"?"全部門":esc(d)}</option>`).join("")}</select>
+    <select id="sAll"><option value="0" ${st.sAll?"":"selected"}>レシピ・前回の棚卸の品</option><option value="1" ${st.sAll?"selected":""}>部門の全品目</option></select>
+    <input class="q" id="sq" placeholder="品名で探す" value="${esc(st.sq)}" style="max-width:260px">
+    <label class="sub">手書き欄 <select id="sBlank">${[0,6,12,20,30].map(n=>`<option ${st.sBlank===n?"selected":""}>${n}</option>`).join("")}</select> 行</label>
+    <span class="sp"></span>
+    <button class="btn primary" onclick="printStock()">🖨 A4で印刷・PDF</button><button class="btn" onclick="stockXlsx()">Excel</button><button class="btn" onclick="stockCSV()">CSV</button></div>
+   <div class="card"><div class="ctitle">新規取り扱い（この端末に覚えます・表の最後に載ります）</div>
+    <div class="newrow"><input id="nrName" placeholder="品名"><input id="nrPlace" placeholder="保管場所" style="width:130px"><input id="nrUnit" placeholder="単位" style="width:70px"><button class="btn" onclick="addNewRow()">足す</button></div>
+    ${nr.length ? `<div class="chips" style="margin-top:6px">${nr.map((x,i)=>`<span class="chip">${esc(x.name)}${x.place?"（"+esc(x.place)+"）":""}<button onclick="delNewRow(${i})">×</button></span>`).join("")}</div><div class="sub">原料マスタに入れるときは ${L("master","マスタ管理 › 原料・資材",{mt:"materials"})} で「＋ 行を足す」。</div>` : ""}</div>
+   <div class="sub" style="margin:4px 0">${rows.length}品（レシピで使う ${rows.filter(r=>r.recipe).length}品）</div>
+   <div class="gridwrap"><table class="grid"><thead><tr><th>区分</th><th>品名</th><th>保管場所</th><th class="r">前回</th><th>単位</th><th>ﾚｼﾋﾟ</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="sub">${esc(r.grp)}</td><td>${esc(r.name)}</td><td>${esc(r.place)}</td><td class="r">${esc(r.prev)}<span class="sub"> ${esc(String(r.prevAt).slice(0,7))}</span></td><td>${esc(r.unit)}</td><td class="c">${r.recipe}</td></tr>`).join("")}</tbody></table></div>
+   <div id="printArea"></div>`;
+}
+function addNewRow(){ const n = document.getElementById("nrName").value.trim(); if(!n) return; const a = newRows(); a.push({name:n, place:document.getElementById("nrPlace").value.trim(), unit:document.getElementById("nrUnit").value.trim()}); setNewRows(a); render(); }
+function delNewRow(i){ const a = newRows(); a.splice(i,1); setNewRows(a); render(); }
+function stockTable(){ const rows = stockRows(), nr = newRows(); const out = rows.map(r=>[r.grp, r.name, r.place, r.prev, "", r.unit, r.recipe, ""]); nr.forEach(x=>out.push(["新規取り扱い", x.name, x.place, "", "", x.unit, "", ""])); for(let i=0;i<st.sBlank;i++) out.push(["新規取り扱い","","","","","","",""]); return out; }
+const STOCK_HEAD = ["区分","品名","保管場所","前回","今回の数","単位","レシピ","メモ"];
+const stockTitle = ()=> `棚卸表（${st.sDept==="all"?"全部門":st.sDept}）${today()}`;
+function stockCSV(){ download(stockTitle() + ".csv", "﻿" + [STOCK_HEAD].concat(stockTable()).map(r=>r.map(csvEsc).join(",")).join("\r\n")); }
+function loadXLSX(){ return window.XLSX ? Promise.resolve() : new Promise((ok,ng)=>{ const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = ()=>ng(new Error("Excel の部品を読めませんでした")); document.head.appendChild(s); }); }
+async function stockXlsx(){
+  try{ await loadXLSX(); const ws = XLSX.utils.aoa_to_sheet([[stockTitle()],["数えた日：","","数えた人：","","確認："],[]].concat([STOCK_HEAD]).concat(stockTable()));
+    ws["!cols"] = [16,44,14,10,10,6,6,26].map(w=>({wch:w})); ws["!autofilter"] = {ref:`A4:H${stockTable().length+4}`};
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "棚卸表"); XLSX.writeFile(wb, stockTitle() + ".xlsx"); }
+  catch(e){ toast(e.message, true); }
+}
+function printStock(){
+  const t = stockTable(), grps = [...new Set(t.map(r=>r[0]))];
+  document.getElementById("printArea").innerHTML = `<div class="sheet"><h1>${esc(stockTitle())}</h1><div class="meta">数えた日：<span></span>数えた人：<span></span>確認：<span></span></div>` +
+    grps.map(g=>`<h2>${esc(g)}</h2><table><colgroup><col style="width:40%"><col style="width:14%"><col style="width:11%"><col style="width:11%"><col style="width:6%"><col style="width:5%"><col></colgroup><tr><th>品名</th><th>保管場所</th><th class="r">前回</th><th>今回の数</th><th>単位</th><th>ﾚｼﾋﾟ</th><th>メモ</th></tr>${t.filter(r=>r[0]===g).map(r=>`<tr${r[1]?"":' class="blank"'}><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="r">${esc(r[3])}</td><td class="w"></td><td>${esc(r[5])}</td><td class="c">${r[6]}</td><td></td></tr>`).join("")}</table>`).join("") + `</div>`;
+  setTimeout(()=>window.print(), 50);
+}
+
+/* ---------- 請求書（ドライブの目次を読む） ---------- */
+let INV = null, INV_ERR = null;
+const INV_INDEX_URL = "https://docs.google.com/spreadsheets/d/1u772qFs6tYuXR41Zsbucqy59YuprAihQKOJL7epKX5I";
+const INV_FOLDER_URL = "https://drive.google.com/drive/folders/1a03jqYUMS2WT43ObU_U81oUVVE7W28Ya";
+function loadInvoices(fresh){ INV_ERR = null; api("invoices", {fresh: !!fresh}).then(j=>{ INV = j; if(page==="invoice") render(); }).catch(e=>{ INV_ERR = e; if(page==="invoice") render(); }); }
+const normSup = s => String(s||"").replace(/株式会社|有限会社|（株）|\(株\)|㈱|\s|　/g,"").replace(/（.*?）|\(.*?\)/g,"");
+function invoiceHTML(){
+  if(!INV && !INV_ERR){ loadInvoices(); return head("請求書") + `<div class="empty">ドライブの目次を読み込み中…</div>`; }
+  if(INV_ERR) return head("請求書", "ドライブの「千石蔵請求書」の目次を読みます。") + `<div class="warnbox">${INV_ERR.code==="unknown_action" ? "まだ GAS に請求書の入口（invoices）が入っていないため、自動では読めません。入口を足すと、この画面に一覧が出ます。" : "読み込めませんでした（" + esc(INV_ERR.message||INV_ERR.code) + "）。"}</div><div class="card"><a class="lk" href="${INV_INDEX_URL}" target="_blank" rel="noopener">目次のスプレッドシートを開く ↗</a>　<a class="lk" href="${INV_FOLDER_URL}" target="_blank" rel="noopener">原本のフォルダを開く ↗</a></div>`;
+  const all = (INV.rows||[]).map(r=>Object.assign({}, r, {_amt: num(r["金額（税込）"]), _ym: String(r["年月"]||"").replace(/\/(\d)$/,"/0$1")}));
+  const months = [...new Set(all.map(r=>r._ym))].sort().reverse(), types = [...new Set(all.map(r=>r["種類"]).filter(Boolean))];
+  const q = st.iq.toLowerCase();
+  const list = all.filter(r=>(st.iMonth==="all"||r._ym===st.iMonth) && (st.iType==="all"||r["種類"]===st.iType) && (!q || [r["発行元"],r["内訳"],r["件名"]].join(" ").toLowerCase().includes(q)));
+  const byS = {}; list.filter(r=>r["種類"]==="請求書"||r["種類"]==="請求明細書").forEach(r=>{ const k = r["発行元"]; (byS[k] ||= {n:0,a:0}); byS[k].n++; byS[k].a += r._amt; });
+  const supMats = r=>{ const n = normSup(r["発行元"]); if(n.length<2) return []; return M.filter(m=>{ const s = normSup(m.supplier); return s && (s.includes(n) || n.includes(s)); }); };
+  return head("請求書", "ドライブの「千石蔵請求書」の目次から自動で読みます。原本は行の「開く」から。仕入れ先が原料マスタとつながる請求書は、原料の今の値段と見比べられます。") +
+  `<div class="toolbar"><select id="iMonth"><option value="all">全期間</option>${months.map(m=>`<option ${st.iMonth===m?"selected":""}>${m}</option>`).join("")}</select>
+   <select id="iType"><option value="all">全種類</option>${types.map(t=>`<option ${st.iType===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
+   <input class="q" id="iq" placeholder="発行元・内訳で探す（例：丸万、タラ）" value="${esc(st.iq)}" style="max-width:300px"><span class="sp"></span>
+   <a class="btn" href="${esc(INV.indexUrl||INV_INDEX_URL)}" target="_blank" rel="noopener">目次 ↗</a><a class="btn" href="${esc(INV.folderUrl||INV_FOLDER_URL)}" target="_blank" rel="noopener">フォルダ ↗</a><button class="btn" onclick="INV=null;loadInvoices(true);render()">読み直す</button></div>
+   <div class="tiles sm"><div class="tile"><span>件数</span><b>${list.length}<small>件</small></b></div><div class="tile"><span>請求書の合計（税込）</span><b>${yenS(Object.values(byS).reduce((a,x)=>a+x.a,0))}<small>円</small></b></div><div class="tile"><span>発行元</span><b>${Object.keys(byS).length}<small>社</small></b></div></div>
+   <div class="split wide"><div class="gridwrap"><table class="grid"><thead><tr><th>日付</th><th>発行元</th><th>種類</th><th class="r">金額(税込)</th><th>内訳</th><th>原料</th><th></th></tr></thead><tbody>
+    ${list.slice(0,300).map(r=>{ const ms = supMats(r); return `<tr><td class="nw">${esc(r["日付"])}</td><td>${esc(r["発行元"])}</td><td>${esc(r["種類"])}</td><td class="r">${r._amt?yenS(r._amt):""}</td><td class="sm">${esc(r["内訳"])}${r["確認メモ"]?`<div class="sub">${esc(r["確認メモ"]).slice(0,80)}</div>`:""}</td><td>${ms.length?`<a class="lk" onclick='go("master",{mt:"materials",mq:${JSON.stringify(normSup(r["発行元"]).slice(0,6))}})'>${ms.length}品</a>`:""}</td><td>${r.url?`<a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">開く</a>`:""}</td></tr>`; }).join("")}
+   </tbody></table></div>
+   <div class="detail"><div class="ctitle">発行元ごと（請求書）</div><table class="grid"><tbody>${Object.entries(byS).sort((a,b)=>b[1].a-a[1].a).slice(0,20).map(([k,v])=>`<tr><td><a class="lk" onclick='st.iq=${JSON.stringify(k)};render()'>${esc(k)}</a></td><td class="r">${v.n}件</td><td class="r">${yenS(v.a)}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
+/* ---------- AI入口（全操作と全データを1か所から） ---------- */
+const OPS = [
+  ["レジ締めをする","regi",{}],["現金を数えて保存する","regi",{}],["提出済みにする","regi",{}],["棚卸表を印刷・PDFにする","stock",{}],["棚卸表をExcel・CSVで出す","stock",{}],["新規取り扱いの品を足す","stock",{}],
+  ["商品を直す・足す","master",{mt:"products"}],["原料・資材の値段を直す","master",{mt:"materials"}],["レシピを直す・作る","master",{mt:"recipes"}],["従業員を直す","master",{mt:"employees"}],["選択肢（分類・単位など）を直す","master",{mt:"options"}],["釣銭・報告メールの設定","master",{mt:"regiset"}],
+  ["マスタをCSVで出す・取り込む","master",{}],["請求書を探す・原本を開く","invoice",{}],["請求書と原料の値段を見比べる","invoice",{}]
+];
+function aiSearch(q){
+  q = q.trim().toLowerCase(); if(!q) return [];
+  const words = q.split(/\s+/), hit = s => words.every(w=>String(s).toLowerCase().includes(w)), out = [];
+  OPS.forEach(([t,p,patch])=>{ if(hit(t)) out.push({k:"操作", t, go:[p,patch]}); });
+  P.forEach(p=>{ if(hit(p.name+" "+(p.code||""))) out.push({k:"商品", t:p.name, s:`小売 ${yen(num(p.retailPrice))}・原価 ${p._rc?yen1(p._rc.total):"—"}・原価率 ${p._ratio!=null?p._ratio.toFixed(1)+"%":"—"}`, go:["master",{mt:"recipes", rSel:(recFor["product:"+p.id]||{}).id||null}]}); });
+  M.forEach(m=>{ if(hit(m.name+" "+(m.supplier||""))) out.push({k:"原料", t:m.name, s:`価格(中) ${yen(num(m.packPrice))}/${m.midUnit||"中"}・1${m.unit||"小"} ${yen1(m._up)}・${m.supplier||""}・レシピ${m._used.length}件`, go:["master",{mt:"materials", mq:m.name}]}); });
+  regiDates().forEach(d=>{ if(hit(d)){ const R = regiState(d); out.push({k:"レジ締め", t:d, s:`現金 ${yenS(num(R.tot.cash))}円・その他 ${yenS(num(R.tot.other))}円・差額 ${R.counted?yenS(R.diff)+"円":"未計数"}・${R.sub?"提出済み":"未提出"}`, go:["regi",{regiDate:d}]}); } });
+  ((INV&&INV.rows)||[]).forEach(r=>{ if(hit([r["発行元"],r["内訳"],r["日付"]].join(" "))) out.push({k:"請求書", t:`${r["日付"]} ${r["発行元"]}`, s:`${r["種類"]||""} ${r["金額（税込）"]||""}円・${r["内訳"]||""}`, go:["invoice",{iq:r["発行元"]}]}); });
+  return out.slice(0,60);
+}
+function aiContext(q){
+  const d = regiDates().slice(-7).map(x=>{ const R = regiState(x); return `${x}: 現金${num(R.tot.cash)} その他${num(R.tot.other)} 差額${R.counted?R.diff:"未"} ${R.sub?"提出済":"未提出"}`; }).join("\n");
+  const prods = P.map(p=>`${p.name}|${p.department}|小売${num(p.retailPrice)}|原価${p._rc?Math.round(p._rc.total):"-"}|率${p._ratio!=null?p._ratio.toFixed(1):"-"}`).join("\n");
+  const mats = M.filter(m=>m._used.length || m.department==="レストラン").map(m=>`${m.name}|${m.supplier||""}|価格中${m.packPrice}|${m.packQty}${m.unit||""}/${m.midUnit||""}`).join("\n");
+  const inv = ((INV&&INV.rows)||[]).slice(0,80).map(r=>`${r["日付"]}|${r["発行元"]}|${r["種類"]}|${r["金額（税込）"]}|${r["内訳"]}`).join("\n");
+  return `あなたは千石蔵ビアホールの「商品管理」アプリのアシスタントです。下のデータ（${today()} 時点）だけを根拠に、日本語で短く答えてください。分からないことは分からないと答えてください。\n\n【質問】\n${q}\n\n【この画面でできる操作】\n${OPS.map(o=>"・"+o[0]).join("\n")}\n\n【直近7日のレジ締め】\n${d}\n\n【商品（名前|部門|小売税抜|原価|原価率%）】\n${prods}\n\n【原料（名前|仕入れ先|価格中|中身）】\n${mats}\n\n【請求書（日付|発行元|種類|税込|内訳）】\n${inv||"（未読み込み）"}`;
+}
+function aiHTML(){
+  const r = aiSearch(st.aiq);
+  const sugg = ["原価率が高い商品は？","タラフィレ","丸万","2026-11-27","レシピを作る","棚卸表"];
+  return head("AI入口", "知りたいこと・やりたいことを書くと、関係する操作とデータをすぐ出します。くわしく聞きたいときは「Claude に聞く」で、このアプリの全データを付けて質問できます。") +
+  `<div class="aibox"><textarea id="aiq" rows="2" placeholder="例）タラフィレの値段は？／11/27 のレジ締めは？／原価率が高い商品は？">${esc(st.aiq)}</textarea>
+    <div class="row-r"><div class="chips">${sugg.map(s=>`<span class="chip pick" data-sugg="${esc(s)}">${esc(s)}</span>`).join("")}</div><span class="sp"></span><button class="btn" onclick="aiCopy()">データごと写す</button><button class="btn primary" onclick="aiAsk()">Claude に聞く ↗</button></div></div>
+   ${st.aiq.trim() ? `<div class="card"><div class="ctitle">見つかったもの（${r.length}）</div>${r.length ? r.map((x,i)=>`<div class="hit" data-hit="${i}"><span class="pill">${x.k}</span><div><b>${esc(x.t)}</b>${x.s?`<div class="sub">${esc(x.s)}</div>`:""}</div><span class="go">開く ›</span></div>`).join("") : `<div class="empty">このアプリの中には見つかりませんでした。「Claude に聞く」で聞けます。</div>`}</div>` : ""}
+   <div class="card"><div class="ctitle">できること（全部）</div><div class="ops">${OPS.map((o,i)=>`<a class="op" data-op="${i}">${esc(o[0])}<span>›</span></a>`).join("")}</div></div>
+   <div class="card"><div class="ctitle">いま読めるデータ</div><div class="sub">商品 ${P.length}件・原料 ${M.length}件・レシピ ${R.length}件・レジの日 ${regiDates().length}日・請求書 ${INV&&INV.rows?INV.rows.length+"件":"（請求書の画面を開くと読みます）"}・棚卸 ${TANA.length}回</div></div>`;
+}
+function aiCopy(){ navigator.clipboard.writeText(aiContext(st.aiq||"（質問を書いてください）")).then(()=>toast("質問とデータを写しました。Claude に貼り付けて聞けます"), ()=>toast("写せませんでした", true)); }
+function aiAsk(){ const t = aiContext(st.aiq||""); navigator.clipboard.writeText(t).catch(()=>{}); window.open("https://claude.ai/new?q=" + encodeURIComponent(t.length > 6000 ? `${st.aiq}\n\n（商品管理アプリのデータを写してあります。貼り付けます）` : t), "_blank", "noopener"); toast(t.length > 6000 ? "データが長いので写しました。開いた画面に貼り付けてください" : "Claude を開きました"); }
+
+/* ---------- 入力のつなぎ ---------- */
+function today(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function bind(){
+  const $ = s => document.querySelectorAll(s);
+  $("[data-mt]").forEach(e=>e.onclick=()=>{ st.mt = e.dataset.mt; st.mq = ""; CONFIRM = null; render(); });
+  $("[data-g]").forEach(e=>{ e.onchange = ()=>{ setCell(e.dataset.g, +e.dataset.i, e.dataset.f, e.value); if(e.dataset.g==="materials"||e.dataset.g==="products") applyDraftsForCalc(); const sc = document.querySelector(".gridwrap").scrollTop; render(); document.querySelector(".gridwrap").scrollTop = sc; }; });
+  $("[data-rsel]").forEach(e=>e.onclick=()=>{ st.rSel = e.dataset.rsel; render(); });
+  $("[data-ri]").forEach(e=>e.onchange=()=>{ const r = draftOf("recipes").val[+e.dataset.ri], it = r.items[+e.dataset.j];
+    if(e.dataset.rf==="mat"){ const m = M.find(m=>m.name===e.value); it.materialId = m ? m.id : e.value; } else if(e.dataset.rf==="usage") it.usage = num(e.value); else { if(e.value==="小") delete it.usageLevel; else it.usageLevel = e.value; }
+    prepareDraftRecipes(); render(); });
+  const nr = document.getElementById("newRec"); if(nr) nr.onchange = ()=>{ if(!nr.value) return; const r = {id:"rcp_" + nr.value, targetType:"product", targetId:nr.value, items:[{materialId:"", usage:""}]}; draftOf("recipes").val.push(r); st.rSel = r.id; prepareDraftRecipes(); render(); };
+  $(".optin").forEach(e=>e.onkeydown=ev=>{ if(ev.key==="Enter" && e.value.trim()){ draftOf("options").val[e.dataset.ok].push(e.value.trim()); render(); const n = document.querySelector(`.optin[data-ok="${e.dataset.ok}"]`); if(n) n.focus(); } });
+  $("[data-rs]").forEach(e=>e.onchange=()=>{ draftOf("regiset").val[e.dataset.rs] = e.value; render(); });
+  $("[data-tpl]").forEach(e=>e.onchange=()=>{ const t = draftOf("regiset").val.regiTheoryTemplate; (t[e.dataset.tpl] ||= {})[e.dataset.v] = e.value==="" ? null : num(e.value); render(); });
+  $("[data-cash]").forEach(e=>e.oninput=()=>{ const r = e.dataset.cash, v = e.dataset.v; REGI_EDIT.close[r].actual[v] = e.value==="" ? "" : num(e.value); REGI_EDIT.dirty = true; const a = document.querySelector(`[data-amt="${r}:${v}"]`); if(a) a.textContent = num(e.value) ? yenS(num(e.value)*v) : ""; recalcCash(); });
+  const rd = document.getElementById("regiDate"); if(rd) rd.onchange = ()=>{ REGI_EDIT = null; go("regi", {regiDate: rd.value}); };
+  for(const [id, key] of [["sAll","sAll"],["sDept","sDept"],["sBlank","sBlank"],["iMonth","iMonth"],["iType","iType"]]){ const e = document.getElementById(id); if(e) e.onchange = ()=>{ st[key] = key==="sBlank" ? +e.value : key==="sAll" ? e.value==="1" : e.value; render(); }; }
+  for(const id of ["mq","rq","sq","iq"]){ const i = document.getElementById(id); if(i) i.oninput = ()=>{ st[id] = i.value; const pos = i.selectionStart; render(); const n = document.getElementById(id); if(n){ n.focus(); n.setSelectionRange(pos,pos); } }; }
+  const aq = document.getElementById("aiq"); if(aq){ aq.oninput = ()=>{ st.aiq = aq.value; clearTimeout(bind.t); bind.t = setTimeout(()=>{ const pos = aq.selectionStart; render(); const n = document.getElementById("aiq"); n.focus(); n.setSelectionRange(pos,pos); }, 250); }; aq.onkeydown = ev=>{ if(ev.key==="Enter" && (ev.metaKey||ev.ctrlKey)) aiAsk(); }; }
+  $("[data-sugg]").forEach(e=>e.onclick=()=>{ st.aiq = e.dataset.sugg; render(); });
+  const hits = aiSearch(st.aiq); $("[data-hit]").forEach(e=>e.onclick=()=>{ const h = hits[+e.dataset.hit]; go(h.go[0], h.go[1]); });
+  $("[data-op]").forEach(e=>e.onclick=()=>{ const o = OPS[+e.dataset.op]; go(o[1], o[2]); });
+}
+function applyDraftsForCalc(){ /* 書きかけの原料・商品も原価の計算に使う（保存前に結果が見える） */
+  const dm = DRAFT["material_master_data_v1"], dp = DRAFT["product_master_data_v1"];
+  if(dm){ M = dm.val; Object.keys(byM).forEach(k=>delete byM[k]); M.forEach(m=>byM[m.id] = m); }
+  if(dp) P = dp.val;
+  const used = {}; R.forEach(r=>(r.items||[]).forEach(it=>{ (used[it.materialId] ||= new Set()).add(r.targetType + ":" + r.targetId); }));
+  M.forEach(m=>{ m._up = unitPrice(m); m._used = [...(used[m.id]||[])]; });
+}
+
+boot().catch(err=>{ console.error(err); gateHTML(`<div class="box"><h3>読み込めませんでした</h3><div class="hint">${esc(err && (err.message||err.code) || err)}</div></div>`); });
+</script>
+</body>
+</html>
