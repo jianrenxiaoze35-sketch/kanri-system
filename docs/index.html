@@ -647,7 +647,7 @@
       <div class="topbar">
         <h2>商品マスタ <span class="count-badge" id="countBadge"></span></h2>
         <div class="toolbar">
-          <input type="text" id="searchBox" class="search-box" placeholder="商品コード・商品名で検索">
+          <input type="text" id="searchBox" class="search-box" autocomplete="off" placeholder="商品コード・商品名で検索">
           <button class="secondary" onclick="exportCSV()">CSV書き出し</button>
           <button class="secondary" onclick="exportProductsExcel()" title="2枚目に設定の分類の選択肢を付け、該当の列を選択式にしたExcelを書き出します">Excel書き出し（選択肢つき）</button>
           <button class="secondary" onclick="document.getElementById('csvInput').click()">CSV・Excel読み込み</button>
@@ -672,7 +672,7 @@
       <div class="topbar">
         <h2>原料・資材・半製品マスタ <span class="count-badge" id="ingredientCountBadge"></span></h2>
         <div class="toolbar">
-          <input type="text" id="ingredientSearchBox" class="search-box" placeholder="名称・小分類・メーカーで検索">
+          <input type="text" id="ingredientSearchBox" class="search-box" autocomplete="off" placeholder="名称・小分類・メーカーで検索">
           <button class="secondary" onclick="exportIngredientsCSV()">CSV書き出し</button>
           <button class="secondary" onclick="exportIngredientsExcel()" title="2枚目に設定の分類の選択肢を付け、該当の列を選択式にしたExcelを書き出します">Excel書き出し（選択肢つき）</button>
           <button class="secondary" onclick="document.getElementById('ingredientExcelInput').click()">Excel取込</button>
@@ -710,7 +710,7 @@
       <div class="topbar">
         <h2>原価・レシピ管理 <span class="count-badge" id="recipeCountBadge"></span></h2>
         <div class="toolbar">
-          <input type="text" id="recipeSearchBox" class="search-box" placeholder="対象名で検索">
+          <input type="text" id="recipeSearchBox" class="search-box" autocomplete="off" placeholder="対象名で検索">
           <button class="secondary" onclick="downloadRecipeImportTemplate()">📄 一括登録テンプレート</button>
           <button class="secondary" onclick="document.getElementById('recipeExcelInput').click()">📥 Excelから一括登録</button>
           <input type="file" id="recipeExcelInput" accept=".xlsx,.xls" style="display:none" onchange="importRecipesExcel(event)">
@@ -753,7 +753,7 @@
       <div class="topbar">
         <h2>請求書／仕入れ管理 <span class="count-badge" id="purchaseCountBadge"></span></h2>
         <div class="toolbar">
-          <input type="text" id="purchaseSearchBox" class="search-box" placeholder="仕入れ先・品名・メモ・資材名・請求書番号で検索">
+          <input type="text" id="purchaseSearchBox" class="search-box" autocomplete="off" placeholder="仕入れ先・品名・メモ・資材名・請求書番号で検索">
           <button class="secondary" onclick="exportPurchasesCSV()">CSV書き出し</button>
           <button class="secondary" onclick="exportPurchasesExcel()" title="2枚目に設定の分類の選択肢を付け、該当の列を選択式にしたExcelを書き出します">Excel書き出し（選択肢つき）</button>
           <button class="secondary" onclick="document.getElementById('purchaseCsvInput').click()">CSV読み込み</button>
@@ -2091,7 +2091,7 @@
       <div id="invStockView" style="display:none;">
         <div class="card" style="padding:8px 14px;">
           <div class="toolbar" style="align-items:center;gap:8px;flex-wrap:wrap;">
-            <input type="text" id="invStockSearch" class="search-box" placeholder="名称・分類・保管場所で検索" oninput="renderInventoryStockView()" style="min-width:200px;">
+            <input type="text" id="invStockSearch" class="search-box" autocomplete="off" placeholder="名称・分類・保管場所で検索" oninput="renderInventoryStockView()" style="min-width:200px;">
             <select id="invStockCategory" onchange="renderInventoryStockView()">
               <option value="all">全ての区分</option><option value="raw">原料</option><option value="material">資材</option><option value="other">その他（半製品・備品など）</option>
             </select>
