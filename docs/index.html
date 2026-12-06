@@ -127,6 +127,13 @@
   .card{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:auto;}
   table{border-collapse:collapse;width:100%;min-width:1900px;font-size:12.5px;}
   th,td{border-bottom:1px solid var(--border);padding:8px 10px;white-space:nowrap;text-align:right;}
+  /* 商品名の列は、横にスクロールしても左に固定して見えるようにする */
+  #productTable th{z-index:3;}
+  #productTable th.pt-name{left:0;z-index:5;box-shadow:2px 0 4px rgba(0,0,0,.08);}
+  #productTable td.pt-name{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:2px 0 4px rgba(0,0,0,.08);}
+  #productTable tr:hover td.pt-name{background:#f7faf8;}
+  #productTable tr.product-row-no-stocklink td.pt-name{background:#fdf1ef;}
+  #productTable tr.product-row-no-stocklink:hover td.pt-name{background:#fbe6e2;}
   #productTable th.pg-head{cursor:pointer;user-select:none;background:#e2ebe6;}
   #productTable tr.pg-row2 th{top:37px;}
   #productTable .pg-ph{display:none;color:var(--muted);}
@@ -11805,7 +11812,7 @@ function renderProductTableHead(){
   let r1 = "", r2 = "";
   for(let i = 0; i < PRODUCT_COLS.length; i++){
     const c = PRODUCT_COLS[i];
-    if(!c.g){ r1 += `<th rowspan="2">${c.h}</th>`; continue; }
+    if(!c.g){ r1 += `<th rowspan="2"${c.k === "name" ? ' class="pt-name"' : ""}>${c.h}</th>`; continue; }
     const lastOfGroup = !(PRODUCT_COLS[i+1] && PRODUCT_COLS[i+1].g === c.g);
     const ph = lastOfGroup ? `<th class="pg-ph pg-ph-${c.g}">…</th>` : "";
     if(i > 0 && PRODUCT_COLS[i-1].g === c.g){ r2 += `<th class="pg-m pg-${c.g}">${c.h}</th>${ph}`; continue; }
@@ -11889,7 +11896,7 @@ function render(){
     <tr${noStockLink ? ' class="product-row-no-stocklink"' : ""}>
       <td>${fmtNum(p.displayOrder)}</td>
       <td class="text">${p.code}</td>
-      <td class="text">${p.name}${noStockLinkBadge}</td>
+      <td class="text pt-name">${p.name}${noStockLinkBadge}</td>
       <td class="text">${p.department||""}</td>
       <td class="text">${p.bunrui||""}</td>
       <td class="text">${p.category||""}</td>
