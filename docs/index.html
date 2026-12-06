@@ -3440,6 +3440,7 @@ function cloudAskPass(message){
     wrap.innerHTML = `<form style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:24px 26px;width:340px;max-width:100%;box-shadow:0 4px 18px rgba(0,0,0,.08);">
       <h3 style="margin:0 0 6px;color:var(--main-dark);">商品管理システム</h3>
       <div class="hint" style="margin-bottom:14px;">合言葉を入力してください。この端末では次回から入力不要です。</div>
+      <input type="text" name="username" value="kanri-system" autocomplete="username" tabindex="-1" aria-hidden="true" readonly style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
       <input type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:9px 10px;font-size:15px;border:1px solid var(--border);border-radius:6px;" placeholder="合言葉">
       <div class="cloud-pass-msg" style="color:var(--danger);font-size:12px;min-height:18px;margin:8px 0;">${message ? cloudEsc(message) : ""}</div>
       <button type="submit" style="width:100%;padding:10px;font-size:14px;">開く</button>
