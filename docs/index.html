@@ -108,6 +108,22 @@
   .nav-item.active{background:var(--main);color:#fff;font-weight:bold;}
   .nav-item.disabled{color:#7c8f85;cursor:default;}
   .nav-item .tag{margin-left:auto;font-size:10px;background:rgba(255,255,255,.15);padding:2px 6px;border-radius:8px;}
+  /* 部門管理メニュー（部門管理メニュー.xlsx の構成）。グループは開け閉めできる */
+  .side-group{border-top:1px solid rgba(255,255,255,.08);}
+  .side-group>summary{list-style:none;cursor:pointer;padding:10px 20px;font-size:13.5px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;user-select:none;}
+  .side-group>summary::-webkit-details-marker{display:none;}
+  .side-group>summary::before{content:"▸";display:inline-block;width:10px;font-size:11px;color:#bcd0c4;transition:transform .15s;}
+  .side-group[open]>summary::before{transform:rotate(90deg);}
+  .side-group>summary:hover{background:rgba(255,255,255,.06);}
+  .side-head{padding:10px 20px 4px;font-size:13.5px;font-weight:700;color:#fff;border-top:1px solid rgba(255,255,255,.08);}
+  .side-item{display:flex;align-items:center;gap:6px;padding:7px 14px 7px 36px;cursor:pointer;font-size:12.5px;color:#dfe9e3;line-height:1.4;}
+  .side-item:hover{background:rgba(255,255,255,.06);}
+  .side-item.active{background:var(--main);color:#fff;font-weight:bold;}
+  .side-item.top{padding-left:20px;font-size:13.5px;font-weight:700;color:#fff;border-top:1px solid rgba(255,255,255,.08);}
+  .side-item.none{color:#8fa79a;cursor:default;}
+  .side-item.none:hover{background:none;}
+  .side-item .tag{margin-left:auto;font-size:9.5px;background:rgba(255,255,255,.12);padding:1px 6px;border-radius:8px;white-space:nowrap;font-weight:normal;}
+  #sideLegacyMenu .nav-item{padding:9px 20px 9px 30px;font-size:12.5px;}
   /* Main */
   .main{flex:1;padding:24px 28px;overflow-x:auto;}
   .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
@@ -614,7 +630,7 @@
 <style>@keyframes appBootSpin{to{transform:rotate(360deg);}}</style>
 <div class="layout">
   <div class="sidebar">
-    <h1>商品管理システム</h1>
+    <h1>部門管理システム</h1>
     <div class="dept-switch">
       <label for="deptSelect">部門</label>
       <select id="deptSelect" onchange="switchDepartment(this.value)"></select>
@@ -624,6 +640,9 @@
       <button type="button" onclick="accountLogout()" title="ログアウトして、別のアカウントでログインし直します">切替</button>
     </div>
     <div id="cloudStatusSide" style="font-size:11px;padding:8px 20px 4px;color:#dfe9e3;">☁ 接続中…</div>
+    <div id="sideMenu"></div>
+    <details class="side-group" id="sideLegacyMenu" ontoggle="sideMenuSaveOpen()">
+    <summary>従来のメニュー</summary>
     <div class="nav-item active" id="nav-products" onclick="switchPage('products')">📦 商品マスタ</div>
     <div class="nav-item" id="nav-ingredients" onclick="switchPage('ingredients')">🥕 原料・資材・半製品マスタ</div>
     <div class="nav-item" id="nav-recipes" onclick="switchPage('recipes')">🧪 原価・レシピ管理</div>
@@ -636,6 +655,7 @@
     <div class="nav-item" id="nav-theory" onclick="switchPage('theory')">📐 理論在庫</div>
     <div class="nav-item" id="nav-logs" onclick="switchPage('logs')">📝 ログ<span id="navLogBadge" style="display:none;margin-left:6px;background:#c0392b;color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700;"></span></div>
     <div class="nav-item" id="nav-settings" onclick="switchPage('settings')">⚙️ 設定</div>
+    </details>
   </div>
 
   <div class="main">
@@ -7227,12 +7247,150 @@ function allowedPagesForCurrentDept(){
   const byDept = m ? APP_PAGE_IDS.filter(p=>m.includes(p)) : APP_PAGE_IDS.slice();
   return byDept.filter(accountAllowsPage); // ログイン中のアカウントに許可されたページだけ
 }
+/* ---------- 部門管理メニュー（部門管理メニュー.xlsx を元にしたサイドバー） ----------
+   各項目：[名称, ページ, ビュー, 開いたあとに呼ぶ関数名]。ページがないものは「準備中」（まだ該当ページがない）。
+   従来のメニュー（ページ単位）は、その下の「従来のメニュー」にそのまま残している。 */
+const SIDE_MENU = [
+  { head:"ダッシュボード", items:[
+    ["カレンダー"],
+    ["スケジュール"] ] },
+  { group:"1 マスタ", items:[
+    ["1-1 商品マスタ","products"],
+    ["1-2 商品登録","products",null,"openForm"],
+    ["1-3 原価/レシピ登録","recipes"],
+    ["1-4 資材等マスタ","ingredients"],
+    ["1-5 資材等マスタ登録","ingredients",null,"openIngredientForm"] ] },
+  { group:"2 在庫", items:[
+    ["2-1 一覧","inventory","stock"],
+    ["2-2 保管場所ごと"],
+    ["2-3 棚卸","inventory","sheet"],
+    ["2-4 在庫登録","inventory","field"],
+    ["2-5 賞味期限管理"],
+    ["2-6 在庫予測","theory"] ] },
+  { group:"3 販売管理", items:[
+    ["3-1 日報","sales"],
+    ["3-2 レジ締め","regi"],
+    ["3-3 イベント・催事"],
+    ["3-4 来客/バス/団体予約"],
+    ["3-5 販売予約"] ] },
+  { group:"4 支出管理", items:[
+    ["4-1 発注納品管理","purchases","delivery"],
+    ["4-2 請求書登録","purchases","invoice"],
+    ["4-3 経費登録","budget","expense"],
+    ["4-4 仕入れ先","purchases","supplier"] ] },
+  { group:"5 運営管理", items:[
+    ["5-1 シフト管理"],
+    ["5-2 従業員管理","labor","employees"],
+    ["5-3 営業日"],
+    ["5-4 業務管理","regi","history"],
+    ["5-5 販売商品確認"],
+    ["5-6 売上予算","budget","overview"] ] },
+  { top:["データアップロード管理"] },
+  { top:["設定","settings"] }
+];
+const SIDE_MENU_OPEN_KEY = "kanri_side_menu_open_v1"; // 開け閉めの状態（画面の表示のための設定）
+let sideMenuSel = ""; // 最後に押したメニュー項目（"g-i"）
+function sideMenuViewSwitcher(page){
+  return ({ inventory: typeof switchInventoryView === "function" ? switchInventoryView : null,
+            purchases: typeof switchPurchaseView === "function" ? switchPurchaseView : null,
+            labor: typeof switchLaborView === "function" ? switchLaborView : null,
+            budget: typeof switchBudgetView === "function" ? switchBudgetView : null,
+            regi: typeof switchRegiView === "function" ? switchRegiView : null,
+            sales: typeof switchSalesView === "function" ? switchSalesView : null,
+            ingredients: typeof switchIngredientView === "function" ? switchIngredientView : null,
+            settings: typeof switchSettingsView === "function" ? switchSettingsView : null })[page] || null;
+}
+function sideMenuCurrentView(page){
+  try{
+    if(page === "inventory") return inventoryView;
+    const reg = APP_ACCESS_REGISTRY.find(r=>r.page===page);
+    return reg && reg.cur ? reg.cur() : "";
+  }catch(e){ return ""; }
+}
+function sideMenuItemAllowed(it){
+  const [, page, view] = it;
+  if(!page) return true; // 準備中の項目は、そのまま表示する
+  if(!allowedPagesForCurrentDept().includes(page)) return false;
+  if(view && typeof accountAllowsView === "function" && !accountAllowsView(page, view)) return false;
+  return true;
+}
+function sideMenuLoadOpen(){
+  try{ const o = JSON.parse(localStorage.getItem(SIDE_MENU_OPEN_KEY) || "null"); return (o && typeof o === "object") ? o : {}; }catch(e){ return {}; }
+}
+function sideMenuSaveOpen(){
+  const o = {};
+  document.querySelectorAll("#sideMenu details[data-g], #sideLegacyMenu").forEach(d=>{ o[d.dataset.g || "legacy"] = d.open; });
+  try{ localStorage.setItem(SIDE_MENU_OPEN_KEY, JSON.stringify(o)); }catch(e){}
+}
+function sideMenuItemHtml(it, key, cls){
+  const [label, page] = it;
+  const none = !page;
+  return `<div class="side-item${cls ? " " + cls : ""}${none ? " none" : ""}" data-key="${key}" ${none ? 'title="まだ該当するページがありません"' : `onclick="sideMenuGo('${key}')"`}>`
+    + `<span>${cloudEsc(label)}</span>${none ? '<span class="tag">準備中</span>' : ""}</div>`;
+}
+function renderSideMenu(){
+  const box = document.getElementById("sideMenu");
+  if(!box) return;
+  const open = sideMenuLoadOpen();
+  box.innerHTML = SIDE_MENU.map((g, gi)=>{
+    if(g.top) return sideMenuItemAllowed(g.top) ? sideMenuItemHtml(g.top, `${gi}-0`, "top") : "";
+    const items = g.items.map((it, ii)=> sideMenuItemAllowed(it) ? sideMenuItemHtml(it, `${gi}-${ii}`) : "").join("");
+    if(g.head) return `<div class="side-head">${cloudEsc(g.head)}</div>${items}`;
+    if(!items) return "";
+    const isOpen = open[gi] !== undefined ? open[gi] : true;
+    return `<details class="side-group" data-g="${gi}" ${isOpen ? "open" : ""} ontoggle="sideMenuSaveOpen()"><summary>${cloudEsc(g.group)}</summary>${items}</details>`;
+  }).join("");
+  const legacy = document.getElementById("sideLegacyMenu");
+  if(legacy && open.legacy !== undefined) legacy.open = !!open.legacy;
+  syncSideMenuActive();
+}
+function sideMenuItemByKey(key){
+  const [gi, ii] = String(key).split("-").map(Number);
+  const g = SIDE_MENU[gi];
+  if(!g) return null;
+  return g.top ? g.top : (g.items || [])[ii] || null;
+}
+async function sideMenuGo(key){
+  const it = sideMenuItemByKey(key);
+  if(!it || !it[1]) return;
+  const [, page, view, action] = it;
+  sideMenuSel = key;
+  await switchPage(page);
+  if(view){
+    const sw = sideMenuViewSwitcher(page);
+    if(sw) await sw(view);
+  }
+  if(action && typeof window[action] === "function") window[action]();
+  syncSideMenuActive();
+}
+// いま開いているページ・ビューに合うメニュー項目を強調する（同じページの項目が複数あるときは、最後に押した項目を優先）
+function syncSideMenuActive(){
+  const box = document.getElementById("sideMenu");
+  if(!box) return;
+  const pageEl = document.querySelector(".page-content.active");
+  const curPage = pageEl ? pageEl.id.replace(/^page-/, "") : "";
+  const matches = key=>{
+    const it = sideMenuItemByKey(key);
+    if(!it || it[1] !== curPage) return false;
+    return !it[2] || sideMenuCurrentView(curPage) === it[2];
+  };
+  const els = [...box.querySelectorAll(".side-item[data-key]")];
+  let pick = els.find(el=>el.dataset.key === sideMenuSel && matches(el.dataset.key));
+  if(!pick) pick = els.find(el=>matches(el.dataset.key) && sideMenuItemByKey(el.dataset.key)[2]);
+  if(!pick) pick = els.find(el=>matches(el.dataset.key));
+  els.forEach(el=>el.classList.toggle("active", el === pick));
+}
+// ページ内のタブ（ビュー）を切り替えたときも、メニューの強調を合わせる
+document.addEventListener("click", e=>{
+  if(e.target && e.target.closest && e.target.closest(".main button")) setTimeout(syncSideMenuActive, 0);
+});
 function applyDeptMenu(){
   const allowed = allowedPagesForCurrentDept();
   APP_PAGE_IDS.forEach(p=>{
     const el = document.getElementById("nav-" + p);
     if(el) el.style.display = allowed.includes(p) ? "" : "none";
   });
+  renderSideMenu();
   const sel = document.getElementById("deptSelect");
   if(sel){
     const okDepts = accountAllowedDepts();
@@ -7317,6 +7475,7 @@ async function switchPage(page){
   document.getElementById("nav-settings").classList.toggle("active", page==="settings");
   document.getElementById("nav-logs").classList.toggle("active", page==="logs");
   document.getElementById("nav-theory").classList.toggle("active", page==="theory");
+  syncSideMenuActive();
   if(page==="theory") renderTheoryPage();
   if(page==="logs") renderLogsPage();
   if(page==="sales") renderSales();
