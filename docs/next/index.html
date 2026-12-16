@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>商品管理 NEXT</title>
+<title>部門管理 NEXT</title>
 <style>
 :root{--bg:#f2f5fa;--card:#fff;--ink:#16233a;--sub:#5f6b7f;--line:#dde4ee;--main:#1f5fbf;--main-d:#123a78;--main-dd:#0c2a5a;--soft:#e7effb;--ok:#1d7a4c;--ok-bg:#e6f4ec;--warn:#9a5b00;--warn-bg:#fff3dc;--bad:#b3261e;--bad-bg:#fdeceb;--ch:#fff6c7}
 *{box-sizing:border-box}
@@ -21,6 +21,10 @@ nav a{display:flex;align-items:center;gap:10px;padding:9px 18px;color:#fff;text-
 nav a:hover{background:rgba(255,255,255,.08)}
 nav a.on{background:rgba(255,255,255,.16);font-weight:700;border-left-color:#8fc0ff}
 nav a .ic{width:20px;text-align:center}
+nav a.ext,nav a.none{font-size:13px;padding-top:6px;padding-bottom:6px;color:#c9d8ee}
+nav a.none{cursor:default;opacity:.6}nav a.none:hover{background:none}
+nav a .tag{margin-left:auto;font-size:10px;background:rgba(255,255,255,.14);border-radius:8px;padding:0 6px;white-space:nowrap}
+nav .grp.sep{margin:10px 18px 0;border-top:1px solid rgba(255,255,255,.15)}
 nav a .n{margin-left:auto;background:#ff9f43;color:#2b1700;border-radius:99px;font-size:11px;padding:0 7px;font-weight:700}
 main{flex:1;min-width:0;padding:22px 28px 90px}
 .phead h2{margin:0;font-size:22px;color:var(--main-d)}
@@ -53,6 +57,8 @@ table{width:100%;border-collapse:collapse}
 .grid td{border-bottom:1px solid #edf1f6;padding:4px 8px;vertical-align:middle}
 .grid td input,.grid td select{width:100%;border:1px solid transparent;background:transparent;padding:5px 6px;border-radius:6px}
 .grid td input:hover{border-color:var(--line)}.grid td input:focus{border-color:var(--main);background:#fff;outline:0}
+.grid th.stick{left:0;z-index:3;box-shadow:2px 0 4px rgba(0,0,0,.08)}
+.grid td.stick{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 4px rgba(0,0,0,.08)}.grid td.stick.ch{background:var(--ch)}.grid tr.new td.stick{background:#eef6ff}
 .grid td.ch{background:var(--ch)}.grid tr.new td{background:#eef6ff}
 .grid td.r,.grid th.r,.r{text-align:right}.c{text-align:center}.nw{white-space:nowrap}.grid td.sm{font-size:12.5px}
 .grid td.r input{text-align:right}
@@ -119,7 +125,7 @@ table{width:100%;border-collapse:collapse}
 @media (max-width:860px){
  .app{flex-direction:column}
  nav{width:100%;height:auto;position:sticky;top:0;z-index:6;display:flex;overflow-x:auto;padding:0;white-space:nowrap}
- nav .brand,nav .who,nav .grp{display:none}
+ nav .brand,nav .who,nav .grp,nav a.ext,nav a.none{display:none}
  nav a{padding:12px 14px;border-left:0;border-bottom:3px solid transparent}nav a.on{border-bottom-color:#8fc0ff}
  main{padding:14px 16px 90px}
  .split,.split.wide{grid-template-columns:1fr}.detail{position:static}
@@ -149,11 +155,11 @@ table{width:100%;border-collapse:collapse}
  <nav id="nav"></nav>
  <main id="main"></main>
 </div>
-<div class="gate" id="gate"><div class="box"><h3>商品管理 NEXT</h3><div class="hint">読み込み中…</div></div></div>
+<div class="gate" id="gate"><div class="box"><h3>部門管理 NEXT</h3><div class="hint">読み込み中…</div></div></div>
 <script>
 /* =====================================================================
    商品管理 NEXT v1（2026-12-03）
-   今の商品管理（kanri-system の index.html）と同じ保存先（スプレッドシート「商品管理システム データ」の kv シート）を、
+   今の部門管理システム（kanri-system の index.html）と同じ保存先（スプレッドシート「商品管理システム データ」の kv シート）を、
    同じ GAS の入口（load / ping / put）で読み書きする、並走用のアプリ。
    ・合言葉・氏名・暗証番号は今のアプリと同じ。
    ・保存は今のアプリと同じ put。読んだときの版（baseVer）を付けて送り、別の画面が先に書いていたら保存せずに止める。
@@ -205,9 +211,9 @@ const gate = document.getElementById("gate");
 function gateHTML(h){ gate.style.display = "flex"; gate.innerHTML = h; }
 function askPass(msg){
   return new Promise(resolve=>{
-    gateHTML(`<form><h3>商品管理 NEXT</h3><div class="hint">今の商品管理と同じ合言葉です。この端末では次回から入力不要です。</div>
-      <input type="password" placeholder="合言葉" autocomplete="current-password"><div class="err">${msg||""}</div><button class="go" type="submit">開く</button></form>`);
-    const f = gate.querySelector("form"), inp = f.querySelector("input");
+    gateHTML(`<form><h3>部門管理 NEXT</h3><div class="hint">今の部門管理システムと同じ合言葉です。この端末では次回から入力不要です。</div>
+      <input type="text" name="username" value="kanri-system" autocomplete="username" tabindex="-1" aria-hidden="true" readonly style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input type="password" placeholder="合言葉" autocomplete="current-password"><div class="err">${msg||""}</div><button class="go" type="submit">開く</button></form>`);
+    const f = gate.querySelector("form"), inp = f.querySelector('input[type="password"]');
     inp.focus();
     f.onsubmit = async e=>{
       e.preventDefault();
@@ -231,7 +237,7 @@ function login(){
     if(a && (a.deptIds||[]).includes(s.deptId)){ dept = s.deptId; return Promise.resolve(a); }
   }catch(e){}
   return new Promise(resolve=>{
-    gateHTML(`<form><h3>商品管理 NEXT</h3><div class="hint">今の商品管理と同じ氏名・暗証番号です。</div>
+    gateHTML(`<form><h3>部門管理 NEXT</h3><div class="hint">今の部門管理システムと同じ氏名・暗証番号です。</div>
       <select id="gDept">${DEPTS.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select>
       <select id="gName"></select><input type="password" id="gPin" inputmode="numeric" placeholder="暗証番号">
       <div class="err"></div><button class="go" type="submit">入る</button></form>`);
@@ -252,7 +258,7 @@ function logout(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){} loca
 async function boot(){
   if(!getPass()) await askPass("");
   else { try{ await api("ping"); }catch(err){ if(err && err.code === "bad_pass"){ try{ localStorage.removeItem(PASS_KEY); }catch(_){} await askPass("合言葉が変わっています。"); } else { gateHTML(`<div class="box"><h3>接続できませんでした</h3><div class="hint">通信を確かめて、開き直してください。</div></div>`); return; } } }
-  gateHTML(`<div class="box"><h3>商品管理 NEXT</h3><div class="hint">データを読み込み中…</div></div>`);
+  gateHTML(`<div class="box"><h3>部門管理 NEXT</h3><div class="hint">データを読み込み中…</div></div>`);
   const res = await api("load");
   for(const it of res.items || []){ try{ KV.set(it.k, await decode(it.enc, it.d)); VER.set(it.k, it.ver); }catch(e){ console.warn("読めなかった", it.k); } }
   LOADED_AT = new Date();
@@ -353,12 +359,35 @@ async function reloadAll(){
 }
 
 /* ---------- 画面の骨組み ---------- */
+/* 部門管理メニュー（今の部門管理システムのサイドバー＝SIDE_MENU と同じ番号・並び。12/11 林さん 6e153da）
+   各項目：[名称, NEXTの画面, 開いたときの状態] … NEXT で開く
+           [名称, null, null, "ext"]           … NEXT に無い。今の部門管理システムで開く
+           [名称]                              … 今のアプリでも準備中 */
 const MENU = [
-  {grp:"", items:[["home","🏠","ホーム"]]},
-  {grp:"毎日", items:[["regi","🧮","レジ締め"],["stock","📦","在庫・棚卸"]]},
-  {grp:"そろえる", items:[["master","🗂️","マスタ管理"],["invoice","🧾","請求書"]]},
-  {grp:"たずねる", items:[["ai","✨","AI入口"]]}
+  {grp:"ダッシュボード", items:[["🏠 ホーム","home"],["カレンダー"],["スケジュール"]]},
+  {grp:"1 マスタ", items:[["1-1 商品マスタ","master",{mt:"products"}],["1-2 商品登録","master",{mt:"products"},"add"],["1-3 原価/レシピ登録","master",{mt:"recipes"}],["1-4 資材等マスタ","master",{mt:"materials"}],["1-5 資材等マスタ登録","master",{mt:"materials"},"add"]]},
+  {grp:"2 在庫", items:[["2-1 一覧",null,null,"ext"],["2-2 保管場所ごと"],["2-3 棚卸","stock",{sMode:"print"}],["2-4 在庫登録","stock",{sMode:"input"}],["2-5 賞味期限管理"],["2-6 在庫予測",null,null,"ext"]]},
+  {grp:"3 販売管理", items:[["3-1 日報",null,null,"ext"],["3-2 レジ締め","regi"],["3-3 イベント・催事"],["3-4 来客/バス/団体予約"],["3-5 販売予約"]]},
+  {grp:"4 支出管理", items:[["4-1 発注納品管理",null,null,"ext"],["4-2 請求書登録","invoice"],["4-3 経費登録",null,null,"ext"],["4-4 仕入れ先",null,null,"ext"]]},
+  {grp:"5 運営管理", items:[["5-1 シフト管理"],["5-2 従業員管理","master",{mt:"employees"}],["5-3 営業日"],["5-4 業務管理",null,null,"ext"],["5-5 販売商品確認"],["5-6 売上予算",null,null,"ext"]]},
+  {grp:"", items:[["データアップロード管理"],["設定","master",{mt:"options"}]]},
+  {grp:"NEXTだけ", items:[["✨ AI入口","ai"]]}
 ];
+const MAIN_URL = "https://jianrenxiaoze35-sketch.github.io/kanri-system/";
+let navSel = "";   // 最後に押したメニュー項目（"g-i"）。同じ画面の項目が複数あるときに、どれを強調するかに使う
+function navItem(key){ const [g,i] = key.split("-").map(Number); return (MENU[g]||{items:[]}).items[i]; }
+function navMatches(it){
+  if(!it || !it[1] || it[1] !== page) return false;
+  const patch = it[2] || {};
+  return Object.keys(patch).every(k=> k==="sMode" ? ((st.sMode==="input"?"input":"print") === patch[k]) : st[k] === patch[k]);
+}
+function navGo(key){
+  const it = navItem(key); if(!it) return;
+  if(it[3] === "ext"){ window.open(MAIN_URL, "_blank", "noopener"); toast(`今の部門管理システムを開きました。左のメニューの「${it[0]}」から入れます`); return; }
+  if(!it[1]) return;
+  navSel = key; go(it[1], Object.assign({}, it[2]||{}, it[1]==="master" ? {mq:""} : {}));
+  if(it[3] === "add" && typeof addRow === "function") addRow(it[2].mt);
+}
 let page = "home";
 const st = {mt:"products", mq:"", mSel:null, rSel:null, rq:"", regiDate:null, regiOpen:{}, iMonth:"all", iq:"", iType:"all", sDept:"レストラン", sAll:false, sBlank:12, sq:"", aiq:"", sMode:"print"};
 let DRAFT = {};       // マスタの書きかけ（キー → 配列/オブジェクト）
@@ -366,11 +395,19 @@ function go(p, patch){ page = p; Object.assign(st, patch||{}); try{ history.repl
 function renderNav(){
   const deptName = (DEPTS.find(d=>d.id===dept)||{}).name || dept;
   const badge = {home: homeTodo().filter(t=>t.mk!=="ok").length, regi: regiPending().length};
-  document.getElementById("nav").innerHTML = `<div class="brand"><b>商品管理</b><span>NEXT</span></div>
+  const keys = []; MENU.forEach((g,gi)=>g.items.forEach((it,ii)=>keys.push(gi+"-"+ii)));
+  let onKey = keys.find(k=>k===navSel && navMatches(navItem(k))) || keys.find(k=>navMatches(navItem(k)) && !navItem(k)[3]) || keys.find(k=>navMatches(navItem(k)));
+  document.getElementById("nav").innerHTML = `<div class="brand"><b>部門管理</b><span>NEXT</span></div>
    <div class="who">${account ? esc(account.name) + "・" : ""}${esc(deptName)}${account ? `<button onclick="logout()">切替</button>` : ""}<br>読み込み ${LOADED_AT ? LOADED_AT.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}) : ""} <button onclick="reloadAll()">読み直す</button></div>` +
-   MENU.map(g=>(g.grp?`<div class="grp">${g.grp}</div>`:"") + g.items.map(([p,ic,l])=>`<a class="${p===page?"on":""}" data-p="${p}"><span class="ic">${ic}</span>${l}${badge[p]?`<span class="n">${badge[p]}</span>`:""}</a>`).join("")).join("") +
-   `<div class="grp">ほか</div><a href="https://jianrenxiaoze35-sketch.github.io/kanri-system/" target="_blank" rel="noopener"><span class="ic">↗</span>今の商品管理</a>`;
-  document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>go(a.dataset.p));
+   MENU.map((g,gi)=>(g.grp?`<div class="grp">${g.grp}</div>`:`<div class="grp sep"></div>`) + g.items.map((it,ii)=>{
+     const key = gi+"-"+ii, [label, p, , kind] = it;
+     if(kind === "ext") return `<a class="ext" data-k="${key}" title="NEXT にはまだ無い画面です。今の部門管理システムで開きます"><span>${esc(label)}</span><span class="tag">今のアプリ ↗</span></a>`;
+     if(!p) return `<a class="none" title="今の部門管理システムでも準備中です"><span>${esc(label)}</span><span class="tag">準備中</span></a>`;
+     const n = !kind ? badge[p] : 0;
+     return `<a class="${key===onKey?"on":""}" data-k="${key}"><span>${esc(label)}</span>${n?`<span class="n">${n}</span>`:""}</a>`;
+   }).join("")).join("") +
+   `<div class="grp">ほか</div><a href="${MAIN_URL}" target="_blank" rel="noopener"><span>↗ 今の部門管理システム</span></a>`;
+  document.querySelectorAll("nav a[data-k]").forEach(a=>a.onclick=()=>navGo(a.dataset.k));
 }
 function render(){
   const el = document.getElementById("main");
@@ -457,7 +494,7 @@ function masterHTML(){
   const tabs = Object.entries(MDEF).map(([t,d])=>{ const n = dirtyCount(t); return `<button class="tab ${st.mt===t?"on":""}" data-mt="${t}">${d.label}${n?`<span class="dot">${n}</span>`:""}</button>`; }).join("");
   const t = st.mt, body = isRecT(t) ? recipeEditHTML() : t==="options" ? optionsHTML() : t==="regiset" ? regiSetHTML() : t==="nmaterials" ? nmatNoteHTML() + gridHTML(t) : gridHTML(t);
   const n = dirtyCount(t), ch = CONFIRM === t ? changeList(t) : null;
-  return head("マスタ管理", "全部のマスタをここで見て、まとめて直せます。直したら下の「保存」で1回に書きます（今の商品管理と同じ保存先）。") +
+  return head("マスタ管理", "全部のマスタをここで見て、まとめて直せます。直したら下の「保存」で1回に書きます（今の部門管理システムと同じ保存先）。") +
    `<div class="tabs">${tabs}</div>${body}
     <div class="savebar ${n?"on":""}"><span>${n ? `<b>${MDEF[t].label}</b> の変更 ${n}件（まだ保存していません）` : "変更はありません"}</span>
      ${n?`<button class="btn ghost" onclick="discard('${t}')">元に戻す</button><button class="btn primary" onclick="CONFIRM='${t}';render()">保存する</button>`:""}</div>
@@ -479,13 +516,13 @@ function gridHTML(t){
   const o = new Map(JSON.parse(d.orig).map(x=>[x.id, x]));
   const lists = def.cols.filter(c=>c[3] && c[3]!=="num").map(c=>`<datalist id="dl_${c[3]}">${[...new Set([...(opts[c[3]]||[]), ...d.val.map(x=>x[c[0]]).filter(Boolean)])].map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`).join("");
   const shown = rows.slice(0, 400);
-  return `<div class="toolbar"><input class="q" id="mq" placeholder="${def.label}の中を探す（名前・分類・仕入れ先など）" value="${esc(st.mq)}">
+  return `<div class="toolbar"><input class="q" id="mq" autocomplete="off" placeholder="${def.label}の中を探す（名前・分類・仕入れ先など）" value="${esc(st.mq)}">
      <button class="btn" onclick="addRow('${t}')">＋ 行を足す</button>
      <button class="btn" onclick="exportCSV('${t}')">CSVに出す</button>
      <label class="btn">CSVを取り込む<input type="file" accept=".csv,text/csv" hidden onchange="importCSV('${t}', this)"></label></div>
    <div class="sub" style="margin:0 0 6px">${rows.length}件${rows.length>shown.length?`（先頭${shown.length}件を表示。探すで絞れます）`:""}。セルを直接書きかえられます。黄色は保存前の変更です。CSV は Excel で直して取り込めます（id が同じ行を上書き、id が空の行は追加）。</div>
-   ${lists}<div class="gridwrap"><table class="grid"><thead><tr>${def.cols.map(c=>`<th style="min-width:${c[2]}px">${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>
-   ${shown.map(({x,i})=>{ const b = o.get(x.id); return `<tr class="${!b?"new":""}">${def.cols.map(c=>{ const ch = b && JSON.stringify(b[c[0]]??"") !== JSON.stringify(x[c[0]]??""); return `<td class="${ch?"ch":""} ${c[3]==="num"?"r":""}"><input data-g="${t}" data-i="${i}" data-f="${c[0]}" ${c[3]==="num"?'inputmode="decimal"':""} ${c[3]&&c[3]!=="num"?`list="dl_${c[3]}"`:""} value="${esc(x[c[0]]??"")}"></td>`; }).join("")}<td><button class="x" title="この行を消す" onclick="delRow('${t}',${i})">×</button></td></tr>`; }).join("")}
+   ${lists}<div class="gridwrap"><table class="grid"><thead><tr>${def.cols.map(c=>`<th style="min-width:${c[2]}px"${c[0]==="name"?' class="stick"':""}>${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>
+   ${shown.map(({x,i})=>{ const b = o.get(x.id); return `<tr class="${!b?"new":""}">${def.cols.map(c=>{ const ch = b && JSON.stringify(b[c[0]]??"") !== JSON.stringify(x[c[0]]??""); return `<td class="${ch?"ch":""} ${c[3]==="num"?"r":""} ${c[0]==="name"?"stick":""}"><input data-g="${t}" data-i="${i}" data-f="${c[0]}" ${c[3]==="num"?'inputmode="decimal"':""} ${c[3]&&c[3]!=="num"?`list="dl_${c[3]}"`:""} value="${esc(x[c[0]]??"")}"></td>`; }).join("")}<td><button class="x" title="この行を消す" onclick="delRow('${t}',${i})">×</button></td></tr>`; }).join("")}
    </tbody></table></div>`;
 }
 function addRow(t){ const d = draftOf(t), x = {id: genId()}; MDEF[t].cols.forEach(c=>x[c[0]] = ""); if(t==="materials"||t==="nmaterials"){ x.department = st.sDept || ""; x.storageLocations = []; } d.val.unshift(x); st.mq = ""; render(); const el = document.querySelector('[data-g][data-i="0"]'); if(el) el.focus(); }
@@ -524,15 +561,15 @@ function recipeEditHTML(){
      </tbody></table><div class="row-r" style="justify-content:flex-start;margin-top:8px"><button class="btn" onclick="recAddLine(${si})">＋ 品目を足す</button><button class="btn ghost" onclick="recDel(${si})">このレシピを消す</button></div>`;
   }
   const note = RT==="nrecipes"
-    ? `<div class="card" style="margin-bottom:10px"><div class="ctitle">NEXTだけのレシピ</div><div class="sub">ここに入れたレシピは NEXT の中だけで使います（今の商品管理の画面には出ません）。同じ商品に表アプリのレシピがあっても、NEXT の原価・棚卸表ではこちらを使います。</div>${!d.val.length ? `<div style="margin-top:8px"><button class="btn primary" onclick="nrecSeed()">わかっている範囲のレシピ ${NREC_SEED.length}件を入れる</button><span class="sub" style="margin-left:8px">入れたあと、下の「保存する」で登録されます</span></div>` : ""}</div>`
+    ? `<div class="card" style="margin-bottom:10px"><div class="ctitle">NEXTだけのレシピ</div><div class="sub">ここに入れたレシピは NEXT の中だけで使います（今の部門管理システムの画面には出ません）。同じ商品に表アプリのレシピがあっても、NEXT の原価・棚卸表ではこちらを使います。</div>${!d.val.length ? `<div style="margin-top:8px"><button class="btn primary" onclick="nrecSeed()">わかっている範囲のレシピ ${NREC_SEED.length}件を入れる</button><span class="sub" style="margin-left:8px">入れたあと、下の「保存する」で登録されます</span></div>` : ""}</div>`
     : (nrecTargets().size ? `<div class="sub" style="margin-bottom:8px">「NEXTのレシピを優先」の商品は、NEXT では「レシピ（NEXTだけ）」の内容で計算します。</div>` : "");
-  return `${note}${mats}<div class="split"><div><input class="q" id="rq" placeholder="レシピを探す" value="${esc(st.rq)}"><div class="list">${list.map(x=>`<div class="row ${x.r.id===st.rSel?"on":""}" data-rsel="${esc(x.r.id)}"><div class="nm">${esc(x.t)}${other.has(x.r.targetType + ":" + x.r.targetId) ? `<span class="sub" style="margin-left:6px;color:var(--main)">${RT==="nrecipes" ? "表アプリにもあり" : "NEXTのレシピを優先"}</span>` : ""}</div><div class="r sub">${(x.r.items||[]).length}品目</div></div>`).join("")}</div>
+  return `${note}${mats}<div class="split"><div><input class="q" id="rq" autocomplete="off" placeholder="レシピを探す" value="${esc(st.rq)}"><div class="list">${list.map(x=>`<div class="row ${x.r.id===st.rSel?"on":""}" data-rsel="${esc(x.r.id)}"><div class="nm">${esc(x.t)}${other.has(x.r.targetType + ":" + x.r.targetId) ? `<span class="sub" style="margin-left:6px;color:var(--main)">${RT==="nrecipes" ? "表アプリにもあり" : "NEXTのレシピを優先"}</span>` : ""}</div><div class="r sub">${(x.r.items||[]).length}品目</div></div>`).join("")}</div>
     <div class="card" style="margin-top:10px"><div class="ctitle">レシピの無い商品（${noR.length}件）</div><select id="newRec"><option value="">選んで作る…</option>${noR.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></div></div>
     <div class="detail">${det}</div></div>`;
 }
 function nmatNoteHTML(){
   const d = draftOf("nmaterials"), nNew = d.val.filter(x=>!x.link).length, nLink = d.val.filter(x=>x.link).length;
-  return `<div class="card" style="margin-bottom:10px"><div class="ctitle">NEXTだけの原料（Notion から）</div><div class="sub">ここに入れた品目は NEXT の中だけで使います（今の商品管理の画面には出ません）。レシピ・在庫・棚卸表では今の原料と並んで出ます。「今の原料に在庫を重ねる」行（品名の前に ↪）は、今の原料マスタにある品目に Notion の在庫数だけを重ねます。今は 新しい品目 ${nNew}件・在庫を重ねる行 ${nLink}件。</div>
+  return `<div class="card" style="margin-bottom:10px"><div class="ctitle">NEXTだけの原料（Notion から）</div><div class="sub">ここに入れた品目は NEXT の中だけで使います（今の部門管理システムの画面には出ません）。レシピ・在庫・棚卸表では今の原料と並んで出ます。「今の原料に在庫を重ねる」行（品名の前に ↪）は、今の原料マスタにある品目に Notion の在庫数だけを重ねます。今は 新しい品目 ${nNew}件・在庫を重ねる行 ${nLink}件。</div>
    <div style="margin-top:8px"><button class="btn primary" onclick="nmatSeed()">Notion の原料と在庫を入れる</button><span class="sub" style="margin-left:8px">ビール原料（原料データベース）と飲食部門備品在庫マスタの全件。もう入っているものは足しません。入れたあと、下の「保存する」で登録されます</span></div></div>`;
 }
 async function nmatSeed(){
@@ -623,12 +660,12 @@ function regiHTML(){
    <ol class="stepper">${steps.map((x,j)=>`<li class="${x.done?"done":j===cur?"now":""}"><i>${x.done?"✓":j+1}</i>${x.t}</li>`).join("")}</ol>
 
    <section class="stp ${steps[0].done?"done":"now"}"><h3><i>1</i>売上を取り込む</h3>
-    ${R.hasSales ? `<div class="sub">funfo の伝票 ${(R.s.funfoSlips||[]).length||"—"}枚・スマレジ ${((R.s.smaregi||{}).rows||[]).length||"—"}行 を取り込み済みです。</div>` : `<div class="warnbox">まだ取り込んでいません。funfo・スマレジのファイルの取り込みは、今は今の商品管理の「レジ締め」で行います（次の版でここへ移します）。</div>`}</section>
+    ${R.hasSales ? `<div class="sub">funfo の伝票 ${(R.s.funfoSlips||[]).length||"—"}枚・スマレジ ${((R.s.smaregi||{}).rows||[]).length||"—"}行 を取り込み済みです。</div>` : `<div class="warnbox">まだ取り込んでいません。funfo・スマレジのファイルの取り込みは、今は今の部門管理システムの「レジ締め」で行います（次の版でここへ移します）。</div>`}</section>
 
    <section class="stp ${steps[1].done?"done":steps[0].done?"now":""}"><h3><i>2</i>売上を確かめる</h3>
     <div class="tiles sm"><div class="tile"><span>現金の売上</span><b>${yenS(num(R.tot.cash))}<small>円</small></b></div><div class="tile"><span>現金以外</span><b>${yenS(num(R.tot.other))}<small>円</small></b></div><div class="tile"><span>合計</span><b>${yenS(num(R.tot.cash)+num(R.tot.other))}<small>円</small></b></div></div>
     <table class="grid" style="max-width:520px"><thead><tr><th>レジ</th><th class="r">現金</th><th class="r">現金以外</th></tr></thead><tbody>${chRow("funfo","funfo")}${chRow("smaregi","スマレジ")}${chRow("unclassified","どれでもない")}</tbody></table>
-    ${R.unm.length ? `<div class="warnbox">商品とつながっていない売上が ${R.unm.length}件あります（${R.unm.map(([k,v])=>esc(k)+" "+fmt(num(v.amount))).join("、")}）。今の商品管理のレジ締めでつないでください。</div>` : `<div class="okbox">すべての売上が商品とつながっています。</div>`}</section>
+    ${R.unm.length ? `<div class="warnbox">商品とつながっていない売上が ${R.unm.length}件あります（${R.unm.map(([k,v])=>esc(k)+" "+fmt(num(v.amount))).join("、")}）。今の部門管理システムのレジ締めでつないでください。</div>` : `<div class="okbox">すべての売上が商品とつながっています。</div>`}</section>
 
    <section class="stp ${steps[2].done?"done":steps[1].done?"now":""}"><h3><i>3</i>現金を数える</h3>
     <div class="sub">数えた枚数だけ入れます。釣銭と差額は自動です。</div>
@@ -639,7 +676,7 @@ function regiHTML(){
 
    <section class="stp ${steps[3].done?"done":steps[2].done?"now":""}"><h3><i>4</i>提出する</h3>
     ${R.sub ? `<div class="okbox">提出済みです（${esc((SUBMIT[d].at||"").replace("T"," ").slice(0,16))}）。</div>` :
-     `<div class="sub">管理部へのメール（Excel 添付）は、今は今の商品管理から送ります。送ったら、ここで「提出済みにする」を押します。</div>`}
+     `<div class="sub">管理部へのメール（Excel 添付）は、今は今の部門管理システムから送ります。送ったら、ここで「提出済みにする」を押します。</div>`}
     <div class="row-r"><button class="btn" onclick="copyMail()">報告メールの文を写す</button>${R.sub ? `<button class="btn ghost" onclick="setSubmitted(false)">提出済みを取り消す</button>` : `<button class="btn primary" onclick="setSubmitted(true)" ${Math.round(diff)!==0 && !REGI_EDIT.ackDiff ? "" : ""}>提出済みにする</button>`}</div></section>`;
 }
 function calcHTML(theory, cashSales, actual, diff){
@@ -690,8 +727,8 @@ function newRows(){ try{ return JSON.parse(localStorage.getItem(NEWROW_KEY)||"[]
 function setNewRows(a){ try{ localStorage.setItem(NEWROW_KEY, JSON.stringify(a)); }catch(e){} }
 function stockTabs(){ return `<div class="tabs"><button class="tab ${st.sMode!=="input"?"on":""}" data-smode="print">🖨 棚卸表を出す</button><button class="tab ${st.sMode==="input"?"on":""}" data-smode="input">✏️ 数を入れる</button></div>`; }
 function stockInputHTML(){
-  return head("在庫・棚卸", "数えた数をここで入れます。今の商品管理の「📱 現場入力」と同じ画面で、同じところに保存されます。") + stockTabs() +
-  `<div class="sub" style="margin-bottom:6px">はじめに「数える人」で自分を選びます。入れ終わったら、月末の分は今の商品管理の「在庫・棚卸 › 棚卸表」で「この内容で棚卸を確定して記録に保存」を押すと記録に残ります（<a href="../" target="_blank" rel="noopener">今の商品管理を開く</a>）。</div>
+  return head("在庫・棚卸", "数えた数をここで入れます。今の部門管理システムの「📱 現場入力」と同じ画面で、同じところに保存されます。") + stockTabs() +
+  `<div class="sub" style="margin-bottom:6px">はじめに「数える人」で自分を選びます。入れ終わったら、月末の分は今の部門管理システムの「在庫・棚卸 › 棚卸表」で「この内容で棚卸を確定して記録に保存」を押すと記録に残ります（<a href="../" target="_blank" rel="noopener">今の部門管理システムを開く</a>）。</div>
    <iframe title="現場入力" src="../zaiko.html" style="width:100%;height:calc(100vh - 220px);min-height:560px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
    <div class="sub" style="margin-top:6px"><a href="../zaiko.html" target="_blank" rel="noopener">別のタブで大きく開く</a></div>`;
 }
@@ -701,7 +738,7 @@ function stockHTML(){
   return head("在庫・棚卸", "棚卸表を A4 の PDF・Excel・CSV で出せます。レシピで使う原料（○）と、前回の棚卸に出た品を自動で載せます。新しく扱い始めた品は手書き欄、または下で足せます。") + stockTabs() +
   `<div class="toolbar"><select id="sDept">${depts.map(d=>`<option value="${esc(d)}" ${st.sDept===d?"selected":""}>${d==="all"?"全部門":esc(d)}</option>`).join("")}</select>
     <select id="sAll"><option value="0" ${st.sAll?"":"selected"}>レシピ・前回の棚卸の品</option><option value="1" ${st.sAll?"selected":""}>部門の全品目</option></select>
-    <input class="q" id="sq" placeholder="品名で探す" value="${esc(st.sq)}" style="max-width:260px">
+    <input class="q" id="sq" autocomplete="off" placeholder="品名で探す" value="${esc(st.sq)}" style="max-width:260px">
     <label class="sub">手書き欄 <select id="sBlank">${[0,6,12,20,30].map(n=>`<option ${st.sBlank===n?"selected":""}>${n}</option>`).join("")}</select> 行</label>
     <span class="sp"></span>
     <button class="btn primary" onclick="printStock()">🖨 A4で印刷・PDF</button><button class="btn" onclick="stockXlsx()">Excel</button><button class="btn" onclick="stockCSV()">CSV</button></div>
@@ -751,7 +788,7 @@ function invoiceHTML(){
   return head("請求書", "ドライブの「千石蔵請求書」の目次から自動で読みます。原本は行の「開く」から。仕入れ先が原料マスタとつながる請求書は、原料の今の値段と見比べられます。") +
   `<div class="toolbar"><select id="iMonth"><option value="all">全期間</option>${months.map(m=>`<option ${st.iMonth===m?"selected":""}>${m}</option>`).join("")}</select>
    <select id="iType"><option value="all">全種類</option>${types.map(t=>`<option ${st.iType===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
-   <input class="q" id="iq" placeholder="発行元・内訳で探す（例：丸万、タラ）" value="${esc(st.iq)}" style="max-width:300px"><span class="sp"></span>
+   <input class="q" id="iq" autocomplete="off" placeholder="発行元・内訳で探す（例：丸万、タラ）" value="${esc(st.iq)}" style="max-width:300px"><span class="sp"></span>
    <a class="btn" href="${esc(INV.indexUrl||INV_INDEX_URL)}" target="_blank" rel="noopener">目次 ↗</a><a class="btn" href="${esc(INV.folderUrl||INV_FOLDER_URL)}" target="_blank" rel="noopener">フォルダ ↗</a><button class="btn" onclick="INV=null;loadInvoices(true);render()">読み直す</button></div>
    <div class="tiles sm"><div class="tile"><span>件数</span><b>${list.length}<small>件</small></b></div><div class="tile"><span>請求書の合計（税込）</span><b>${yenS(Object.values(byS).reduce((a,x)=>a+x.a,0))}<small>円</small></b></div><div class="tile"><span>発行元</span><b>${Object.keys(byS).length}<small>社</small></b></div></div>
    <div class="split wide"><div class="gridwrap"><table class="grid"><thead><tr><th>日付</th><th>発行元</th><th>種類</th><th class="r">金額(税込)</th><th>内訳</th><th>原料</th><th></th></tr></thead><tbody>
@@ -787,7 +824,7 @@ function aiHTML(){
   const r = aiSearch(st.aiq);
   const sugg = ["原価率が高い商品は？","タラフィレ","丸万","2026-11-27","レシピを作る","棚卸表"];
   return head("AI入口", "知りたいこと・やりたいことを書くと、関係する操作とデータをすぐ出します。くわしく聞きたいときは「Claude に聞く」で、このアプリの全データを付けて質問できます。") +
-  `<div class="aibox"><textarea id="aiq" rows="2" placeholder="例）タラフィレの値段は？／11/27 のレジ締めは？／原価率が高い商品は？">${esc(st.aiq)}</textarea>
+  `<div class="aibox"><textarea id="aiq" autocomplete="off" rows="2" placeholder="例）タラフィレの値段は？／11/27 のレジ締めは？／原価率が高い商品は？">${esc(st.aiq)}</textarea>
     <div class="row-r"><div class="chips">${sugg.map(s=>`<span class="chip pick" data-sugg="${esc(s)}">${esc(s)}</span>`).join("")}</div><span class="sp"></span><button class="btn" onclick="aiCopy()">データごと写す</button><button class="btn primary" onclick="aiAsk()">Claude に聞く ↗</button></div></div>
    ${st.aiq.trim() ? `<div class="card"><div class="ctitle">見つかったもの（${r.length}）</div>${r.length ? r.map((x,i)=>`<div class="hit" data-hit="${i}"><span class="pill">${x.k}</span><div><b>${esc(x.t)}</b>${x.s?`<div class="sub">${esc(x.s)}</div>`:""}</div><span class="go">開く ›</span></div>`).join("") : `<div class="empty">このアプリの中には見つかりませんでした。「Claude に聞く」で聞けます。</div>`}</div>` : ""}
    <div class="card"><div class="ctitle">できること（全部）</div><div class="ops">${OPS.map((o,i)=>`<a class="op" data-op="${i}">${esc(o[0])}<span>›</span></a>`).join("")}</div></div>
@@ -800,9 +837,9 @@ function aiAsk(){ const t = aiContext(st.aiq||""); navigator.clipboard.writeText
 function today(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function bind(){
   const $ = s => document.querySelectorAll(s);
-  $("[data-mt]").forEach(e=>e.onclick=()=>{ st.mt = e.dataset.mt; st.mq = ""; CONFIRM = null; render(); });
+  $("[data-mt]").forEach(e=>e.onclick=()=>{ st.mt = e.dataset.mt; st.mq = ""; CONFIRM = null; renderNav(); render(); });
   $("[data-g]").forEach(e=>{ e.onchange = ()=>{ setCell(e.dataset.g, +e.dataset.i, e.dataset.f, e.value); if(e.dataset.g==="materials"||e.dataset.g==="nmaterials"||e.dataset.g==="products") applyDraftsForCalc(); const sc = document.querySelector(".gridwrap").scrollTop; render(); document.querySelector(".gridwrap").scrollTop = sc; }; });
-  $("[data-smode]").forEach(e=>e.onclick=()=>{ st.sMode = e.dataset.smode; render(); });
+  $("[data-smode]").forEach(e=>e.onclick=()=>{ st.sMode = e.dataset.smode; renderNav(); render(); });
   $("[data-rsel]").forEach(e=>e.onclick=()=>{ st.rSel = e.dataset.rsel; render(); });
   $("[data-ri]").forEach(e=>e.onchange=()=>{ const r = draftOf(recT()).val[+e.dataset.ri], it = r.items[+e.dataset.j];
     if(e.dataset.rf==="mat"){ const m = M.find(m=>m.name===e.value); it.materialId = m ? m.id : e.value; } else if(e.dataset.rf==="usage") it.usage = num(e.value); else { if(e.value==="小") delete it.usageLevel; else it.usageLevel = e.value; }
