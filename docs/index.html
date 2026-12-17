@@ -4580,7 +4580,7 @@ const INGREDIENT_VIEW_BUNRUI = {
    { hiddenCols: { ビュー: [表示しない項目のキー] }, hiddenGroups: { ビュー: [表示しないグループのキー] } }。何も設定していなければ、すべて表示。
    col が付いた項目は、原料・資材・半製品マスタの一覧のその列を表示／非表示にする。col が無い項目は、設定だけを保存する（一覧にまだ列がない）。 */
 const MATERIAL_COL_DISP_KEY = "material_col_display_v1";
-const MATERIAL_DISP_VIEWS = [["all", "全体"], ["raw", "原料"], ["prep", "仕込み/半製品"], ["purchase", "仕入れ商品"], ["material", "資材"], ["equip", "備品"], ["uncategorized", "未分類"]];
+const MATERIAL_DISP_VIEWS = [["all", "全体"], ["raw", "原料"], ["material", "資材"], ["equip", "備品"], ["purchase", "仕入れ商品"], ["prep", "仕込み/半製品"], ["uncategorized", "未分類"]];
 const MATERIAL_DISP_GROUPS = (function(){
   const sub = (key, label, list)=>list.map(x=>({ k: key + "_" + x[0], label: label + " " + x[1] }));
   return [
@@ -4588,12 +4588,12 @@ const MATERIAL_DISP_GROUPS = (function(){
       { k: "name", label: "名称", col: "name", locked: true }, { k: "itemCode", label: "品目コード", col: "itemCode" },
       { k: "subCategory", label: "小分類", col: "subCategory" }, { k: "status", label: "ステータス", col: "status" } ] },
     { g: "qty", label: "数量/単位", items: [
-      { k: "packQty", label: "内容量(小)", col: "packQty" }, { k: "unit", label: "単位(小)", col: "unit" }, { k: "unitWeight", label: "単位(小)1つの重さ(g)", col: "unitWeight" },
+      { k: "packQty", label: "内容量(小)", col: "packQty" }, { k: "unit", label: "単位(小)", col: "unit" },
       { k: "lotQty", label: "数量(中)", col: "lotQty" }, { k: "midUnit", label: "単位(中)", col: "midUnit" },
       { k: "largeQty", label: "ユニット(大)", col: "largeQty" }, { k: "lotUnit", label: "単位(大)", col: "lotUnit" } ] },
     { g: "price", label: "価格(1あたり)", items: [
       { k: "priceSmall", label: "価格(小)税込" }, { k: "packPriceTaxDisplay", label: "価格(中)税込", col: "packPriceTaxDisplay" },
-      { k: "lotPriceTax", label: "価格(大)税込", col: "lotPriceTax" }, { k: "lotTotalAmount", label: "価格(大)合計金額", col: "lotTotalAmount" } ] },
+      { k: "lotPriceTax", label: "価格(大)税込", col: "lotPriceTax" } ] },
     { g: "other", label: "その他金額", items: [
       { k: "purchaseHistoryAllocatedAmount", label: "計［中分類：コスト／割引の集計］（うちその他経費按分）", col: "purchaseHistoryAllocatedAmount" },
       { k: "otherDiscount", label: "割引" }, { k: "otherInitial", label: "イニシャルコスト" }, { k: "otherService", label: "サービス料" }, { k: "otherShipping", label: "送料" } ] },
@@ -4621,7 +4621,8 @@ const MATERIAL_DISP_GROUPS = (function(){
     { g: "", items: [
       { k: "storageLocationsText", label: "保管場所", col: "storageLocationsText" }, { k: "maker", label: "メーカー", col: "maker" },
       { k: "supplier", label: "仕入れ先", col: "supplier" }, { k: "usedProductNamesText", label: "使用商品", col: "usedProductNamesText" } ] },
-    { g: "stock", label: "在庫・分類（従来の列）", items: [
+    { g: "stock", label: "従来の項目（設定シートにない列）", items: [
+      { k: "unitWeight", label: "単位(小)1つの重さ(g)", col: "unitWeight" }, { k: "lotTotalAmount", label: "価格(大)合計金額", col: "lotTotalAmount" },
       { k: "department", label: "大分類", col: "department" }, { k: "bunrui", label: "中分類", col: "bunrui" },
       { k: "stockFromLot", label: "在庫数(仕入累計)", col: "stockFromLot" }, { k: "stockUnitText", label: "在庫単位", col: "stockUnitText" },
       { k: "stockCount", label: "在庫数(棚卸)", col: "stockCount" }, { k: "stockTotal", label: "在庫数(計算)", col: "stockTotal" } ] }
@@ -4645,16 +4646,16 @@ function materialExtType(k){
 }
 const MATERIAL_SHIZAI_KINDS = ["shizaiBin", "shizaiCan", "shizaiCap", "shizaiFront", "shizaiBack", "shizaiCarton", "shizaiOther"];
 const MATERIAL_BASE_COLS = {
-  name: { label: "名称", type: "text" }, itemCode: { label: "品目<br>コード", type: "text" }, department: { label: "大分類", type: "text" },
-  bunrui: { label: "中分類", type: "text" }, subCategory: { label: "小分類", type: "text" }, packQty: { label: "数値(小)", type: "num" },
-  unit: { label: "単位(小)", type: "text" }, unitWeight: { label: "単位(小)1つの<br>重さ(g)", type: "num" }, lotQty: { label: "数値(中)", type: "num" },
+  name: { label: "名称", type: "text" }, itemCode: { label: "品目コード", type: "text" }, department: { label: "大分類", type: "text" },
+  bunrui: { label: "中分類", type: "text" }, subCategory: { label: "小分類", type: "text" }, packQty: { label: "内容量(小)", type: "num" },
+  unit: { label: "単位(小)", type: "text" }, unitWeight: { label: "単位(小)1つの<br>重さ(g)", type: "num" }, lotQty: { label: "数量(中)", type: "num" },
   midUnit: { label: "単位(中)", type: "text" }, priceSmall: { label: "価格(小)<br>税込", type: "num" }, packPriceTaxDisplay: { label: "価格(中)<br>税込", type: "num" },
-  largeQty: { label: "数値(大)", type: "num" }, lotUnit: { label: "単位(大)", type: "text" }, lotPriceTax: { label: "価格(大)<br>税込", type: "num" },
-  lotTotalAmount: { label: "価格(大)<br>合計金額", type: "num" }, purchaseHistoryAllocatedAmount: { label: "うちその他<br>経費按分", type: "num" },
-  purchaseHistoryTotalAmount: { label: "総額<br>(按分込み)", type: "num" }, purchaseHistoryTotalQty: { label: "総数<br>(在庫単位)", type: "num" },
+  largeQty: { label: "ユニット(大)", type: "num" }, lotUnit: { label: "単位(大)", type: "text" }, lotPriceTax: { label: "価格(大)<br>税込", type: "num" },
+  lotTotalAmount: { label: "価格(大)<br>合計金額", type: "num" }, purchaseHistoryAllocatedAmount: { label: "計<br>(コスト／割引の集計)", type: "num" },
+  purchaseHistoryTotalAmount: { label: "総額", type: "num" }, purchaseHistoryTotalQty: { label: "総数(中)", type: "num" },
   status: { label: "ステータス", type: "text" }, storageLocationsText: { label: "保管場所", type: "text" }, stockFromLot: { label: "在庫数<br>(仕入累計)", type: "num" },
   stockUnitText: { label: "在庫単位", type: "text" }, stockCount: { label: "在庫数<br>(棚卸)", type: "num" }, stockTotal: { label: "在庫数<br>(計算)", type: "num" },
-  maker: { label: "メーカー", type: "text" }, supplier: { label: "仕入れ先", type: "text" }, usedProductNamesText: { label: "使用先", type: "text" }
+  maker: { label: "メーカー", type: "text" }, supplier: { label: "仕入れ先", type: "text" }, usedProductNamesText: { label: "使用商品", type: "text" }
 };
 // 一覧の列。並びは、上の MATERIAL_DISP_GROUPS（資材等マスタ設定の項目の並び）と同じ。
 const INGREDIENT_SORT_COLUMNS = (function(){
