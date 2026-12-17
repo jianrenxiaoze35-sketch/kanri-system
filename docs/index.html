@@ -4585,7 +4585,7 @@ const MATERIAL_DISP_GROUPS = (function(){
   const sub = (key, label, list)=>list.map(x=>({ k: key + "_" + x[0], label: label + " " + x[1] }));
   return [
     { g: "", items: [
-      { k: "name", label: "名称", col: "name", locked: true }, { k: "itemCode", label: "品目コード", col: "itemCode" },
+      { k: "bunrui", label: "中分類", col: "bunrui" }, { k: "name", label: "名称", col: "name", locked: true }, { k: "itemCode", label: "品目コード", col: "itemCode" },
       { k: "subCategory", label: "小分類", col: "subCategory" }, { k: "status", label: "ステータス", col: "status" } ] },
     { g: "qty", label: "数量/単位", items: [
       { k: "packQty", label: "内容量(小)", col: "packQty" }, { k: "unit", label: "単位(小)", col: "unit" },
@@ -4623,7 +4623,7 @@ const MATERIAL_DISP_GROUPS = (function(){
       { k: "supplier", label: "仕入れ先", col: "supplier" }, { k: "usedProductNamesText", label: "使用商品", col: "usedProductNamesText" } ] },
     { g: "stock", label: "従来の項目（設定シートにない列）", items: [
       { k: "unitWeight", label: "単位(小)1つの重さ(g)", col: "unitWeight" }, { k: "lotTotalAmount", label: "価格(大)合計金額", col: "lotTotalAmount" },
-      { k: "department", label: "大分類", col: "department" }, { k: "bunrui", label: "中分類", col: "bunrui" },
+      { k: "department", label: "大分類", col: "department" },
       { k: "stockFromLot", label: "在庫数(仕入累計)", col: "stockFromLot" }, { k: "stockUnitText", label: "在庫単位", col: "stockUnitText" },
       { k: "stockCount", label: "在庫数(棚卸)", col: "stockCount" }, { k: "stockTotal", label: "在庫数(計算)", col: "stockTotal" } ] }
   ];
@@ -4633,7 +4633,8 @@ const MATERIAL_DISP_GROUPS = (function(){
   const extGroups = { kigen: 1, shizai: 1, detail: 1, feature: 1, size: 1 };
   MATERIAL_DISP_GROUPS.forEach(grp=>{
     grp.items.forEach(it=>{
-      if(it.k.indexOf("kigenAvg") === 0) return; // 納品確認の実績がまだ無いため、列は今後追加
+      if(it.k.indexOf("kigenAvg") === 0){ it.col = it.k; it.off = true; return; } // 納品確認に賞味期限の日付を保存する項目がまだ無いため、値は「—」
+      if(/^other(Discount|Initial|Service|Shipping)$/.test(it.k)){ it.col = it.k; it.off = true; return; }
       if(extGroups[grp.g]){ it.col = it.k; it.off = true; it.ext = true; }
       if(it.k === "priceSmall"){ it.col = it.k; it.off = true; }
     });
@@ -4655,6 +4656,8 @@ const MATERIAL_BASE_COLS = {
   purchaseHistoryTotalAmount: { label: "総額", type: "num" }, purchaseHistoryTotalQty: { label: "総数(中)", type: "num" },
   status: { label: "ステータス", type: "text" }, storageLocationsText: { label: "保管場所", type: "text" }, stockFromLot: { label: "在庫数<br>(仕入累計)", type: "num" },
   stockUnitText: { label: "在庫単位", type: "text" }, stockCount: { label: "在庫数<br>(棚卸)", type: "num" }, stockTotal: { label: "在庫数<br>(計算)", type: "num" },
+  otherDiscount: { label: "割引", type: "num" }, otherInitial: { label: "イニシャル<br>コスト", type: "num" }, otherService: { label: "サービス料", type: "num" }, otherShipping: { label: "送料", type: "num" },
+  kigenAvgCold: { label: "入力期間平均<br>冷蔵/常温", type: "text" }, kigenAvgFrozen: { label: "入力期間平均<br>冷凍", type: "text" },
   maker: { label: "メーカー", type: "text" }, supplier: { label: "仕入れ先", type: "text" }, usedProductNamesText: { label: "使用商品", type: "text" }
 };
 // 一覧の列。並びは、上の MATERIAL_DISP_GROUPS（資材等マスタ設定の項目の並び）と同じ。
@@ -5398,7 +5401,15 @@ function computeMaterialOtherExpenseAllocations(){
 // 仕入れ全体から、請求書グループ（請求書番号、無ければ請求日）ごとの「その他経費の合計」と、按分先となる通常行
 // （その他経費ではない行）の件数・1行あたりの按分額を求める。仕入れ管理の一覧の「その他経費按分」欄と、原料・資材・
 // 半製品マスタの按分額は、どちらもこの結果を使う（一覧の検索で絞り込んでいても、按分額が変わらないようにするため）。
-function computePurchaseAllocationContext(){
+// その他経費の仕入れの種類（一覧の割引・イニシャルコスト・サービス料・送料の列に使う）
+function otherExpenseKind(p){
+  const c = p && p.category, b = p && p.bunrui;
+  if(c === "割引" || b === "値引" || b === "割引") return "discount";
+  if(c === "イニシャルコスト" || b === "イニシャルコスト") return "initial";
+  if(c === "サービス料") return "service";
+  return "shipping";
+}
+function computePurchaseAllocationContext(kind){
   const groups = new Map();
   purchases.forEach(p=>{
     const { key, label } = purchaseGroupKey(p);
@@ -5407,7 +5418,7 @@ function computePurchaseAllocationContext(){
   });
   const shareByPurchaseId = {};
   groups.forEach(g=>{
-    g.other = g.items.filter(p=>isOtherExpensePurchase(p));
+    g.other = g.items.filter(p=>isOtherExpensePurchase(p) && (!kind || otherExpenseKind(p) === kind));
     g.regular = g.items.filter(p=>!isOtherExpensePurchase(p));
     g.otherTotal = g.other.reduce((sum, p)=>sum + purchaseItemsTotal(p), 0);
     const regularIds = new Set(g.regular.map(p=>p.id));
@@ -5432,11 +5443,11 @@ function computePurchaseAllocationContext(){
 }
 // 資材ごとの、その他経費按分の累計額（totals）と、按分の対象となった仕入れ数量の累計（purchasedQty）。
 // parts は、資材ごとの按分の内訳（どの請求書グループから、いくら按分されたか）。
-function computeMaterialOtherExpenseDetail(){
+function computeMaterialOtherExpenseDetail(kind){
   const totals = {};
   const purchasedQty = {};
   const parts = {};
-  const ctx = computePurchaseAllocationContext();
+  const ctx = computePurchaseAllocationContext(kind);
   ctx.groups.forEach(g=>{
     g.regular.forEach(p=>{
       (p.items||[]).forEach(it=>{
@@ -11030,10 +11041,16 @@ function updateMaterialInline(id, field, value){
 }
 
 // 資材等マスタ設定で足した項目（賞味期限の自動入力期間・資材の内訳・商品詳細・商品特徴・サイズ／重量）の保存。material.ext に持つ
+const MATERIAL_EXT_FIELD = { kigenAutoCold: "shelfLifeDays", kigenAutoFrozen: "shelfLifeFrozenDays" }; // 賞味期限の自動入力期間は、既存の項目を使う
+function materialExtGet(m, key){
+  if(MATERIAL_EXT_FIELD[key]){ const v = m[MATERIAL_EXT_FIELD[key]]; return v == null ? "" : v; }
+  return (m.ext || {})[key];
+}
 function updateMaterialExt(id, key, value){
   const m = materials.find(x=>x.id===id);
   if(!m) return;
   const t = materialExtType(key);
+  if(MATERIAL_EXT_FIELD[key]){ m[MATERIAL_EXT_FIELD[key]] = value === "" ? "" : (parseFloat(value) || 0); saveIngredients(); return; }
   m.ext = Object.assign({}, m.ext || {});
   m.ext[key] = t === "num" ? (value === "" ? "" : (parseFloat(value) || 0)) : String(value || "").trim();
   saveIngredients();
@@ -11367,10 +11384,16 @@ function renderIngredients(){
   const extCols = INGREDIENT_SORT_COLUMNS.filter(c=>c.ext);
   rows.forEach(r=>{
     const ex = r.m.ext || {};
-    extCols.forEach(c=>{ if(c.ext !== "calc") r[c.key] = c.ext === "num" ? (parseFloat(ex[c.key]) || 0) : String(ex[c.key] == null ? "" : ex[c.key]); });
+    extCols.forEach(c=>{ if(c.ext !== "calc"){ const v = materialExtGet(r.m, c.key); r[c.key] = c.ext === "num" ? (parseFloat(v) || 0) : String(v == null ? "" : v); } });
     const total = MATERIAL_SHIZAI_KINDS.reduce((sum, kd)=>sum + (parseFloat(ex[kd + "_amount"]) || 0), 0);
     MATERIAL_SHIZAI_KINDS.forEach(kd=>{ r[kd + "_ratio"] = total ? Math.round((parseFloat(ex[kd + "_amount"]) || 0) / total * 1000) / 10 : 0; });
     r.priceSmall = r.unitPrice;
+  });
+
+  [["otherDiscount", "discount"], ["otherInitial", "initial"], ["otherService", "service"], ["otherShipping", "shipping"]].forEach(([key, kind])=>{
+    if(!materialColVisible(key)) return;
+    const tot = computeMaterialOtherExpenseDetail(kind).totals;
+    rows.forEach(r=>{ r[key] = tot[r.m.id] || 0; });
   });
 
   if(ingredientSortKey){
@@ -11432,6 +11455,12 @@ function renderIngredients(){
       maker: `<td${cls("maker","text")}><select onchange="updateMaterialInline('${m.id}','maker',this.value)">${inlineSelectOptions(OPTIONS.maker, m.maker)}</select></td>`,
       supplier: `<td${cls("supplier","text")}><select onchange="updateMaterialInline('${m.id}','supplier',this.value)">${inlineSelectOptions(OPTIONS.supplier, m.supplier)}</select></td>`,
       usedProductNamesText: `<td class="text">${r.usedProductNames.join("、")}</td>`,
+      otherDiscount: `<td class="calc">${fmtNum(Math.round((r.otherDiscount || 0) * 100) / 100)}</td>`,
+      otherInitial: `<td class="calc">${fmtNum(Math.round((r.otherInitial || 0) * 100) / 100)}</td>`,
+      otherService: `<td class="calc">${fmtNum(Math.round((r.otherService || 0) * 100) / 100)}</td>`,
+      otherShipping: `<td class="calc">${fmtNum(Math.round((r.otherShipping || 0) * 100) / 100)}</td>`,
+      kigenAvgCold: `<td class="calc">—</td>`,
+      kigenAvgFrozen: `<td class="calc">—</td>`,
       priceSmall: `<td class="calc">${fmtNum(Math.round(r.unitPrice*100)/100)}</td>`,
       _actions: `
         <td class="actions-col">
@@ -11440,7 +11469,7 @@ function renderIngredients(){
         </td>`
     };
     const extCell = c=>{
-      const v = (m.ext || {})[c.key];
+      const v = materialExtGet(m, c.key);
       if(c.ext === "calc") return `<td class="calc">${r[c.key] ? r[c.key] + "%" : ""}</td>`;
       if(c.ext === "num") return `<td><input type="number" step="any" value="${v == null ? "" : escAttr(String(v))}" style="width:72px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
       return `<td class="text"><input type="text" value="${v == null ? "" : escAttr(String(v))}" style="width:96px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
