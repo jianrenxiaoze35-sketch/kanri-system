@@ -7896,7 +7896,6 @@ function settingsDeptExtraHtml(i, name){
     return `<select onchange="setDeptMeta(${i},'${key}',this.value)"><option value="">未選択</option>${opts.map(o=>`<option value="${cloudEsc(o)}" ${o === m[key] ? "selected" : ""}>${cloudEsc(o)}</option>`).join("")}</select>`;
   };
   return `<label style="display:flex;align-items:center;gap:4px;font-size:12px;"><input type="checkbox" ${m.inventory ? "checked" : ""} onchange="setDeptMeta(${i},'inventory',this.checked)">棚卸表に表示</label>`
-    + `<label style="display:flex;align-items:center;gap:4px;font-size:12px;"><input type="checkbox" ${m.periodEnd ? "checked" : ""} onchange="setDeptMeta(${i},'periodEnd',this.checked)">期末棚卸(9月)</label>`
     + `<label style="font-size:12px;">管理システム ${sel("posSystem", draftOptions.posSystem)}</label>`
     + `<label style="font-size:12px;">会計区分 ${sel("accounting", draftOptions.accounting)}</label>`
     + `<label style="font-size:12px;">貸方科目 ${sel("creditAccount", draftOptions.creditAccount)}</label>`;
@@ -22345,7 +22344,7 @@ function isProductStocktakeTarget(p){ return materialDisplaySettings.shownProduc
 /* 設定「項目・分類」の、大分類・中分類ごとの「棚卸表に表示する」。チェックを外した大分類・中分類の品目は、棚卸表に出さない（データは消えない）。 */
 function deptMetaOf(name, src){
   const m = ((src || OPTIONS).departmentMeta || {})[name] || {};
-  return { inventory: m.inventory !== false, periodEnd: !!m.periodEnd, posSystem: m.posSystem || "", accounting: m.accounting || "", creditAccount: m.creditAccount || "" };
+  return { inventory: m.inventory !== false, posSystem: m.posSystem || "", accounting: m.accounting || "", creditAccount: m.creditAccount || "" };
 }
 function bunruiMetaOf(name, src){
   const m = ((src || OPTIONS).bunruiMeta || {})[name] || {};
