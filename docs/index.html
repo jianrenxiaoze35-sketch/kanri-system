@@ -78,6 +78,16 @@
   .layout{display:flex;min-height:100vh;}
   /* Sidebar */
   .sidebar{width:220px;background:var(--main-dark);color:#fff;flex-shrink:0;padding:20px 0;}
+  /* メニューは、ページを下へスクロールしても画面に固定する（メニューが長いときは、メニューの中だけスクロールする）。開閉もできる */
+  .sidebar{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;overscroll-behavior:contain;}
+  .layout.side-collapsed .sidebar{display:none;}
+  .layout.side-collapsed .main{padding-top:52px;}
+  #sideOpenBtn{display:none;position:fixed;top:10px;left:10px;z-index:60;padding:7px 12px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .layout.side-collapsed #sideOpenBtn{display:block;}
+  .side-title-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px 16px 20px;border-bottom:1px solid rgba(255,255,255,.15);}
+  .side-title-row h1{padding:0;border:none;flex:1;}
+  .side-title-row button{padding:3px 9px;font-size:13px;background:rgba(255,255,255,.18);}
+  .side-title-row button:hover{background:rgba(255,255,255,.32);}
   .sidebar h1{font-size:16px;padding:0 20px 16px;margin:0;border-bottom:1px solid rgba(255,255,255,.15);}
   .dept-switch{padding:10px 20px 6px;}
   .dept-switch label{display:block;font-size:11px;color:#b9cbc1;margin-bottom:3px;}
@@ -642,8 +652,9 @@
 </div>
 <style>@keyframes appBootSpin{to{transform:rotate(360deg);}}</style>
 <div class="layout">
+  <button type="button" id="sideOpenBtn" onclick="toggleSideMenu()" title="メニューを開く">☰ メニュー</button>
   <div class="sidebar">
-    <h1>部門管理システム</h1>
+    <div class="side-title-row"><h1>部門管理システム</h1><button type="button" onclick="toggleSideMenu()" title="メニューを閉じる">«</button></div>
     <div class="dept-switch">
       <label for="deptSelect">部門</label>
       <select id="deptSelect" onchange="switchDepartment(this.value)"></select>
@@ -7366,6 +7377,23 @@ const SIDE_MENU = [
     ["アカウント","settings","account"],
     ["データ保存","settings","data"] ] }
 ];
+/* ---- メニュー全体の開閉（閉じた状態は、この端末に覚えておく） ---- */
+const SIDE_COLLAPSED_KEY = "kanri_side_collapsed_v1";
+function applySideCollapsed(){
+  const layout = document.querySelector(".layout");
+  if(!layout) return;
+  let c = false;
+  try{ c = localStorage.getItem(SIDE_COLLAPSED_KEY) === "1"; }catch(e){}
+  layout.classList.toggle("side-collapsed", c);
+}
+function toggleSideMenu(){
+  const layout = document.querySelector(".layout");
+  if(!layout) return;
+  const c = !layout.classList.contains("side-collapsed");
+  layout.classList.toggle("side-collapsed", c);
+  try{ localStorage.setItem(SIDE_COLLAPSED_KEY, c ? "1" : "0"); }catch(e){}
+}
+applySideCollapsed();
 const SIDE_MENU_OPEN_KEY = "kanri_side_menu_open_v1"; // 開け閉めの状態（画面の表示のための設定）
 let sideMenuSel = ""; // 最後に押したメニュー項目（"g-i"）
 function sideMenuViewSwitcher(page){
