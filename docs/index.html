@@ -1945,9 +1945,10 @@
     </div>
     <div class="page-content" id="page-settings">
       <div class="topbar">
-        <h2>設定</h2>
+        <h2 id="settingsTitle">設定</h2>
       </div>
-      <div id="settingsTabs" class="seg-tabs">
+      <!-- 設定の各ページは、サイドバーの「設定」から1ページずつ開く（ここのタブは、使わないので隠している） -->
+      <div id="settingsTabs" class="seg-tabs" style="display:none;">
         <button class="secondary active" id="settingsViewClassifyBtn" onclick="switchSettingsView('classify')">分類</button>
         <button class="secondary" id="settingsViewProductDispBtn" onclick="switchSettingsView('productdisp')">商品マスタ表示</button>
         <button class="secondary" id="settingsViewDisplayBtn" onclick="switchSettingsView('display')">表示設定</button>
@@ -7503,6 +7504,9 @@ function switchSettingsView(view){
   settingsCurrentView = view;
   if(view === "account") renderAccountView();
   const views = { classify: "Classify", productdisp: "ProductDisp", display: "Display", budget: "Budget", account: "Account", data: "Data" };
+  const titles = { classify: "設定：分類", productdisp: "設定：商品マスタ表示", display: "設定：表示設定", budget: "設定：予算管理設定", account: "設定：アカウント", data: "設定：データ保存" };
+  const ttl = document.getElementById("settingsTitle");
+  if(ttl) ttl.textContent = titles[view] || "設定";
   if(view === "productdisp") renderProductDisplaySettings();
   if(view === "display") renderDisplaySettings();
   if(view === "data"){ renderDeptDataDiagnosis(); renderBreweryKeySetting(); }
