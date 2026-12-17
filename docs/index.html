@@ -4585,7 +4585,7 @@ const MATERIAL_DISP_GROUPS = (function(){
   const sub = (key, label, list)=>list.map(x=>({ k: key + "_" + x[0], label: label + " " + x[1] }));
   return [
     { g: "", items: [
-      { k: "bunrui", label: "中分類", col: "bunrui" }, { k: "name", label: "名称", col: "name", locked: true }, { k: "itemCode", label: "品目コード", col: "itemCode" },
+      { k: "name", label: "名称", col: "name", locked: true }, { k: "itemCode", label: "品目コード", col: "itemCode" },
       { k: "subCategory", label: "小分類", col: "subCategory" }, { k: "status", label: "ステータス", col: "status" } ] },
     { g: "qty", label: "数量/単位", items: [
       { k: "packQty", label: "内容量(小)", col: "packQty" }, { k: "unit", label: "単位(小)", col: "unit" },
@@ -4623,7 +4623,7 @@ const MATERIAL_DISP_GROUPS = (function(){
       { k: "supplier", label: "仕入れ先", col: "supplier" }, { k: "usedProductNamesText", label: "使用商品", col: "usedProductNamesText" } ] },
     { g: "stock", label: "従来の項目（設定シートにない列）", items: [
       { k: "unitWeight", label: "単位(小)1つの重さ(g)", col: "unitWeight" }, { k: "lotTotalAmount", label: "価格(大)合計金額", col: "lotTotalAmount" },
-      { k: "department", label: "大分類", col: "department" },
+      { k: "department", label: "大分類", col: "department" }, { k: "bunrui", label: "中分類", col: "bunrui", off: true },
       { k: "stockFromLot", label: "在庫数(仕入累計)", col: "stockFromLot" }, { k: "stockUnitText", label: "在庫単位", col: "stockUnitText" },
       { k: "stockCount", label: "在庫数(棚卸)", col: "stockCount" }, { k: "stockTotal", label: "在庫数(計算)", col: "stockTotal" } ] }
   ];
