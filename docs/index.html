@@ -207,13 +207,13 @@
   #productDispMatrix th,#productDispMatrix td{text-align:center;padding:5px 10px;}
   #productDispMatrix td.pd-label{text-align:left;}
   #productDispMatrix tr.pd-group td{background:#e2ebe6;font-weight:700;text-align:left;}
-  #materialDispMatrix{min-width:0;width:auto;}
-  #materialDispMatrix th,#materialDispMatrix td{text-align:center;padding:4px 10px;}
-  #materialDispMatrix td.pd-label{text-align:left;}
+  #materialDispMatrix,#materialSubMatrix{min-width:0;width:auto;}
+  #materialDispMatrix th,#materialDispMatrix td,#materialSubMatrix th,#materialSubMatrix td{text-align:center;padding:4px 10px;}
+  #materialDispMatrix td.pd-label,#materialSubMatrix td.pd-label{text-align:left;}
   #materialDispMatrix td.pd-sub{padding-left:26px;}
   #materialDispMatrix tr.pd-group td{background:#e2ebe6;font-weight:700;text-align:left;}
   #materialDispMatrix tr.pd-group td.pd-chk{text-align:center;}
-  #materialDispMatrix input[type=checkbox]{width:16px;height:16px;cursor:pointer;}
+  #materialDispMatrix input[type=checkbox],#materialSubMatrix input[type=checkbox]{width:16px;height:16px;cursor:pointer;}
   #ptmTable{min-width:0;width:max-content;font-size:12px;}
   #ptmTable th,#ptmTable td{padding:5px 6px;text-align:left;white-space:nowrap;}
   #ptmTable input[type=number]{width:74px;}
@@ -2205,6 +2205,9 @@
           <div class="hint" style="margin-bottom:8px;">現在の部門：<b id="materialDispDeptName"></b>。原料・資材・半製品マスタの一覧に出す項目を、中分類のビュー（全体・原料・仕込み/半製品・資材・備品・未分類）ごとに選びます。グループ（数量/単位・価格(1あたり)など）は、グループの行のチェックを外すと、トグルでまとめられているグループ全体を表示しません。変更はすぐに保存され、データは消えません。「名称」は常に表示します。</div>
           <div style="overflow:auto;max-height:72vh;"><table id="materialDispMatrix"></table></div>
           <div id="materialDispStatus" class="hint" style="margin-top:6px;"></div>
+          <h3 style="margin:22px 0 6px;font-size:15px;">表示する小分類の管理</h3>
+          <div class="hint" style="margin-bottom:8px;">資材等マスタに表示する小分類を、中分類のビューごとに選びます。チェックを外した小分類の資材は、そのビューの一覧と小分類ビューに出ません（データは消えません。ほかのビューや、編集画面では、これまでどおり扱えます）。</div>
+          <div style="overflow:auto;max-height:60vh;"><table id="materialSubMatrix"></table></div>
         </div>
       </div>
 
@@ -4691,7 +4694,8 @@ function materialColDispGet(){
   const v = {
     hiddenCols: (o && o.hiddenCols && typeof o.hiddenCols === "object" && !Array.isArray(o.hiddenCols)) ? o.hiddenCols : {},
     hiddenGroups: (o && o.hiddenGroups && typeof o.hiddenGroups === "object" && !Array.isArray(o.hiddenGroups)) ? o.hiddenGroups : {},
-    shownCols: (o && o.shownCols && typeof o.shownCols === "object" && !Array.isArray(o.shownCols)) ? o.shownCols : {}
+    shownCols: (o && o.shownCols && typeof o.shownCols === "object" && !Array.isArray(o.shownCols)) ? o.shownCols : {},
+    hiddenSubs: (o && o.hiddenSubs && typeof o.hiddenSubs === "object" && !Array.isArray(o.hiddenSubs)) ? o.hiddenSubs : {}
   };
   if(_appDataLoaded) _materialColDisp = v;
   return v;
@@ -4748,6 +4752,56 @@ function renderMaterialDisplaySettings(){
     });
   });
   tbl.innerHTML = head + `<tbody>${body}</tbody>`;
+  renderMaterialSubSettings();
+}
+// ---- 表示する小分類の管理 ----
+let _matSubList = [];
+function materialSubRelevant(view, sub){
+  if(view === "all") return true;
+  const vb = INGREDIENT_VIEW_BUNRUI[view];
+  if(ingViewMaterialsAll(view).some(m=>(m.subCategory || "") === sub)) return true;
+  const links = (OPTIONS.bunruiCategoryLinks && Array.isArray(vb)) ? vb.some(b=>Array.isArray(OPTIONS.bunruiCategoryLinks[b]) && OPTIONS.bunruiCategoryLinks[b].includes(sub)) : false;
+  return links;
+}
+function renderMaterialSubSettings(){
+  const tbl = document.getElementById("materialSubMatrix");
+  if(!tbl) return;
+  const cfg = materialColDispGet();
+  const subs = [];
+  (Array.isArray(OPTIONS.category) ? OPTIONS.category : []).forEach(c=>{ if(c && !subs.includes(c)) subs.push(c); });
+  materials.filter(m=>!isHiddenNonMaterial(m)).forEach(m=>{ const c = m.subCategory || ""; if(c && !subs.includes(c)) subs.push(c); });
+  subs.push("");
+  _matSubList = subs;
+  const views = MATERIAL_DISP_VIEWS;
+  const head = `<thead><tr><th style="text-align:left;">小分類</th>${views.map(([v, label])=>`<th>${label}<br><a class="alloc-link" style="font-size:11px;font-weight:normal;" onclick="materialSubSetView('${v}', true)">全部表示</a></th>`).join("")}</tr></thead>`;
+  let body = "";
+  subs.forEach((sub, i)=>{
+    if(!views.some(([v])=>materialSubRelevant(v, sub))) return;
+    body += `<tr><td class="pd-label">${cloudEsc(sub || "（小分類なし）")}</td>` + views.map(([v])=>{
+      if(!materialSubRelevant(v, sub)) return `<td style="color:var(--muted);">—</td>`;
+      const on = !(Array.isArray(cfg.hiddenSubs[v]) && cfg.hiddenSubs[v].includes(sub));
+      return `<td><input type="checkbox" ${on ? "checked" : ""} onchange="materialSubToggle('${v}',${i},this.checked)"></td>`;
+    }).join("") + `</tr>`;
+  });
+  tbl.innerHTML = head + `<tbody>${body}</tbody>`;
+}
+function materialSubToggle(v, i, shown){
+  const sub = _matSubList[i];
+  if(sub === undefined) return;
+  const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
+  let hid = (cfg.hiddenSubs[v] || []).filter(x=>x !== sub);
+  if(!shown) hid.push(sub);
+  if(hid.length) cfg.hiddenSubs[v] = hid; else delete cfg.hiddenSubs[v];
+  materialDispCommit(cfg, false);
+}
+function materialSubSetView(v, shown){
+  const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
+  delete cfg.hiddenSubs[v];
+  materialDispCommit(cfg, true);
+}
+function ingSubHidden(view, sub){
+  const h = materialColDispGet().hiddenSubs[view];
+  return Array.isArray(h) && h.includes(sub || "");
 }
 function materialDispCommit(cfg, rerender){
   if(!materialColDispSave(cfg)){ alert("データの読み込み中です。少し待ってから、もう一度操作してください。"); renderMaterialDisplaySettings(); return; }
@@ -10921,9 +10975,13 @@ function editIngredientById(id){
 }
 
 let ingredientSubView = ""; // 小分類ビュー（空＝全体）
-function ingViewMaterials(view){
+function ingViewMaterialsAll(view){
   const vb = INGREDIENT_VIEW_BUNRUI[view];
   return materials.filter(m=>!isHiddenNonMaterial(m) && (view === "uncategorized" ? isIngredientUncategorized(m) : (!vb || vb.includes(m.bunrui))));
+}
+// 設定「表示する小分類の管理」で非表示にした小分類を除く
+function ingViewMaterials(view){
+  return ingViewMaterialsAll(view).filter(m=>!ingSubHidden(view, m.subCategory));
 }
 function switchIngredientSubView(v){ ingredientSubView = v; renderIngredients(); }
 function renderIngredientSubViews(){
@@ -10935,6 +10993,8 @@ function renderIngredientSubViews(){
   if(counts.has("")) keys.push("");
   const btn = (k, label, n)=>`<button class="secondary ${k === ingredientSubView ? "active" : ""}" onclick="switchIngredientSubView('${escAttr(k).replace(/'/g, "&#39;")}')">${cloudEsc(label)} <span class="count-badge">(${n})</span></button>`;
   box.innerHTML = `<span style="font-size:12.5px;">小分類ビュー：</span>` + btn("", "全体", inView.length) + keys.map(k=>btn(k, k || "（小分類なし）", counts.get(k))).join("");
+  const hiddenN = ingViewMaterialsAll(ingredientView).length - inView.length;
+  if(hiddenN > 0) box.innerHTML += `<span style="font-size:11.5px;color:var(--muted);margin-left:8px;">設定で非表示の小分類：${hiddenN}件</span>`;
   box.style.display = ingredientView === "kigen" ? "none" : "";
 }
 function switchIngredientView(view){
@@ -11331,6 +11391,7 @@ function renderIngredients(){
     !isHiddenNonMaterial(m) &&
     (ingredientView === "uncategorized" ? isIngredientUncategorized(m) : (!viewBunrui || viewBunrui.includes(m.bunrui))) &&
     (!ingredientSubView || (m.subCategory || "") === ingredientSubView) &&
+    !ingSubHidden(ingredientView, m.subCategory) &&
     (!q || (m.name||"").toLowerCase().includes(q) || (m.subCategory||"").toLowerCase().includes(q) || (m.maker||"").toLowerCase().includes(q))
   );
   // 既定の表示順：部門→分類→カテゴリ（いずれも選択肢の並び順）。
