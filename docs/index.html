@@ -7999,11 +7999,12 @@ function renderSettingsFieldGrid(fields){
                 <button class="secondary" style="padding:0 6px;line-height:1.4;${i===0?'visibility:hidden;':''}" onclick="moveOption('${field}', ${i}, -1)" title="上へ">▲</button>
                 <button class="secondary" style="padding:0 6px;line-height:1.4;${i===lastIdx?'visibility:hidden;':''}" onclick="moveOption('${field}', ${i}, 1)" title="下へ">▼</button>
               </div>
-              <input type="text" value="${valEsc}" oninput="updateOption('${field}', ${i}, this.value)" style="${field === "department" ? "width:190px;flex:none;" : "flex:1;"}">
+              <input type="text" value="${valEsc}" oninput="updateOption('${field}', ${i}, this.value)" style="${(field === "department" || isBunrui) ? "width:190px;flex:none;" : "flex:1;"}">
               ${field === "department" ? `<div style="display:flex;flex:1;flex-wrap:wrap;gap:4px 14px;align-items:center;">${rowExtraHtml}</div>` : ""}
+              ${isBunrui ? `<div style="display:flex;flex:1;flex-wrap:wrap;gap:4px 14px;align-items:center;">${rowExtraHtml}${linkToggleHtml}</div>` : ""}
               <button class="danger" style="padding:4px 8px;" onclick="removeOption('${field}', ${i})">削除</button>
             </div>
-            ${(linkToggleHtml || (rowExtraHtml && field !== "department")) ? `<div style="margin:3px 0 0 30px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;">${field === "department" ? "" : rowExtraHtml}${linkToggleHtml}</div>` : ""}
+            ${(rowExtraHtml && field !== "department" && !isBunrui) ? `<div style="margin:3px 0 0 30px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;">${rowExtraHtml}</div>` : ""}
             ${linkPanelHtml}
           </div>
         `;
