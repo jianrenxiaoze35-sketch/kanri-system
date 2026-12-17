@@ -4753,7 +4753,7 @@ function renderMaterialDisplaySettings(){
         + views.map(([v])=>`<td class="pd-chk"><input type="checkbox" ${grpOn(v) ? "checked" : ""} onchange="materialDispToggleGroup('${v}','${grp.g}',this.checked)"></td>`).join("") + `</tr>`;
     }
     grp.items.forEach(it=>{
-      const on = v=>it.off ? (Array.isArray(cfg.shownCols[v]) && cfg.shownCols[v].includes(it.k)) : !(Array.isArray(cfg.hiddenCols[v]) && cfg.hiddenCols[v].includes(it.k));
+      const on = v=>(grp.g && !grpOn(v)) ? false : it.off ? (Array.isArray(cfg.shownCols[v]) && cfg.shownCols[v].includes(it.k)) : !(Array.isArray(cfg.hiddenCols[v]) && cfg.hiddenCols[v].includes(it.k));
       body += `<tr><td class="pd-label ${grp.g ? "pd-sub" : ""}">${cloudEsc(it.label)}${it.col ? "" : ' <span style="font-size:10.5px;color:var(--muted);">※一覧の列は今後追加</span>'}${it.note ? `<div style="font-size:10.5px;color:var(--muted);">${cloudEsc(it.note)}</div>` : ""}</td>`
         + views.map(([v])=>`<td><input type="checkbox" ${(it.locked || on(v)) ? "checked" : ""} ${it.locked ? "disabled" : ""} onchange="materialDispToggleCol('${v}','${it.k}',this.checked)"></td>`).join("") + `</tr>`;
     });
@@ -4824,6 +4824,18 @@ function materialDispItem(k){
 function materialDispToggleCol(v, k, shown){
   const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
   const item = materialDispItem(k);
+  if(shown){
+    const grp = MATERIAL_DISP_GROUPS.find(x=>x.g && x.items.some(it=>it.k === k));
+    if(grp && Array.isArray(cfg.hiddenGroups[v]) && cfg.hiddenGroups[v].includes(grp.g)){
+      cfg.hiddenGroups[v] = cfg.hiddenGroups[v].filter(x=>x !== grp.g);
+      if(!cfg.hiddenGroups[v].length) delete cfg.hiddenGroups[v];
+      if(item && item.off){ cfg.shownCols[v] = (cfg.shownCols[v] || []).filter(x=>x !== k).concat([k]); }
+      else cfg.hiddenCols[v] = (cfg.hiddenCols[v] || []).filter(x=>x !== k);
+      if(cfg.hiddenCols[v] && !cfg.hiddenCols[v].length) delete cfg.hiddenCols[v];
+      materialDispCommit(cfg, true);
+      return;
+    }
+  }
   if(item && item.off){
     const sh = (cfg.shownCols[v] || []).filter(x=>x !== k);
     if(shown) sh.push(k);
@@ -4836,12 +4848,26 @@ function materialDispToggleCol(v, k, shown){
   if(hid.length) cfg.hiddenCols[v] = hid; else delete cfg.hiddenCols[v];
   materialDispCommit(cfg, false);
 }
+// グループのチェックを切り替える。グループ内の項目のチェックも連動して、外れる／入る
 function materialDispToggleGroup(v, g, shown){
   const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
   let hid = (cfg.hiddenGroups[v] || []).filter(x=>x !== g);
   if(!shown) hid.push(g);
   if(hid.length) cfg.hiddenGroups[v] = hid; else delete cfg.hiddenGroups[v];
-  materialDispCommit(cfg, false);
+  const grp = MATERIAL_DISP_GROUPS.find(x=>x.g === g);
+  if(grp){
+    const items = grp.items.filter(it=>!it.locked);
+    const keys = items.map(it=>it.k);
+    let hc = (cfg.hiddenCols[v] || []).filter(x=>!keys.includes(x));
+    let sh = (cfg.shownCols[v] || []).filter(x=>!keys.includes(x));
+    items.forEach(it=>{
+      if(it.off){ if(shown) sh.push(it.k); }
+      else if(!shown) hc.push(it.k);
+    });
+    if(hc.length) cfg.hiddenCols[v] = hc; else delete cfg.hiddenCols[v];
+    if(sh.length) cfg.shownCols[v] = sh; else delete cfg.shownCols[v];
+  }
+  materialDispCommit(cfg, true);
 }
 function materialDispSetView(v, shown){
   const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
