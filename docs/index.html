@@ -170,6 +170,17 @@
   #page-products > #productDeptTabs,#page-products > #productDeptHint{flex:none;}
   #page-products > .card{flex:1 1 auto;min-height:0;overflow:auto;}
   .prg-flow td,.prg-flow th{text-align:left;}
+  .main:has(> #page-recipereg.active){height:100vh;overflow:hidden;padding-bottom:12px;box-sizing:border-box;}
+  #page-recipereg.active{display:flex;flex-direction:column;height:100%;min-width:0;max-width:100%;}
+  #page-recipereg > *{flex:none;}
+  #page-recipereg > #recGrid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(260px,34%) minmax(0,1fr);gap:12px;}
+  #recGrid > .card{overflow:auto;min-height:0;}
+  #recList{min-width:0;width:100%;}
+  #recList tr.rec-sel td{background:#e2ebe6;}
+  #recList td.rec-none a{color:var(--danger);font-weight:700;}
+  .rec-sec{margin:10px 0 4px;padding:4px 8px;background:#e2ebe6;font-weight:700;display:flex;justify-content:space-between;}
+  .rec-tbl{min-width:0;width:100%;font-size:12px;table-layout:fixed;} .rec-tbl th,.rec-tbl td{padding:3px 4px;text-align:left;}
+  .rec-tbl select,.rec-tbl input{width:100%;min-width:0;box-sizing:border-box;font-size:12px;}
   /* 商品登録の表は、画面の幅に収める（横にスライドしない）。各列は幅を分け合い、長い文字は折り返す */
   #prgTable{min-width:0;width:100%;table-layout:fixed;font-size:12px;}
   #prgTable th,#prgTable td{padding:4px 3px;white-space:normal;word-break:break-all;}
@@ -779,6 +790,30 @@
       </div>
       <div class="hint" style="margin-bottom:6px;">行ごとに、商品名・大分類を入れ、中分類・小分類・カテゴリ・会計区分・貸方項目・売り先・管理システム／POSを選びます。大分類を選ぶと、設定の「項目・分類」に登録した会計区分・貸方科目・管理システムが、最初に入ります。入力は自動で保存され、「登録」で商品マスタに入ります（価格・原価は、あとから原価/レシピ登録などで入れます）。</div>
       <div class="card"><div style="overflow:auto;"><table id="prgTable"></table></div></div>
+    </div>
+
+    <!-- 原価/レシピ登録（部門管理システムページ内容.xlsx「原価 レシピ登録」シート） -->
+    <div class="page-content" id="page-recipereg">
+      <div class="topbar">
+        <h2>原価/レシピ登録 <span class="count-badge" id="recCountBadge"></span></h2>
+        <div class="toolbar">
+          <input type="text" id="recSearchBox" class="search-box" autocomplete="off" placeholder="名称・コードで検索" oninput="recRenderList()">
+          <button class="secondary" onclick="document.getElementById('recPosInput').click()" title="大分類のPOSの商品データ（Excel/CSV）を読み込み、商品マスタと照らして、POS登録のステータスを済／未にします">登録確認</button>
+          <input type="file" id="recPosInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="recPosCheck(event)">
+          <button class="secondary" onclick="recExportExcel()" title="商品マスタに登録されている商品と、そのレシピを、すべてExcelに書き出します">Excel出力</button>
+          <button class="secondary" onclick="document.getElementById('recImportInput').click()" title="書き出したExcelを取り込みます。いまの登録内容と違いがあれば、更新の確認を出します">Excel取り込み</button>
+          <input type="file" id="recImportInput" accept=".xlsx,.xls" style="display:none" onchange="recImportExcel(event)">
+        </div>
+      </div>
+      <div class="toolbar" style="margin:0 0 6px;align-items:center;">
+        <span style="font-size:12.5px;">大分類別ビュー：</span><span id="recDeptTabs" class="toolbar"></span>
+        <label style="font-size:12.5px;margin-left:12px;">対象の種類 <select id="recTargetType" onchange="recSetType(this.value)"><option value="product">商品</option><option value="material">半製品・仕込み</option></select></label>
+        <span class="hint" style="margin:0 0 0 12px;color:var(--danger);">登録がされていないもの（レシピ未登録）は赤で表示します。</span>
+      </div>
+      <div id="recGrid">
+        <div class="card" id="recListCard"><table id="recList"></table><div class="empty" id="recListEmpty" style="display:none;">該当するものがありません。</div></div>
+        <div class="card" id="recEditor" style="padding:12px 16px;"><div class="empty">左の一覧から、登録／変更する商品を選んでください。</div></div>
+      </div>
     </div>
 
     <div class="page-content" id="page-ingredients">
@@ -7554,6 +7589,7 @@ function allowedPagesForCurrentDept(){
   const byDept = m ? APP_PAGE_IDS.filter(p=>m.includes(p)) : APP_PAGE_IDS.slice();
   const ok = byDept.filter(accountAllowsPage); // ログイン中のアカウントに許可されたページだけ
   if(ok.includes("products")) ok.push("productreg"); // 商品登録は、商品マスタと同じ権限で開く
+  if(ok.includes("recipes")) ok.push("recipereg"); // 原価/レシピ登録は、原価・レシピ管理と同じ権限で開く
   return ok;
 }
 /* ---------- 部門管理メニュー（部門管理メニュー.xlsx を元にしたサイドバー） ----------
@@ -7567,7 +7603,7 @@ const SIDE_MENU = [
   { group:"1 マスタ", items:[
     ["1-1 商品マスタ","products"],
     ["1-2 商品登録","productreg"],
-    ["1-3 原価/レシピ登録","recipes"],
+    ["1-3 原価/レシピ登録","recipereg"],
     ["1-4 資材等マスタ","ingredients"],
     ["1-5 資材等マスタ登録","ingredients",null,"openIngredientForm"] ] },
   { group:"在庫", items:[
@@ -7791,6 +7827,317 @@ function prgExportPos(){
     + (out.length ? "\n価格・原価は、商品マスタに入っている値です（未入力なら空欄）。" : ""));
 }
 
+
+/* ---------- 原価/レシピ登録ページ（商品・半製品ごとに、価格・仕入原価・資材費・原料費・労務費・その他を登録する） ----------
+   レシピ本体は、いままでの recipes（原価・レシピ管理と同じデータ）をそのまま使う。労務費の行は recipe.laborItems に入れる。 */
+let recDept = "__all__", recType = "product", recSel = null, recDraft = null, recKeys = [];
+function recClass(m){
+  const b = m.bunrui || "";
+  if(b === "資材") return "shizai";
+  if(/仕入/.test(b)) return "shiire";
+  if(b === "原料" || b === "半製品" || b === "仕込み") return "genryo";
+  return "other";
+}
+const REC_SECTIONS = [["shiire", "仕入原価"], ["shizai", "資材費"], ["genryo", "原料費"], ["other", "その他"]];
+function recSetType(v){ recType = v; recSel = null; recDraft = null; renderRecipeReg(); }
+function recSetDept(v){ recDept = v; recSel = null; recDraft = null; renderRecipeReg(); }
+function recTargets(){
+  const q = ((document.getElementById("recSearchBox") || {}).value || "").toLowerCase();
+  const inDept = d=>recDept === "__all__" || (d || "") === recDept;
+  if(recType === "product"){
+    return products.filter(p=>inDept(p.department) && (!q || ((p.code || "") + (p.name || "")).toLowerCase().includes(q)))
+      .map(p=>({ key: "product:" + p.id, name: p.name, code: p.code, rec: getRecipeForProduct(p.id), p }));
+  }
+  return materials.filter(m=>(m.bunrui === "半製品" || m.bunrui === "仕込み") && inDept(m.department) && (!q || (m.name || "").toLowerCase().includes(q)))
+    .map(m=>({ key: "material:" + m.id, name: m.name + (m.subCategory ? "（" + m.subCategory + "）" : ""), code: m.itemCode || "", rec: getRecipeForMaterial(m.id), m }));
+}
+function renderRecipeReg(){
+  const tabs = document.getElementById("recDeptTabs"); if(!tabs) return;
+  const depts = (OPTIONS.department || []);
+  const cnt = d=>(recType === "product" ? products.filter(p=>d === "__all__" || (p.department || "") === d).length : materials.filter(m=>(m.bunrui === "半製品" || m.bunrui === "仕込み") && (d === "__all__" || (m.department || "") === d)).length);
+  tabs.innerHTML = ["__all__"].concat(depts).map(d=>`<button class="secondary ${d === recDept ? "active" : ""}" onclick="recSetDept('${escAttr(d)}')">${d === "__all__" ? "すべて" : cloudEsc(d)}（${cnt(d)}）</button>`).join("");
+  document.getElementById("recTargetType").value = recType;
+  recRenderList(); recRenderEditor();
+}
+function recRenderList(){
+  const list = recTargets(); recKeys = list.map(x=>x.key);
+  const tbl = document.getElementById("recList"); if(!tbl) return;
+  const isProd = recType === "product";
+  tbl.innerHTML = `<thead><tr>${isProd ? "<th>POS登録</th>" : ""}<th>${isProd ? "商品名" : "半製品・仕込み"}</th><th></th></tr></thead><tbody>` + list.map((x, i)=>`<tr class="${x.key === recSel ? "rec-sel" : ""}">
+    ${isProd ? `<td><select style="color:${x.p.posStatus === "済" ? "#2f6f4f" : "var(--danger)"};font-weight:700;" onchange="recSetPos('${escAttr(x.p.id)}',this.value)"><option value="未" ${x.p.posStatus !== "済" ? "selected" : ""}>未</option><option value="済" ${x.p.posStatus === "済" ? "selected" : ""}>済</option></select></td>` : ""}
+    <td class="${x.rec ? "" : "rec-none"}">${x.rec ? "" : "<a>"}${cloudEsc(x.name || "（名称なし）")}${x.rec ? "" : "</a>"}${x.code ? `<div class="hint" style="margin:0;">${cloudEsc(x.code)}</div>` : ""}</td>
+    <td><button class="${x.rec ? "secondary" : ""}" onclick="recSelect(${i})">${x.rec ? "変更" : "登録"}</button></td></tr>`).join("") + "</tbody>";
+  document.getElementById("recListEmpty").style.display = list.length ? "none" : "block";
+  const nr = list.filter(x=>!x.rec).length;
+  document.getElementById("recCountBadge").textContent = `${list.length}件（レシピ未登録${nr}件）`;
+}
+function recSetPos(id, v){
+  const p = products.find(x=>x.id === id); if(!p) return;
+  p.posStatus = v; save(); recRenderList();
+}
+function recSelect(i){
+  recSel = recKeys[i]; if(!recSel) return;
+  const [kind, id] = recSel.split(":");
+  const rec = kind === "product" ? getRecipeForProduct(id) : getRecipeForMaterial(id);
+  recDraft = { items: rec ? JSON.parse(JSON.stringify((rec.items || []).map(it=>({ materialId: it.materialId, usage: it.usage, usageLevel: it.usageLevel || "小" })))) : [],
+    labor: rec && Array.isArray(rec.laborItems) ? JSON.parse(JSON.stringify(rec.laborItems)) : [], sub: {} };
+  if(kind === "product"){
+    const p = products.find(x=>x.id === id);
+    if(p && !(rec && rec.laborItems) && p.laborCost > 0) recDraft.labor.push({ name: "労務費", amount: p.laborCost }); // 以前に入れた労務費は、1行として引き継ぐ
+  }
+  recRenderList(); recRenderEditor();
+}
+function recItemCalc(it){
+  const m = materials.find(x=>x.id === it.materialId); if(!m) return 0;
+  return (parseFloat(it.usage) || 0) * recipeItemSmallPer(m, it) * computeMaterialUnitPrice(m);
+}
+function recTotals(){
+  const sec = { shiire: 0, shizai: 0, genryo: 0, other: 0 };
+  recDraft.items.forEach(it=>{ const m = materials.find(x=>x.id === it.materialId); if(m) sec[recClass(m)] += recItemCalc(it); });
+  const labor = recDraft.labor.reduce((a, l)=>a + (parseFloat(l.amount) || 0), 0);
+  return { sec, labor, total: sec.shiire + sec.shizai + sec.genryo + sec.other + labor };
+}
+const recF2 = n=>(Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
+function recRenderEditor(){
+  const box = document.getElementById("recEditor"); if(!box) return;
+  if(!recSel || !recDraft){ box.innerHTML = '<div class="empty">左の一覧から、登録／変更する商品を選んでください。</div>'; return; }
+  const [kind, id] = recSel.split(":"); const isProd = kind === "product";
+  const p = isProd ? products.find(x=>x.id === id) : null; const tm = isProd ? null : materials.find(x=>x.id === id);
+  if(!p && !tm){ box.innerHTML = '<div class="empty">対象が見つかりません。</div>'; return; }
+  const t = recTotals();
+  let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><h3 style="margin:0;">${cloudEsc(isProd ? p.name : tm.name)}</h3>
+    <div><button class="secondary" onclick="recSel=null;recDraft=null;recRenderList();recRenderEditor();">閉じる</button> <button onclick="recSave()">保存</button></div></div>`;
+  if(isProd){
+    const tax = parseFloat(p.posTaxRate) || 0.1; const cost = t.total;
+    const prices = [["小売価格（税抜）", "retailPrice"], ["卸価格", "wholesalePrice"], ["特別卸価格", "specialWholesalePrice"]];
+    const retail = parseFloat(p.retailPrice) || 0;
+    h += `<div class="rec-sec"><span>価格</span><span style="font-weight:normal;font-size:11px;">未入力の価格は、ここで書き込めます</span></div>
+      <table class="rec-tbl"><thead><tr><th></th>${prices.map(x=>`<th>${x[0]}</th>`).join("")}</tr></thead><tbody>
+      <tr><td>価格</td>${prices.map(x=>`<td><input type="number" step="1" value="${p[x[1]] ? p[x[1]] : ""}" placeholder="未入力" onchange="recSetPrice('${x[1]}',this.value)"></td>`).join("")}</tr>
+      <tr><td>税込価格</td>${prices.map(x=>`<td>${fmtNum(Math.round((p[x[1]] || 0) * (1 + tax)))}</td>`).join("")}</tr>
+      <tr><td>原価率％</td>${prices.map(x=>`<td>${p[x[1]] > 0 ? recF2(cost / p[x[1]] * 100) + "%" : "—"}</td>`).join("")}</tr>
+      <tr><td>粗利額</td>${prices.map(x=>`<td>${p[x[1]] > 0 ? fmtNum(Math.round(p[x[1]] - cost)) : "—"}</td>`).join("")}</tr>
+      <tr><td>小売価格比％</td>${prices.map(x=>`<td>${retail > 0 && p[x[1]] > 0 ? recF2(p[x[1]] / retail * 100) + "%" : "—"}</td>`).join("")}</tr></tbody></table>
+      <table class="rec-tbl" style="margin-top:8px;"><tbody>
+      <tr><td style="width:90px;">税率設定</td><td><select onchange="recSetField('posTaxRate',parseFloat(this.value)/100)">${(OPTIONS.taxRate || ["10%", "8%", "0%"]).map(v=>`<option value="${parseFloat(v)}" ${Math.abs(parseFloat(v) / 100 - tax) < 1e-9 ? "selected" : ""}>${cloudEsc(v)}</option>`).join("")}</select></td>
+          <td style="width:90px;">商品コード</td><td><input type="text" value="${escAttr(p.code || "")}" onchange="recSetField('code',this.value.trim())"></td></tr>
+      <tr><td>JAN</td><td><input type="text" value="${escAttr(p.jan || "")}" onchange="recSetField('jan',this.value.trim())"></td>
+          <td>カテゴリー</td><td><input type="text" list="prgPosCatList" value="${escAttr(p.posCategory || "")}" onchange="recSetField('posCategory',this.value.trim())"></td></tr></tbody></table>
+      <datalist id="prgPosCatList">${prgPosCategories().map(v=>`<option value="${escAttr(v)}">`).join("")}</datalist>`;
+  }
+  const pct = v=>t.total > 0 ? recF2(v / t.total * 100) + "%" : "—";
+  REC_SECTIONS.forEach(([k, label])=>{
+    h += `<div class="rec-sec"><span>${label}</span><span>合計 ${recF2(t.sec[k])}円　構成費 ${pct(t.sec[k])}</span></div>
+      <table class="rec-tbl"><thead><tr><th style="width:24%;">小分類</th><th>名称</th><th style="width:15%;">数値</th><th style="width:22%;">単位</th><th style="width:70px;"></th></tr></thead><tbody>`;
+    recDraft.items.forEach((it, i)=>{
+      const m = materials.find(x=>x.id === it.materialId);
+      if(it.materialId && !m) return;
+      if((m ? recClass(m) : (it._sec || "other")) !== k) return;
+      const pool = materials.filter(x=>recClass(x) === k && (recDept === "__all__" || !x.department || x.department === recDept || true));
+      const subs = [...new Set(pool.map(x=>x.subCategory || "").filter(Boolean))];
+      const curSub = recDraft.sub[i] !== undefined ? recDraft.sub[i] : (m ? (m.subCategory || "") : "");
+      const names = pool.filter(x=>!curSub || (x.subCategory || "") === curSub);
+      const lvls = m ? ["小", "中", "大", "なし"].filter(lv=>lv === "なし" || !levelIsNone(m, lv)) : [];
+      h += `<tr><td><select onchange="recDraft.sub[${i}]=this.value;recRenderEditor()"><option value=""></option>${subs.map(v=>`<option ${v === curSub ? "selected" : ""}>${cloudEsc(v)}</option>`).join("")}</select></td>
+        <td><select onchange="recSetItem(${i},'materialId',this.value)"><option value=""></option>${names.map(x=>`<option value="${escAttr(x.id)}" ${x.id === it.materialId ? "selected" : ""}>${cloudEsc(x.name)}</option>`).join("")}</select></td>
+        <td><input type="number" step="0.01" value="${it.usage === "" || it.usage === undefined ? "" : it.usage}" onchange="recSetItem(${i},'usage',this.value)"></td>
+        <td><select onchange="recSetItem(${i},'usageLevel',this.value)">${lvls.map(lv=>`<option value="${lv}" ${recipeItemLevel(it, m) === lv ? "selected" : ""}>${lv === "なし" ? "なし" : cloudEsc(materialUnitTextByLevel(m, lv) + " - " + lv)}</option>`).join("")}</select></td>
+        <td style="white-space:nowrap;">${m ? recF2(recItemCalc(it)) : ""} <button class="danger" onclick="recRemoveItem(${i})">✕</button></td></tr>`;
+    });
+    h += `</tbody></table><button class="secondary" style="margin-top:4px;" onclick="recAddItem('${k}')">＋ 追加</button>`;
+  });
+  h += `<div class="rec-sec"><span>労務費</span><span>合計 ${recF2(t.labor)}円　構成費 ${pct(t.labor)}</span></div>
+    <table class="rec-tbl"><thead><tr><th>名称</th><th style="width:25%;">金額（円）</th><th style="width:40px;"></th></tr></thead><tbody>
+    ${recDraft.labor.map((l, i)=>`<tr><td><input type="text" value="${escAttr(l.name || "")}" onchange="recDraft.labor[${i}].name=this.value"></td><td><input type="number" step="0.01" value="${l.amount === "" || l.amount === undefined ? "" : l.amount}" onchange="recDraft.labor[${i}].amount=this.value;recRenderEditor()"></td><td><button class="danger" onclick="recDraft.labor.splice(${i},1);recRenderEditor()">✕</button></td></tr>`).join("")}
+    </tbody></table><button class="secondary" style="margin-top:4px;" onclick="recDraft.labor.push({name:'',amount:''});recRenderEditor()">＋ 追加</button>
+    <div class="rec-sec" style="margin-top:12px;background:#d4e4da;"><span>原価合計</span><span>${recF2(t.total)}円</span></div>`;
+  box.innerHTML = h;
+}
+function recSetField(key, v){
+  const [kind, id] = recSel.split(":"); const p = products.find(x=>x.id === id); if(!p) return;
+  p[key] = v; save(); recRenderList(); recRenderEditor();
+}
+function recSetPrice(key, v){
+  const [kind, id] = recSel.split(":"); const p = products.find(x=>x.id === id); if(!p) return;
+  p[key] = parseFloat(v) || 0;
+  p.price75 = calcRatePrice(p.retailPrice || 0, 0.75); p.price87 = calcRatePrice(p.retailPrice || 0, 0.87);
+  save(); recRenderEditor();
+}
+function recAddItem(sec){ recDraft.items.push({ materialId: "", usage: "", usageLevel: "小", _sec: sec }); recRenderEditor(); }
+function recRemoveItem(i){ recDraft.items.splice(i, 1); recDraft.sub = {}; recRenderEditor(); }
+function recSetItem(i, k, v){
+  const it = recDraft.items[i]; it[k] = v;
+  if(k === "materialId"){ it.usageLevel = "小"; delete it._sec; recDraft.sub[i] = undefined; delete recDraft.sub[i]; }
+  recRenderEditor();
+}
+function recSave(){
+  if(!_appDataLoaded){ alert("データの読み込み中です。少し待ってから、もう一度押してください。"); return; }
+  const [kind, id] = recSel.split(":"); const isProd = kind === "product";
+  const items = recDraft.items.filter(it=>it.materialId && parseFloat(it.usage) > 0).map(it=>{
+    const r = { materialId: it.materialId, usage: parseFloat(it.usage) };
+    if(it.usageLevel === "大" || it.usageLevel === "中" || it.usageLevel === "なし") r.usageLevel = it.usageLevel;
+    return r;
+  });
+  if(!isProd && items.some(it=>it.materialId === id)){ alert("半製品・仕込み自体を、そのレシピの材料にはできません（自己参照になります）。"); return; }
+  const labor = recDraft.labor.filter(l=>(l.name || "").trim() || parseFloat(l.amount) > 0).map(l=>({ name: (l.name || "").trim(), amount: parseFloat(l.amount) || 0 }));
+  const targetType = isProd ? "product" : "material";
+  let rec = recipes.find(r=>r.targetType === targetType && r.targetId === id);
+  if(rec){ rec.items = items; rec.laborItems = labor; }
+  else{ rec = { id: String(Date.now()) + Math.random().toString(36).slice(2, 7), targetType, targetId: id, items, laborItems: labor }; recipes.push(rec); }
+  if(isProd){
+    const p = products.find(x=>x.id === id);
+    if(p){
+      const { materialsCost, rawMaterialCost } = getProductMaterialCosts(id);
+      p.materialsCost = materialsCost; p.rawMaterialCost = rawMaterialCost;
+      p.laborCost = labor.reduce((a, l)=>a + l.amount, 0);
+      p.cost = materialsCost + rawMaterialCost + p.laborCost + (p.purchaseCost || 0);
+      p.costRatio = pctNum(p.cost, p.retailPrice); p.wholesaleCostRatio = pctNum(p.cost, p.wholesalePrice); p.specialWholesaleCostRatio = pctNum(p.cost, p.specialWholesalePrice);
+      appStore.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+  }
+  saveRecipes();
+  recSelectKey(recSel);
+  alert("保存しました。");
+}
+function recSelectKey(key){ const i = recKeys.indexOf(key); if(i >= 0) recSelect(i); else { recRenderList(); recRenderEditor(); } }
+
+/* ---- Excel出力・取り込み ---- */
+function recLevelLabel(m, it){ const lv = recipeItemLevel(it, m); return lv; }
+function recExportExcel(){
+  const prodRows = [["商品コード", "商品名", "大分類", "中分類", "小分類", "カテゴリー", "JAN", "税率", "小売価格", "卸価格", "特別卸価格", "POS登録", "原価合計", "レシピ"]];
+  const recRows = [["商品コード", "商品名", "区分", "名称", "数値", "単位区分", "単位", "金額"]];
+  products.forEach(p=>{
+    const rec = getRecipeForProduct(p.id); const d = computeDisplayFields(p);
+    prodRows.push([p.code || "", p.name || "", p.department || "", p.bunrui || "", p.category || "", p.posCategory || "", p.jan || "", Math.round((parseFloat(p.posTaxRate) || 0.1) * 100) + "%",
+      p.retailPrice || "", p.wholesalePrice || "", p.specialWholesalePrice || "", p.posStatus === "済" ? "済" : "未", Math.round(d.cost * 100) / 100, rec ? "済" : "未"]);
+    if(rec){
+      (rec.items || []).forEach(it=>{
+        const m = materials.find(x=>x.id === it.materialId); if(!m) return;
+        const lv = recipeItemLevel(it, m);
+        recRows.push([p.code || "", p.name || "", (REC_SECTIONS.find(x=>x[0] === recClass(m)) || [])[1], m.name, it.usage, lv, materialUnitTextByLevel(m, lv), Math.round(recItemCalc(it) * 100) / 100]);
+      });
+      (rec.laborItems || []).forEach(l=>recRows.push([p.code || "", p.name || "", "労務費", l.name || "", "", "", "", l.amount || 0]));
+    }
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(prodRows), "商品");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(recRows), "レシピ");
+  XLSX.writeFile(wb, `原価レシピ登録_${todayStr()}.xlsx`);
+}
+function recImportExcel(event){
+  const file = event.target.files[0]; event.target.value = ""; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+      const sheetRows = n=>wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: "" }) : [];
+      const prodRows = sheetRows("商品"), recRows = sheetRows("レシピ");
+      if(!prodRows.length && !recRows.length){ alert("「商品」「レシピ」のシートが見つかりません。「Excel出力」で書き出したファイルを使ってください。"); return; }
+      const findProd = r=>products.find(p=>(r["商品コード"] && p.code === String(r["商品コード"]).trim())) || products.find(p=>p.name === String(r["商品名"] || "").trim());
+      const changes = []; const prodPatches = [];
+      prodRows.forEach(r=>{
+        const p = findProd(r); if(!p) return;
+        const patch = {}; const num = v=>(v === "" || v === undefined) ? null : (parseFloat(v) || 0);
+        const set = (key, val, label, cur)=>{ if(val !== null && val !== undefined && String(val) !== String(cur ?? "")) { patch[key] = val; changes.push(`${p.name}：${label} ${cur ?? ""}→${val}`); } };
+        set("jan", String(r["JAN"] ?? "").trim() || null, "JAN", p.jan);
+        set("posCategory", String(r["カテゴリー"] ?? "").trim() || null, "カテゴリー", p.posCategory);
+        const tx = String(r["税率"] ?? "").trim(); if(tx && Math.abs(parseFloat(tx) / 100 - (parseFloat(p.posTaxRate) || 0.1)) > 1e-9) set("posTaxRate", parseFloat(tx) / 100, "税率", parseFloat(p.posTaxRate) || 0.1);
+        set("retailPrice", num(r["小売価格"]), "小売価格", p.retailPrice); set("wholesalePrice", num(r["卸価格"]), "卸価格", p.wholesalePrice); set("specialWholesalePrice", num(r["特別卸価格"]), "特別卸価格", p.specialWholesalePrice);
+        const ps = String(r["POS登録"] ?? "").trim(); if(ps === "済" || ps === "未") set("posStatus", ps, "POS登録", p.posStatus === "済" ? "済" : "未");
+        if(Object.keys(patch).length) prodPatches.push({ p, patch });
+      });
+      const groups = new Map(); const unknown = new Set();
+      recRows.forEach(r=>{
+        const p = findProd(r); if(!p) return;
+        if(!groups.has(p.id)) groups.set(p.id, { p, items: [], labor: [] });
+        const g = groups.get(p.id); const kind = String(r["区分"] || "").trim();
+        if(kind === "労務費"){ g.labor.push({ name: String(r["名称"] || "").trim(), amount: parseFloat(r["金額"]) || 0 }); return; }
+        const m = materials.find(x=>x.name === String(r["名称"] || "").trim());
+        if(!m){ unknown.add(String(r["名称"] || "")); return; }
+        const lv = String(r["単位区分"] || "小").trim(); const it = { materialId: m.id, usage: parseFloat(r["数値"]) || 0 };
+        if(lv === "大" || lv === "中" || lv === "なし") it.usageLevel = lv;
+        if(it.usage > 0) g.items.push(it);
+      });
+      const sig = (items, labor)=>JSON.stringify([(items || []).map(i=>[i.materialId, i.usage, i.usageLevel || "小"]).sort(), (labor || []).map(l=>[l.name, l.amount]).sort()]);
+      const recPatches = [];
+      groups.forEach(g=>{
+        const cur = getRecipeForProduct(g.p.id);
+        if(sig(cur && cur.items, cur && cur.laborItems) !== sig(g.items, g.labor)){ recPatches.push(g); changes.push(`${g.p.name}：レシピ（${cur ? "変更" : "新規"}）`); }
+      });
+      if(!changes.length){ alert("いまの登録内容との違いは、ありませんでした。" + (unknown.size ? "\n（資材等マスタにない名称は、読み飛ばしました：" + [...unknown].slice(0, 5).join("、") + "）" : "")); return; }
+      const msg = `いまの登録内容と違う箇所が${changes.length}件あります。更新しますか？\n\n` + changes.slice(0, 15).join("\n") + (changes.length > 15 ? `\n…ほか${changes.length - 15}件` : "")
+        + (unknown.size ? `\n\n（資材等マスタにない名称は、読み飛ばします：${[...unknown].slice(0, 5).join("、")}）` : "");
+      if(!confirm(msg)) return;
+      prodPatches.forEach(({ p, patch })=>{ Object.assign(p, patch); if(patch.retailPrice !== undefined){ p.price75 = calcRatePrice(p.retailPrice || 0, 0.75); p.price87 = calcRatePrice(p.retailPrice || 0, 0.87); } });
+      recPatches.forEach(g=>{
+        let rec = getRecipeForProduct(g.p.id);
+        if(rec){ rec.items = g.items; rec.laborItems = g.labor; } else recipes.push({ id: String(Date.now()) + Math.random().toString(36).slice(2, 7), targetType: "product", targetId: g.p.id, items: g.items, laborItems: g.labor });
+        const { materialsCost, rawMaterialCost } = getProductMaterialCosts(g.p.id);
+        g.p.materialsCost = materialsCost; g.p.rawMaterialCost = rawMaterialCost; g.p.laborCost = g.labor.reduce((a, l)=>a + l.amount, 0);
+        g.p.cost = materialsCost + rawMaterialCost + g.p.laborCost + (g.p.purchaseCost || 0);
+      });
+      save(); if(recPatches.length) saveRecipes(); renderRecipeReg();
+      alert("更新しました。");
+    }catch(err){ console.error(err); alert("読み込めませんでした：" + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* ---- 登録確認：POSの商品データ（Excel/CSV）と商品マスタを照らす ---- */
+function recReadTable(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      try{
+        let wb;
+        if(/\.csv$/i.test(file.name)){
+          const buf = new Uint8Array(e.target.result); let text;
+          try{ text = new TextDecoder("utf-8", { fatal: true }).decode(buf); }catch(_){ text = new TextDecoder("shift_jis").decode(buf); }
+          wb = XLSX.read(text, { type: "string" });
+        }else wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+        resolve(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }));
+      }catch(err){ reject(err); }
+    };
+    reader.onerror = ()=>reject(new Error("ファイルを読めません"));
+    reader.readAsArrayBuffer(file);
+  });
+}
+async function recPosCheck(event){
+  const file = event.target.files[0]; event.target.value = ""; if(!file) return;
+  try{
+    const rows = await recReadTable(file);
+    const hi = rows.findIndex(r=>r.some(c=>String(c).includes("商品名")));
+    if(hi < 0){ alert("「商品名」の列が見つかりません。POSの商品データ（funfo／スマレジの商品一覧）を選んでください。"); return; }
+    const head = rows[hi].map(c=>String(c));
+    const col = (...names)=>{ for(const n of names){ const i = head.findIndex(h=>h.includes(n)); if(i >= 0) return i; } return -1; };
+    const cName = col("商品名"), cCode = col("商品コード", "商品ID"), cPrice = col("商品価格", "商品単価");
+    const pos = rows.slice(hi + 1).filter(r=>String(r[cName] || "").trim()).map(r=>({ name: String(r[cName]).trim(), code: cCode >= 0 ? String(r[cCode]).trim() : "", price: cPrice >= 0 ? parseFloat(r[cPrice]) : NaN }));
+    const byCode = new Map(pos.filter(x=>x.code).map(x=>[x.code, x])); const byName = new Map(pos.map(x=>[x.name, x]));
+    const scope = products.filter(p=>recDept === "__all__" || (p.department || "") === recDept);
+    const done = [], undone = [], mismatch = []; const matched = new Set();
+    scope.forEach(p=>{
+      const hit = (p.code && byCode.get(p.code)) || byName.get(p.name);
+      if(hit){
+        matched.add(hit); done.push(p);
+        const tax = parseFloat(p.posTaxRate) || 0.1; const pr = hit.price;
+        const issues = [];
+        if(p.code && hit.code && p.code !== hit.code) issues.push(`コード ${p.code}／${hit.code}`);
+        if(hit.name !== p.name) issues.push(`名称 ${p.name}／${hit.name}`);
+        if(!isNaN(pr) && p.retailPrice > 0 && Math.abs(pr - p.retailPrice) > 1 && Math.abs(pr - Math.round(p.retailPrice * (1 + tax))) > 1) issues.push(`価格 ${p.retailPrice}（税込${Math.round(p.retailPrice * (1 + tax))}）／${pr}`);
+        if(issues.length) mismatch.push(`${p.name}：${issues.join("、")}`);
+      }else undone.push(p);
+    });
+    const posOnly = pos.filter(x=>!matched.has(x));
+    const lines = [`商品マスタ ${scope.length}件のうち、POSに登録あり（済）${done.length}件、POSに登録なし（未）${undone.length}件です。`];
+    if(posOnly.length) lines.push(`\n⚠ POSにあるが、商品マスタにない商品が${posOnly.length}件あります：\n` + posOnly.slice(0, 10).map(x=>"・" + x.name).join("\n") + (posOnly.length > 10 ? `\n…ほか${posOnly.length - 10}件` : ""));
+    if(mismatch.length) lines.push(`\n⚠ 商品データに食い違いがあります（${mismatch.length}件）：\n` + mismatch.slice(0, 10).map(x=>"・" + x).join("\n") + (mismatch.length > 10 ? `\n…ほか${mismatch.length - 10}件` : ""));
+    lines.push("\nステータス（済／未）を、この結果に更新しますか？");
+    if(!confirm(lines.join("\n"))) return;
+    done.forEach(p=>{ p.posStatus = "済"; }); undone.forEach(p=>{ p.posStatus = "未"; });
+    save(); renderRecipeReg();
+  }catch(err){ console.error(err); alert("読み込めませんでした：" + err.message); }
+}
+
 /* 検索欄にChromeの保存済みログイン情報（ユーザー名）が入らないようにする。
    Chromeは autocomplete="off" を無視して、合言葉欄の近くの文字入力欄へユーザー名を入れることがある。
    そこで、検索欄は「クリックされるまで読み取り専用」にして自動入力の対象から外し、
@@ -8005,6 +8352,7 @@ async function switchPage(page){
   applyAccountViewRestrictions(page, true); // 許可されていないビューは隠し、開いているビューが許可外なら移す
   document.getElementById("page-products").classList.toggle("active", page==="products");
   document.getElementById("page-productreg").classList.toggle("active", page==="productreg");
+  document.getElementById("page-recipereg").classList.toggle("active", page==="recipereg");
   document.getElementById("page-ingredients").classList.toggle("active", page==="ingredients");
   document.getElementById("page-recipes").classList.toggle("active", page==="recipes");
   document.getElementById("page-purchases").classList.toggle("active", page==="purchases");
@@ -8030,6 +8378,7 @@ async function switchPage(page){
   document.getElementById("nav-theory").classList.toggle("active", page==="theory");
   syncSideMenuActive();
   if(page==="productreg") renderProductReg();
+  if(page==="recipereg") renderRecipeReg();
   if(page==="theory") renderTheoryPage();
   if(page==="logs") renderLogsPage();
   if(page==="sales") renderSales();
@@ -11921,6 +12270,8 @@ function saveRecipe(){
   }
 
   const record = { id, targetType, targetId, items };
+  const prevRec = recipes.find(r=>r.id===id);
+  if(prevRec && Array.isArray(prevRec.laborItems)) record.laborItems = prevRec.laborItems; // 原価/レシピ登録ページで入れた労務費
   const idx = recipes.findIndex(r=>r.id===id);
   if(idx>=0) recipes[idx] = record; else recipes.push(record);
   saveRecipes();
