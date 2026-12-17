@@ -7881,6 +7881,20 @@ function setDeptMeta(i, key, val){
   const n = draftOptions.department[i]; if(!n) return;
   draftOptions.departmentMeta[n] = Object.assign({}, draftOptions.departmentMeta[n], { [key]: val });
 }
+// 大分類の会計区分・貸方科目（複数選択）のチェックを入れる／外す。選択肢の並び順で保存する。
+function toggleDeptMetaMulti(el, i, key, value, checked){
+  ensureDraftMeta();
+  const n = draftOptions.department[i]; if(!n) return;
+  const cur = deptMetaOf(n, draftOptions)[key];
+  const set = new Set(cur);
+  if(checked) set.add(value); else set.delete(value);
+  const order = (draftOptions[key] || []);
+  const next = order.filter(x=>set.has(x)).concat([...set].filter(x=>!order.includes(x)));
+  draftOptions.departmentMeta[n] = Object.assign({}, draftOptions.departmentMeta[n], { [key]: next });
+  // 一覧は開いたまま（続けてチェックできるように）、見出しの文字だけを更新する
+  const sm = el && el.closest("details") && el.closest("details").querySelector("summary");
+  if(sm) sm.textContent = (next.length ? next.join("、") : "未選択") + " ▾";
+}
 function setBunruiInventory(i, val){
   ensureDraftMeta();
   const n = draftOptions.bunrui[i]; if(!n) return;
@@ -7900,10 +7914,19 @@ function settingsDeptExtraHtml(i, name){
     const opts = (list || []).slice(); if(m[key] && !opts.includes(m[key])) opts.push(m[key]);
     return `<select onchange="setDeptMeta(${i},'${key}',this.value)"><option value="">未選択</option>${opts.map(o=>`<option value="${cloudEsc(o)}" ${o === m[key] ? "selected" : ""}>${cloudEsc(o)}</option>`).join("")}</select>`;
   };
+  // 複数選択（チェックボックスの一覧を、押すと開く）
+  const multi = (key, list)=>{
+    const opts = (list || []).slice(); m[key].forEach(v=>{ if(!opts.includes(v)) opts.push(v); });
+    const label = m[key].length ? m[key].join("、") : "未選択";
+    return `<details style="position:relative;display:inline-block;vertical-align:middle;"><summary style="cursor:pointer;list-style:none;border:1px solid var(--border);border-radius:5px;padding:4px 8px;background:#fff;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;">${cloudEsc(label)} ▾</summary>`
+      + `<div style="position:absolute;z-index:20;top:100%;left:0;min-width:160px;max-height:240px;overflow:auto;background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.15);">`
+      + (opts.map(o=>`<label style="display:flex;align-items:center;gap:6px;font-size:12px;padding:2px 0;white-space:nowrap;"><input type="checkbox" ${m[key].includes(o) ? "checked" : ""} onchange="toggleDeptMetaMulti(this,${i},'${key}',decodeURIComponent('${encodeURIComponent(o)}'),this.checked)">${cloudEsc(o)}</label>`).join("") || '<div class="hint" style="margin:0;">選択肢がありません（下の一覧で追加できます）。</div>')
+      + `</div></details>`;
+  };
   return `<label style="display:flex;align-items:center;gap:4px;font-size:12px;"><input type="checkbox" ${m.inventory ? "checked" : ""} onchange="setDeptMeta(${i},'inventory',this.checked)">棚卸表に表示</label>`
     + `<label style="font-size:12px;">管理システム ${sel("posSystem", draftOptions.posSystem)}</label>`
-    + `<label style="font-size:12px;">会計区分 ${sel("accounting", draftOptions.accounting)}</label>`
-    + `<label style="font-size:12px;">貸方科目 ${sel("creditAccount", draftOptions.creditAccount)}</label>`;
+    + `<span style="font-size:12px;">会計区分 ${multi("accounting", draftOptions.accounting)}</span>`
+    + `<span style="font-size:12px;">貸方科目 ${multi("creditAccount", draftOptions.creditAccount)}</span>`;
 }
 function settingsBunruiExtraHtml(i, name){
   const m = bunruiMetaOf(name, draftOptions);
@@ -9489,7 +9512,7 @@ function downloadSettingsClassExcel(){
     const d = depts[i], pr = pairs[i];
     const dm = d !== undefined ? deptMetaOf(d, draftOptions) : null;
     aoa.push([
-      d !== undefined ? d : "", dm ? (dm.inventory ? 1 : 0) : "", dm ? dm.posSystem : "", dm ? dm.accounting : "", dm ? dm.creditAccount : "",
+      d !== undefined ? d : "", dm ? (dm.inventory ? 1 : 0) : "", dm ? dm.posSystem : "", dm ? dm.accounting.join("、") : "", dm ? dm.creditAccount.join("、") : "",
       pr ? pr[0] : "", pr ? pr[1] : "", pr ? (pr[2].inventory ? 1 : 0) : "", pr ? pr[2].depts.join("、") : ""
     ]);
   }
@@ -9540,7 +9563,10 @@ function importSettingsClassExcel(event){
           if(inv !== null) patch.inventory = inv;
           ["pos:posSystem", "acc:accounting", "cred:creditAccount"].forEach(x=>{
             const [k, f] = x.split(":"); const v = cell(row, col[k]);
-            if(v){ patch[f] = v; if(Array.isArray(draftOptions[f]) && !draftOptions[f].includes(v)){ draftOptions[f].push(v); if(draftOrigin[f]) draftOrigin[f].push(null); } }
+            if(!v) return;
+            const vals = (f === "posSystem") ? [v] : v.split(/[、,，\/・]/).map(t=>t.trim()).filter(Boolean); // 会計区分・貸方科目は、複数を「、」「,」などで区切って書ける
+            vals.forEach(one=>{ if(Array.isArray(draftOptions[f]) && !draftOptions[f].includes(one)){ draftOptions[f].push(one); if(draftOrigin[f]) draftOrigin[f].push(null); } });
+            patch[f] = (f === "posSystem") ? v : vals;
           });
           draftOptions.departmentMeta[d] = Object.assign({}, draftOptions.departmentMeta[d], patch);
           if(patch.inventory === false) stat.noInv.push(d);
@@ -22477,7 +22503,8 @@ function isProductStocktakeTarget(p){ return materialDisplaySettings.shownProduc
 /* 設定「項目・分類」の、大分類・中分類ごとの「棚卸表に表示する」。チェックを外した大分類・中分類の品目は、棚卸表に出さない（データは消えない）。 */
 function deptMetaOf(name, src){
   const m = ((src || OPTIONS).departmentMeta || {})[name] || {};
-  return { inventory: m.inventory !== false, posSystem: m.posSystem || "", accounting: m.accounting || "", creditAccount: m.creditAccount || "" };
+  const arr = v=>Array.isArray(v) ? v.filter(Boolean) : (v ? [String(v)] : []); // 会計区分・貸方科目は複数選択（以前の1つだけの値も読める）
+  return { inventory: m.inventory !== false, posSystem: m.posSystem || "", accounting: arr(m.accounting), creditAccount: arr(m.creditAccount) };
 }
 function bunruiMetaOf(name, src){
   const m = ((src || OPTIONS).bunruiMeta || {})[name] || {};
