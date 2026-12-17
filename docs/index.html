@@ -331,6 +331,12 @@
   #ingredientTableWrap td.calc,#ingredientTableWrap td.num{text-align:right;}
   #ingredientTableWrap td,#ingredientTableWrap th{vertical-align:middle;overflow:hidden;text-overflow:ellipsis;}
   #ingredientTableWrap th{line-height:1.25;}
+  #ingredientTableWrap #ingredientGroupHeadRow th{height:26px;box-sizing:border-box;padding-top:2px;padding-bottom:2px;}
+  #ingredientTableWrap #ingredientTableHeadRow th{top:26px;}
+  #ingredientTableWrap #ingredientGroupHeadRow th.ing-sticky-col,#ingredientTableWrap #ingredientTableHeadRow th.ing-sticky-col{top:0;}
+  #ingredientTableWrap th.ing-grp-th{background:#dfe9e3;cursor:pointer;user-select:none;border-left:2px solid #fff;border-right:2px solid #fff;color:#244a3a;}
+  #ingredientTableWrap th.ing-grp-th.collapsed{top:0;background:#e9efe9;white-space:normal;}
+  #ingredientTableWrap td.ing-grp-cell{text-align:center;color:var(--muted);cursor:pointer;background:#f6f8f6;}
   #ingredientTableWrap .actions-col button{padding:3px 6px;font-size:11px;}
   /* 横スクロール時にチェックボックス列・名称列を左に固定表示する */
   .ing-sticky-col{position:sticky;background:var(--card);z-index:2;}
@@ -4667,6 +4673,7 @@ const MATERIAL_COL_WIDTH = { name: 240, itemCode: 96, subCategory: 112, status: 
   otherDiscount: 92, otherInitial: 92, otherService: 92, otherShipping: 92, purchaseHistoryTotalAmount: 96, purchaseHistoryTotalQty: 92,
   kigenAutoCold: 112, kigenAutoFrozen: 112, kigenAvgCold: 112, kigenAvgFrozen: 112 };
 function materialColWidth(c){
+  if(c.collapsedGroup) return 84;
   if(c.checkboxCol) return 36;
   if(c.actionsCol) return 112;
   if(MATERIAL_COL_WIDTH[c.key]) return MATERIAL_COL_WIDTH[c.key];
@@ -4858,11 +4865,44 @@ function materialDispSetView(v, shown){
 let ingredientSortKey = null;
 let ingredientSortDir = 1; // 1: 昇順, -1: 降順
 
+// ---- 一覧の項目をグループごとにトグルでまとめる（グループは、資材等マスタ設定と同じ） ----
+const ING_GROUP_COLLAPSE_KEY = "kanri_ing_collapsed_groups_v1";
+const ING_GROUP_DEFAULT_COLLAPSED = { kigen: 1, shizai: 1, detail: 1, feature: 1, size: 1 };
+function ingGroupOfCol(colKey){
+  for(const grp of MATERIAL_DISP_GROUPS){ if(grp.g && grp.items.some(x=>x.col === colKey)) return grp; }
+  return null;
+}
+function ingGroupCollapsed(g){
+  let o = {};
+  try{ o = JSON.parse(localStorage.getItem(ING_GROUP_COLLAPSE_KEY) || "{}") || {}; }catch(e){}
+  return (g in o) ? !!o[g] : !!ING_GROUP_DEFAULT_COLLAPSED[g];
+}
+function ingToggleGroup(g){
+  let o = {};
+  try{ o = JSON.parse(localStorage.getItem(ING_GROUP_COLLAPSE_KEY) || "{}") || {}; }catch(e){}
+  o[g] = !ingGroupCollapsed(g);
+  try{ localStorage.setItem(ING_GROUP_COLLAPSE_KEY, JSON.stringify(o)); }catch(e){}
+  renderIngredients();
+}
+// 表示する列。まとめた（閉じた）グループは、1列にする
+function ingredientRenderCols(){
+  const out = [];
+  INGREDIENT_SORT_COLUMNS.filter(col=>materialColVisible(col.key)).forEach(col=>{
+    const grp = ingGroupOfCol(col.key);
+    if(!grp){ out.push(col); return; }
+    if(ingGroupCollapsed(grp.g)){
+      if(!out.some(c=>c.collapsedGroup === grp.g)) out.push({ key: null, collapsedGroup: grp.g, grp: grp.g, label: grp.label });
+      return;
+    }
+    out.push(Object.assign({}, col, { grp: grp.g }));
+  });
+  return out;
+}
 function renderIngredientTableHead(){
   const row = document.getElementById("ingredientTableHeadRow");
   if(!row) return;
   applyMaterialColumnStyle();
-  const visibleCols = INGREDIENT_SORT_COLUMNS.filter(col=>materialColVisible(col.key));
+  const visibleCols = ingredientRenderCols();
   const tbl = row.closest("table");
   if(tbl){
     let cg = tbl.querySelector("colgroup");
@@ -4872,13 +4912,38 @@ function renderIngredientTableHead(){
     tbl.style.minWidth = "0";
     tbl.style.width = visibleCols.reduce((sum, c)=>sum + materialColWidth(c), 0) + "px";
   }
-  row.innerHTML = visibleCols.map(col=>{
-    if(col.checkboxCol) return `<th class="ing-sticky-col ing-sticky-check"><input type="checkbox" id="materialSelectAllCheckbox" onchange="toggleSelectAllMaterials(this.checked)"></th>`;
-    if(col.actionsCol) return `<th class="actions-col">${col.label}</th>`;
+  const thFor = (col, rs)=>{
+    const rowspan = rs ? ' rowspan="2"' : "";
+    if(col.checkboxCol) return `<th${rowspan} class="ing-sticky-col ing-sticky-check"><input type="checkbox" id="materialSelectAllCheckbox" onchange="toggleSelectAllMaterials(this.checked)"></th>`;
+    if(col.actionsCol) return `<th${rowspan} class="actions-col">${col.label}</th>`;
     const icon = ingredientSortKey === col.key ? (ingredientSortDir === 1 ? " ▲" : " ▼") : "";
     const stickyClass = col.key === "name" ? " ing-sticky-col ing-sticky-name" : "";
-    return `<th class="${stickyClass.trim()}" style="cursor:pointer;user-select:none;" onclick="sortIngredients('${col.key}')" title="クリックで並べ替え">${col.label}${icon}</th>`;
-  }).join("");
+    return `<th${rowspan} class="${stickyClass.trim()}" style="cursor:pointer;user-select:none;" onclick="sortIngredients('${col.key}')" title="クリックで並べ替え">${col.label}${icon}</th>`;
+  };
+  // 上の段：グループの見出し（クリックで、まとめる／広げる）。下の段：各項目の見出し
+  const top = [], bottom = [];
+  let i = 0;
+  while(i < visibleCols.length){
+    const c = visibleCols[i];
+    if(c.collapsedGroup){
+      top.push(`<th rowspan="2" class="ing-grp-th collapsed" onclick="ingToggleGroup('${c.collapsedGroup}')" title="クリックで広げる">▶ ${cloudEsc(c.label)}</th>`);
+      i++;
+    }else if(c.grp){
+      let j = i;
+      while(j < visibleCols.length && visibleCols[j].grp === c.grp && !visibleCols[j].collapsedGroup) j++;
+      const grp = MATERIAL_DISP_GROUPS.find(x=>x.g === c.grp);
+      top.push(`<th colspan="${j - i}" class="ing-grp-th" onclick="ingToggleGroup('${c.grp}')" title="クリックでまとめる">▼ ${cloudEsc(grp ? grp.label : "")}</th>`);
+      for(let k = i; k < j; k++) bottom.push(thFor(visibleCols[k], false));
+      i = j;
+    }else{
+      top.push(thFor(c, true));
+      i++;
+    }
+  }
+  let grpRow = document.getElementById("ingredientGroupHeadRow");
+  if(!grpRow){ grpRow = document.createElement("tr"); grpRow.id = "ingredientGroupHeadRow"; row.parentNode.insertBefore(grpRow, row); }
+  grpRow.innerHTML = top.join("");
+  row.innerHTML = bottom.join("");
 }
 
 function sortIngredients(key){
@@ -11492,7 +11557,7 @@ function renderIngredients(){
 
   ingredientRenderedIds = rows.map(r=>r.m.id);
   const body = document.getElementById("ingredientTableBody");
-  const visCols = INGREDIENT_SORT_COLUMNS.filter(c=>materialColVisible(c.key));
+  const visCols = ingredientRenderCols();
   body.innerHTML = rows.map(r=>{
     const m = r.m;
     // 未入力の項目セルに黄色い背景を付けて一目でわかるようにする。cls(field, base)はベースのclassに
@@ -11553,7 +11618,7 @@ function renderIngredients(){
       if(c.ext === "num") return `<td><input type="number" step="any" value="${v == null ? "" : escAttr(String(v))}" style="width:72px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
       return `<td class="text"><input type="text" value="${v == null ? "" : escAttr(String(v))}" style="width:96px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
     };
-    return `<tr${rowClass}>${visCols.map(c=>c.checkboxCol ? cells._check : c.actionsCol ? cells._actions : c.ext ? extCell(c) : (cells[c.key] || "<td></td>")).join("")}</tr>`;
+    return `<tr${rowClass}>${visCols.map(c=>c.collapsedGroup ? `<td class="ing-grp-cell" onclick="ingToggleGroup('${c.collapsedGroup}')" title="クリックで広げる">…</td>` : c.checkboxCol ? cells._check : c.actionsCol ? cells._actions : c.ext ? extCell(c) : (cells[c.key] || "<td></td>")).join("")}</tr>`;
   }).join("");
   document.getElementById("ingredientEmptyMsg").style.display = rows.length ? "none" : "block";
   document.getElementById("ingredientCountBadge").textContent = `全${materials.length}件（表示中${rows.length}件）`;
