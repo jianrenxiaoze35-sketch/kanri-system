@@ -326,11 +326,16 @@
   #ingredientTableWrap table{font-size:11.5px;}
   #ingredientTableWrap th,#ingredientTableWrap td{padding:4px 6px;}
   #ingredientTableWrap td input,#ingredientTableWrap td select{padding:3px 4px;font-size:11.5px;height:auto;box-sizing:border-box;}
+  #ingredientTableWrap td input:not([type=checkbox]),#ingredientTableWrap td select{width:100% !important;min-width:0;}
+  #ingredientTableWrap td input[type=number]{text-align:right;}
+  #ingredientTableWrap td.calc,#ingredientTableWrap td.num{text-align:right;}
+  #ingredientTableWrap td,#ingredientTableWrap th{vertical-align:middle;overflow:hidden;text-overflow:ellipsis;}
+  #ingredientTableWrap th{line-height:1.25;}
   #ingredientTableWrap .actions-col button{padding:3px 6px;font-size:11px;}
   /* 横スクロール時にチェックボックス列・名称列を左に固定表示する */
   .ing-sticky-col{position:sticky;background:var(--card);z-index:2;}
   .ing-sticky-check{left:0;width:36px;min-width:36px;max-width:36px;}
-  .ing-sticky-name{left:36px;min-width:300px;width:300px;max-width:300px;box-shadow:2px 0 4px rgba(0,0,0,.08);}
+  .ing-sticky-name{left:36px;min-width:240px;width:240px;max-width:240px;box-shadow:2px 0 4px rgba(0,0,0,.08);}
   #ingredientTableWrap td.ing-sticky-name input{width:100%;min-width:0;}
   th.ing-sticky-col{z-index:4;}
   tr:hover .ing-sticky-col{background:#f7faf8;}
@@ -4644,7 +4649,7 @@ const MATERIAL_BASE_COLS = {
   unit: { label: "単位(小)", type: "text" }, unitWeight: { label: "単位(小)1つの<br>重さ(g)", type: "num" }, lotQty: { label: "数量(中)", type: "num" },
   midUnit: { label: "単位(中)", type: "text" }, priceSmall: { label: "価格(小)<br>税込", type: "num" }, packPriceTaxDisplay: { label: "価格(中)<br>税込", type: "num" },
   largeQty: { label: "ユニット(大)", type: "num" }, lotUnit: { label: "単位(大)", type: "text" }, lotPriceTax: { label: "価格(大)<br>税込", type: "num" },
-  lotTotalAmount: { label: "価格(大)<br>合計金額", type: "num" }, purchaseHistoryAllocatedAmount: { label: "計<br>(コスト／割引の集計)", type: "num" },
+  lotTotalAmount: { label: "価格(大)<br>合計金額", type: "num" }, purchaseHistoryAllocatedAmount: { label: "計", type: "num" },
   purchaseHistoryTotalAmount: { label: "総額", type: "num" }, purchaseHistoryTotalQty: { label: "総数(中)", type: "num" },
   status: { label: "ステータス", type: "text" }, storageLocationsText: { label: "保管場所", type: "text" }, stockFromLot: { label: "在庫数<br>(仕入累計)", type: "num" },
   stockUnitText: { label: "在庫単位", type: "text" }, stockCount: { label: "在庫数<br>(棚卸)", type: "num" }, stockTotal: { label: "在庫数<br>(計算)", type: "num" },
@@ -4653,6 +4658,17 @@ const MATERIAL_BASE_COLS = {
   maker: { label: "メーカー", type: "text" }, supplier: { label: "仕入れ先", type: "text" }, usedProductNamesText: { label: "使用商品", type: "text" }
 };
 // 一覧の列。並びは、上の MATERIAL_DISP_GROUPS（資材等マスタ設定の項目の並び）と同じ。
+// 一覧の列の幅(px)。種類ごとにそろえて、表のバランスを整える
+const MATERIAL_COL_WIDTH = { name: 240, itemCode: 96, subCategory: 112, status: 104, unit: 88, midUnit: 88, lotUnit: 88,
+  packQty: 92, lotQty: 92, largeQty: 92, priceSmall: 96, packPriceTaxDisplay: 96, lotPriceTax: 96, purchaseHistoryAllocatedAmount: 112,
+  otherDiscount: 92, otherInitial: 92, otherService: 92, otherShipping: 92, purchaseHistoryTotalAmount: 96, purchaseHistoryTotalQty: 92,
+  kigenAutoCold: 112, kigenAutoFrozen: 112, kigenAvgCold: 112, kigenAvgFrozen: 112 };
+function materialColWidth(c){
+  if(c.checkboxCol) return 36;
+  if(c.actionsCol) return 112;
+  if(MATERIAL_COL_WIDTH[c.key]) return MATERIAL_COL_WIDTH[c.key];
+  return c.ext === "text" ? 120 : 96;
+}
 const INGREDIENT_SORT_COLUMNS = (function(){
   const cols = [{ key: null, label: "", sortable: false, checkboxCol: true }];
   MATERIAL_DISP_GROUPS.forEach(grp=>grp.items.forEach(it=>{
@@ -4792,7 +4808,17 @@ function renderIngredientTableHead(){
   const row = document.getElementById("ingredientTableHeadRow");
   if(!row) return;
   applyMaterialColumnStyle();
-  row.innerHTML = INGREDIENT_SORT_COLUMNS.filter(col=>materialColVisible(col.key)).map(col=>{
+  const visibleCols = INGREDIENT_SORT_COLUMNS.filter(col=>materialColVisible(col.key));
+  const tbl = row.closest("table");
+  if(tbl){
+    let cg = tbl.querySelector("colgroup");
+    if(!cg){ cg = document.createElement("colgroup"); tbl.insertBefore(cg, tbl.firstChild); }
+    cg.innerHTML = visibleCols.map(c=>`<col style="width:${materialColWidth(c)}px">`).join("");
+    tbl.style.tableLayout = "fixed";
+    tbl.style.minWidth = "0";
+    tbl.style.width = visibleCols.reduce((sum, c)=>sum + materialColWidth(c), 0) + "px";
+  }
+  row.innerHTML = visibleCols.map(col=>{
     if(col.checkboxCol) return `<th class="ing-sticky-col ing-sticky-check"><input type="checkbox" id="materialSelectAllCheckbox" onchange="toggleSelectAllMaterials(this.checked)"></th>`;
     if(col.actionsCol) return `<th class="actions-col">${col.label}</th>`;
     const icon = ingredientSortKey === col.key ? (ingredientSortDir === 1 ? " ▲" : " ▼") : "";
