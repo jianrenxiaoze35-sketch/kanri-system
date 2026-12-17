@@ -11517,10 +11517,10 @@ function renderIngredients(){
       unitWeight: `<td><input type="number" step="0.01" min="0" value="${m.unitWeight > 0 ? m.unitWeight : ''}" placeholder="—" style="width:72px;" title="単位(小)1つの重さ(g)。玉・本・ml・パック・袋など重さ以外の単位のときに入れると、現場入力で kg でも数えられます（例：1玉＝250）。g・kg の品目は空のままで構いません" onchange="updateMaterialInline('${m.id}','unitWeight',this.value)"></td>`,
       lotQty: `<td${cls("lotQty")}><input type="number" step="0.01" value="${m.lotQty ?? ''}" onchange="updateMaterialInline('${m.id}','lotQty',this.value)"></td>`,
       midUnit: `<td${cls("midUnit","text")}><select onchange="updateMaterialInline('${m.id}','midUnit',this.value)">${inlineSelectOptions(OPTIONS.unitMid, m.midUnit)}</select></td>`,
-      packPriceTaxDisplay: `<td${cls("packPrice")}>${fmtNum(Math.round(r.packPriceTaxDisplay*100)/100)}</td>`,
+      packPriceTaxDisplay: `<td${cls("packPrice")}>${levelIsNone(m, "中") ? "" : fmtNum(Math.round(r.packPriceTaxDisplay*100)/100)}</td>`,
       largeQty: `<td${cls("largeQty")}><input type="number" step="0.01" value="${m.largeQty ?? ''}" onchange="updateMaterialInline('${m.id}','largeQty',this.value)"></td>`,
       lotUnit: `<td${cls("lotUnit","text")}><select onchange="updateMaterialInline('${m.id}','lotUnit',this.value)">${inlineSelectOptions(OPTIONS.lotUnit, m.lotUnit)}</select></td>`,
-      lotPriceTax: `<td${cls("lotPrice")}>${fmtNum(r.lotPriceTax)}</td>`,
+      lotPriceTax: `<td${cls("lotPrice")}>${levelIsNone(m, "大") ? "" : fmtNum(r.lotPriceTax)}</td>`,
       lotTotalAmount: `<td>${fmtNum(Math.round(r.lotTotalAmount*100)/100)}</td>`,
       purchaseHistoryAllocatedAmount: `<td class="calc" title="${escAttr(r.allocatedTooltip || "その他経費の按分はありません")}">${fmtNum(Math.round(r.purchaseHistoryAllocatedAmount*100)/100)}</td>`,
       purchaseHistoryTotalAmount: `<td class="calc">${fmtNum(Math.round(r.purchaseHistoryTotalAmount*100)/100)}</td>`,
@@ -11540,7 +11540,7 @@ function renderIngredients(){
       otherShipping: `<td class="calc">${fmtNum(Math.round((r.otherShipping || 0) * 100) / 100)}</td>`,
       kigenAvgCold: `<td class="calc">—</td>`,
       kigenAvgFrozen: `<td class="calc">—</td>`,
-      priceSmall: `<td class="calc">${fmtNum(Math.round(r.unitPrice*100)/100)}</td>`,
+      priceSmall: `<td class="calc">${levelIsNone(m, "小") ? "" : fmtNum(Math.round(r.unitPrice*100)/100)}</td>`,
       _actions: `
         <td class="actions-col">
           <button class="secondary" onclick='editIngredientById("${m.id}")'>編集</button>
