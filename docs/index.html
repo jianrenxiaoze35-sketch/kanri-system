@@ -3857,8 +3857,8 @@ const DEFAULT_OPTIONS = {
   }
 };
 const FIELD_LABELS = {
-  department: "大分類（商品・原料共通）",
-  bunrui: "中分類（原料・資材）",
+  department: "大分類",
+  bunrui: "中分類",
   category: "小分類（商品・原料共通）",
   accounting: "会計区分（商品）",
   creditAccount: "貸方科目（商品）",
@@ -7803,7 +7803,7 @@ function renderSettingsOptions(){
   draftOptions = JSON.parse(JSON.stringify(OPTIONS));
   resetDraftOrigin();
   ensureBunruiCategoryLinks();
-  settingsLinkOpenIdx = null;
+  settingsLinkOpenIdx = new Set();
   settingsBulkEditField = null;
   settingsSelectedValues = {};
   const status = document.getElementById("settingsSaveStatus");
@@ -7862,7 +7862,7 @@ function cascadeBunruiCategoryLinksOnValueChange(field, oldValue, newValue){
   }
 }
 
-let settingsLinkOpenIdx = null; // 中分類(bunrui)のどの行の「小分類を紐付け」パネルを開いているか（indexで管理）
+let settingsLinkOpenIdx = new Set(); // 中分類(bunrui)のどの行の「小分類を紐付け」パネルを開いているか（indexで管理）
 let settingsSelectedValues = {}; // { [field]: Set<value> } 一括削除用のチェック状態（値テキストで管理）
 let settingsBulkEditField = null; // 現在テキストエリア一括編集モードになっているfield（無ければnull）
 
@@ -7968,8 +7968,8 @@ function renderSettingsFieldGrid(fields){
             const linkArr = draftOptions.bunruiCategoryLinks[v];
             const linkCount = Array.isArray(linkArr) ? linkArr.length : 0;
             const linkLabel = `小分類（${linkCount}）`;
-            linkToggleHtml = `<button type="button" class="secondary" style="padding:2px 6px;font-size:11px;white-space:nowrap;" onclick="toggleBunruiLinkPanel(${i})">${settingsLinkOpenIdx === i ? "▼" : "▶"} ${linkLabel}</button>`;
-            if(settingsLinkOpenIdx === i){
+            linkToggleHtml = `<button type="button" class="secondary" style="padding:2px 6px;font-size:11px;white-space:nowrap;" onclick="toggleBunruiLinkPanel(${i})">${settingsLinkOpenIdx.has(i) ? "▼" : "▶"} ${linkLabel}</button>`;
+            if(settingsLinkOpenIdx.has(i)){
               const subs = Array.isArray(linkArr) ? linkArr : [];
               linkPanelHtml = `
                 <div style="margin:4px 0 10px 0;padding:8px;border:1px solid var(--border);border-radius:6px;background:#f7f7f9;">
@@ -8021,6 +8021,7 @@ function renderSettingsFieldGrid(fields){
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
         <div class="section-title" style="margin-top:0;grid-column:auto;">${FIELD_LABELS[field]}</div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          ${isBunrui ? `<button type="button" class="secondary" style="padding:2px 6px;font-size:11px;" onclick="setAllBunruiLinkPanels(true)">小分類をすべて開く</button><button type="button" class="secondary" style="padding:2px 6px;font-size:11px;" onclick="setAllBunruiLinkPanels(false)">小分類をすべて閉じる</button>` : ""}
           <button type="button" class="secondary" style="padding:2px 6px;font-size:11px;" onclick="${isBulkEdit ? "cancelSettingsBulkEdit()" : `startSettingsBulkEdit('${field}')`}">${isBulkEdit ? "一覧に戻る" : "一括編集"}</button>
           <button type="button" class="danger" style="padding:2px 6px;font-size:11px;" onclick="deleteSelectedSettingsOptions('${field}')">選択した項目を削除</button>
         </div>
@@ -8074,8 +8075,13 @@ function moveOption(field, idx, dir){
 }
 
 // 中分類(bunrui)行の「小分類を紐付け」パネルの開閉を切り替える（同時に開けるのは1行のみ）。
+// 中分類の小分類パネルを、すべて開く／すべて閉じる
+function setAllBunruiLinkPanels(open){
+  settingsLinkOpenIdx = new Set(open ? (draftOptions.bunrui || []).map((_, i)=>i) : []);
+  renderSettingsOptionsBody();
+}
 function toggleBunruiLinkPanel(idx){
-  settingsLinkOpenIdx = (settingsLinkOpenIdx === idx) ? null : idx;
+  if(settingsLinkOpenIdx.has(idx)) settingsLinkOpenIdx.delete(idx); else settingsLinkOpenIdx.add(idx);
   renderSettingsOptionsBody();
 }
 
@@ -9354,7 +9360,8 @@ function importSettingsOptionsExcel(event){
       const fieldByCol = {};
       header.forEach((h, colIdx)=>{
         const label = String(h===undefined||h===null? "" : h).trim();
-        const field = Object.keys(FIELD_LABELS).find(f=>FIELD_LABELS[f] === label);
+        const OLD_LABELS = { "大分類（商品・原料共通）": "department", "中分類（原料・資材）": "bunrui" }; // 名称変更前の見出しも読み込めるようにする
+        const field = OLD_LABELS[label] || Object.keys(FIELD_LABELS).find(f=>FIELD_LABELS[f] === label);
         if(field) fieldByCol[colIdx] = field;
       });
       if(!Object.keys(fieldByCol).length){
