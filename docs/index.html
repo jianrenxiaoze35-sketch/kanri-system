@@ -818,14 +818,15 @@
 
     <div class="page-content" id="page-ingredients">
       <div class="topbar">
-        <h2>原料・資材・半製品マスタ <span class="count-badge" id="ingredientCountBadge"></span></h2>
+        <h2>資材等マスタ <span class="count-badge" id="ingredientCountBadge"></span></h2>
         <div class="toolbar">
           <input type="text" id="ingredientSearchBox" class="search-box" autocomplete="off" placeholder="名称・小分類・メーカーで検索">
           <button class="secondary" onclick="exportIngredientsCSV()">CSV書き出し</button>
           <button class="secondary" onclick="exportIngredientsExcel()" title="2枚目に設定の分類の選択肢を付け、該当の列を選択式にしたExcelを書き出します">Excel書き出し（選択肢つき）</button>
-          <button class="secondary" onclick="document.getElementById('ingredientExcelInput').click()">Excel取込</button>
+          <button class="secondary" onclick="document.getElementById('ingredientExcelInput').click()" title="Excelを取り込みます（変更・追加の一括編集）">Excel取込・一括編集</button>
           <input type="file" id="ingredientExcelInput" accept=".xlsx,.xls" style="display:none" onchange="importIngredientsExcel(event)">
-          <button class="secondary" onclick="openIngredientsBulk()">一括編集・一括登録</button>
+          <button class="secondary" onclick="openIngredientsBulk()" title="一覧を表の形で、まとめて編集します">一括編集</button>
+          <button class="secondary" onclick="openIngredientsBulk();addIngredientBulkRow()" title="表の形で、新しい資材等を、まとめて登録します">一括登録</button>
           <button class="danger" onclick="deleteSelectedMaterials()">選択した項目を削除</button>
           <button onclick="openIngredientForm()">＋ 新規追加</button>
         </div>
@@ -834,12 +835,14 @@
         <button class="secondary" id="ingViewAllBtn" onclick="switchIngredientView('all')">全体 <span class="count-badge" id="ingViewAllCount"></span></button>
         <button class="secondary" id="ingViewRawBtn" onclick="switchIngredientView('raw')">原料 <span class="count-badge" id="ingViewRawCount"></span></button>
         <button class="secondary" id="ingViewPrepBtn" onclick="switchIngredientView('prep')">仕込み/半製品 <span class="count-badge" id="ingViewPrepCount"></span></button>
+        <button class="secondary" id="ingViewPurchaseBtn" onclick="switchIngredientView('purchase')">仕入れ商品 <span class="count-badge" id="ingViewPurchaseCount"></span></button>
         <button class="secondary" id="ingViewMaterialBtn" onclick="switchIngredientView('material')">資材 <span class="count-badge" id="ingViewMaterialCount"></span></button>
         <button class="secondary" id="ingViewEquipBtn" onclick="switchIngredientView('equip')">備品 <span class="count-badge" id="ingViewEquipCount"></span></button>
         <button class="secondary" id="ingViewUncategorizedBtn" onclick="switchIngredientView('uncategorized')">未分類 <span class="count-badge" id="ingViewUncategorizedCount"></span></button>
         <button class="secondary" id="ingViewKigenBtn" onclick="switchIngredientView('kigen')" title="スプレッドシート「レストラン食材 賞味期限・ポーション基準」を読んで並べます">賞味期限・ポーション</button>
       </div>
 
+      <div class="toolbar" id="ingSubViews" style="margin-bottom:10px;align-items:center;"></div>
       <div id="ingredientCleanupBanner" style="display:none;margin-bottom:10px;padding:10px 14px;border:1px solid #e0c36a;background:#fff8e1;border-radius:8px;font-size:13px;"></div>
 
       <div class="card" id="kigenWrap" style="display:none;"></div>
@@ -4564,6 +4567,7 @@ const INGREDIENT_VIEW_BUNRUI = {
   all: null,
   raw: ["原料"],
   prep: ["半製品", "仕込み"],
+  purchase: ["仕入れ商品", "仕入商品"],
   material: ["資材"],
   equip: ["備品", "消耗備品"],
   uncategorized: "UNCATEGORIZED" // 特殊扱い：分類（bunrui）が未設定の項目のみを表示する
@@ -4608,7 +4612,7 @@ const INGREDIENT_SORT_COLUMNS = [
    { hiddenCols: { ビュー: [表示しない項目のキー] }, hiddenGroups: { ビュー: [表示しないグループのキー] } }。何も設定していなければ、すべて表示。
    col が付いた項目は、原料・資材・半製品マスタの一覧のその列を表示／非表示にする。col が無い項目は、設定だけを保存する（一覧にまだ列がない）。 */
 const MATERIAL_COL_DISP_KEY = "material_col_display_v1";
-const MATERIAL_DISP_VIEWS = [["all", "全体"], ["raw", "原料"], ["prep", "仕込み/半製品"], ["material", "資材"], ["equip", "備品"], ["uncategorized", "未分類"]];
+const MATERIAL_DISP_VIEWS = [["all", "全体"], ["raw", "原料"], ["prep", "仕込み/半製品"], ["purchase", "仕入れ商品"], ["material", "資材"], ["equip", "備品"], ["uncategorized", "未分類"]];
 const MATERIAL_DISP_GROUPS = (function(){
   const sub = (key, label, list)=>list.map(x=>({ k: key + "_" + x[0], label: label + " " + x[1] }));
   return [
@@ -7278,7 +7282,7 @@ const APP_ACCESS_REGISTRY = [
   { page:"logs", label:"ログ", views:[] },
   { page:"products", label:"商品マスタ", views:[] },
   { page:"ingredients", label:"原料・資材・半製品マスタ", cur:()=>ingredientView, go:v=>switchIngredientView(v),
-    views:[["all","全体","ingViewAllBtn"],["raw","原料","ingViewRawBtn"],["prep","仕込み/半製品","ingViewPrepBtn"],["material","資材","ingViewMaterialBtn"],["equip","備品","ingViewEquipBtn"],["uncategorized","未分類","ingViewUncategorizedBtn"]] },
+    views:[["all","全体","ingViewAllBtn"],["raw","原料","ingViewRawBtn"],["prep","仕込み/半製品","ingViewPrepBtn"],["purchase","仕入れ商品","ingViewPurchaseBtn"],["material","資材","ingViewMaterialBtn"],["equip","備品","ingViewEquipBtn"],["uncategorized","未分類","ingViewUncategorizedBtn"]] },
   { page:"recipes", label:"原価・レシピ管理", views:[] },
   { page:"purchases", label:"請求書／仕入れ管理", cur:()=>purchaseView, go:v=>switchPurchaseView(v),
     views:[["invoice","請求書","purchaseViewInvoiceBtn"],["supplier","仕入れ先","purchaseViewSupplierBtn"],["bunrui","中分類","purchaseViewBunruiBtn"],["delivery","納品確認","purchaseViewDeliveryBtn"],["data","データ管理","purchaseViewDataBtn"]] },
@@ -10858,7 +10862,25 @@ function editIngredientById(id){
   if(m) openIngredientForm(m);
 }
 
+let ingredientSubView = ""; // 小分類ビュー（空＝全体）
+function ingViewMaterials(view){
+  const vb = INGREDIENT_VIEW_BUNRUI[view];
+  return materials.filter(m=>!isHiddenNonMaterial(m) && (view === "uncategorized" ? isIngredientUncategorized(m) : (!vb || vb.includes(m.bunrui))));
+}
+function switchIngredientSubView(v){ ingredientSubView = v; renderIngredients(); }
+function renderIngredientSubViews(){
+  const box = document.getElementById("ingSubViews"); if(!box) return;
+  const inView = ingViewMaterials(ingredientView);
+  const counts = new Map(); inView.forEach(m=>{ const k = m.subCategory || ""; counts.set(k, (counts.get(k) || 0) + 1); });
+  if(ingredientSubView && !counts.has(ingredientSubView)) ingredientSubView = "";
+  const keys = [...counts.keys()].filter(Boolean).sort((a, b)=>optionSortIndex(OPTIONS.category, a) - optionSortIndex(OPTIONS.category, b));
+  if(counts.has("")) keys.push("");
+  const btn = (k, label, n)=>`<button class="secondary ${k === ingredientSubView ? "active" : ""}" onclick="switchIngredientSubView('${escAttr(k).replace(/'/g, "&#39;")}')">${cloudEsc(label)} <span class="count-badge">(${n})</span></button>`;
+  box.innerHTML = `<span style="font-size:12.5px;">小分類ビュー：</span>` + btn("", "全体", inView.length) + keys.map(k=>btn(k, k || "（小分類なし）", counts.get(k))).join("");
+  box.style.display = ingredientView === "kigen" ? "none" : "";
+}
 function switchIngredientView(view){
+  if(view !== ingredientView) ingredientSubView = "";
   ingredientView = view;
   Object.keys(INGREDIENT_VIEW_BUNRUI).forEach(v=>{
     const btn = document.getElementById("ingView" + v.charAt(0).toUpperCase() + v.slice(1) + "Btn");
@@ -11226,12 +11248,14 @@ function renderIngredients(){
   }catch(e){ console.warn("単価の同期に失敗", e); }
   renderIngredientTableHead();
   updateIngredientViewCounts();
+  renderIngredientSubViews();
   const searchEl = document.getElementById("ingredientSearchBox");
   const q = (searchEl ? searchEl.value : "").toLowerCase();
   const viewBunrui = INGREDIENT_VIEW_BUNRUI[ingredientView];
   let list = materials.filter(m=>
     !isHiddenNonMaterial(m) &&
     (ingredientView === "uncategorized" ? isIngredientUncategorized(m) : (!viewBunrui || viewBunrui.includes(m.bunrui))) &&
+    (!ingredientSubView || (m.subCategory || "") === ingredientSubView) &&
     (!q || (m.name||"").toLowerCase().includes(q) || (m.subCategory||"").toLowerCase().includes(q) || (m.maker||"").toLowerCase().includes(q))
   );
   // 既定の表示順：部門→分類→カテゴリ（いずれも選択肢の並び順）。
