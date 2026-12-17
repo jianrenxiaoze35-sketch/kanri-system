@@ -7562,6 +7562,29 @@ const SIDE_MENU = [
     ["データ保存","settings","data"] ] }
 ];
 /* ---- メニュー全体の開閉（閉じた状態は、この端末に覚えておく） ---- */
+/* 検索欄にChromeの保存済みログイン情報（ユーザー名）が入らないようにする。
+   Chromeは autocomplete="off" を無視して、合言葉欄の近くの文字入力欄へユーザー名を入れることがある。
+   そこで、検索欄は「クリックされるまで読み取り専用」にして自動入力の対象から外し、
+   それでも入ってしまった値は、本人が入力していなければ空に戻す（検索欄は保存データではない）。 */
+(function(){
+  function guard(el){
+    if(el._noAutofill) return; el._noAutofill = true;
+    el.setAttribute("autocomplete", "off"); el.setAttribute("name", "q_" + (el.id || Math.random().toString(36).slice(2)));
+    el.setAttribute("data-lpignore", "true"); el.setAttribute("data-form-type", "other");
+    el.readOnly = true;
+    const free = ()=>{ el.readOnly = false; el._typed = true; };
+    el.addEventListener("pointerdown", free); el.addEventListener("focus", free); el.addEventListener("keydown", free);
+  }
+  function sweep(){
+    document.querySelectorAll("input.search-box").forEach(el=>{
+      guard(el);
+      if(!el._typed && el.value) el.value = "";
+    });
+  }
+  sweep();
+  [300, 1200, 3000].forEach(t=>setTimeout(sweep, t));
+  window.addEventListener("load", sweep);
+})();
 const SIDE_COLLAPSED_KEY = "kanri_side_collapsed_v1";
 function applySideCollapsed(){
   const layout = document.querySelector(".layout");
