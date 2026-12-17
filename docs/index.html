@@ -4575,38 +4575,6 @@ const INGREDIENT_VIEW_BUNRUI = {
 
 // 原料・資材・半製品マスタ一覧の列定義（ソート機能用）。
 // keyはrenderIngredients()で各行ごとに計算する値のプロパティ名、typeはソート時の比較方法。
-const INGREDIENT_SORT_COLUMNS = [
-  { key: null, label: "", sortable: false, checkboxCol: true },
-  { key: "name", label: "名称", type: "text" },
-  { key: "itemCode", label: "品目<br>コード", type: "text" },
-  { key: "department", label: "大分類", type: "text" },
-  { key: "bunrui", label: "中分類", type: "text" },
-  { key: "subCategory", label: "小分類", type: "text" },
-  { key: "packQty", label: "数値(小)", type: "num" },
-  { key: "unit", label: "単位(小)", type: "text" },
-  { key: "unitWeight", label: "単位(小)1つの<br>重さ(g)", type: "num" },
-  { key: "lotQty", label: "数値(中)", type: "num" },
-  { key: "midUnit", label: "単位(中)", type: "text" },
-  { key: "packPriceTaxDisplay", label: "価格(中)<br>税込", type: "num" },
-  { key: "largeQty", label: "数値(大)", type: "num" },
-  { key: "lotUnit", label: "単位(大)", type: "text" },
-  { key: "lotPriceTax", label: "価格(大)<br>税込", type: "num" },
-  { key: "lotTotalAmount", label: "価格(大)<br>合計金額", type: "num" },
-  { key: "purchaseHistoryAllocatedAmount", label: "うちその他<br>経費按分", type: "num" },
-  { key: "purchaseHistoryTotalAmount", label: "総額<br>(按分込み)", type: "num" },
-  { key: "purchaseHistoryTotalQty", label: "総数<br>(在庫単位)", type: "num" },
-  { key: "status", label: "ステータス", type: "text" },
-  { key: "storageLocationsText", label: "保管場所", type: "text" },
-  { key: "stockFromLot", label: "在庫数<br>(仕入累計)", type: "num" },
-  { key: "stockUnitText", label: "在庫単位", type: "text" },
-  { key: "stockCount", label: "在庫数<br>(棚卸)", type: "num" },
-  { key: "stockTotal", label: "在庫数<br>(計算)", type: "num" },
-  { key: "maker", label: "メーカー", type: "text" },
-  { key: "supplier", label: "仕入れ先", type: "text" },
-  { key: "usedProductNamesText", label: "使用先", type: "text" },
-  { key: null, label: "操作", sortable: false, actionsCol: true }
-];
-
 /* ---- 資材等マスタ設定：中分類ビュー（全体・原料・…）ごとの、一覧に出す項目とグループ ----
    保存先は material_col_display_v1（部門ごとに別。クラウドにも保存される）。
    { hiddenCols: { ビュー: [表示しない項目のキー] }, hiddenGroups: { ビュー: [表示しないグループのキー] } }。何も設定していなければ、すべて表示。
@@ -4659,6 +4627,50 @@ const MATERIAL_DISP_GROUPS = (function(){
       { k: "stockCount", label: "在庫数(棚卸)", col: "stockCount" }, { k: "stockTotal", label: "在庫数(計算)", col: "stockTotal" } ] }
   ];
 })();
+// 設定に新しく加えた項目（一覧に列を持つが、既定では表示しない。設定でチェックを入れると表示する）
+(function(){
+  const extGroups = { kigen: 1, shizai: 1, detail: 1, feature: 1, size: 1 };
+  MATERIAL_DISP_GROUPS.forEach(grp=>{
+    grp.items.forEach(it=>{
+      if(it.k.indexOf("kigenAvg") === 0) return; // 納品確認の実績がまだ無いため、列は今後追加
+      if(extGroups[grp.g]){ it.col = it.k; it.off = true; it.ext = true; }
+      if(it.k === "priceSmall"){ it.col = it.k; it.off = true; }
+    });
+  });
+})();
+function materialExtType(k){
+  if(/_ratio$/.test(k)) return "calc";
+  if(/_amount$/.test(k) || /^kigenAuto/.test(k) || /^s[A-Z]/.test(k)) return "num";
+  return "text";
+}
+const MATERIAL_SHIZAI_KINDS = ["shizaiBin", "shizaiCan", "shizaiCap", "shizaiFront", "shizaiBack", "shizaiCarton", "shizaiOther"];
+const MATERIAL_BASE_COLS = {
+  name: { label: "名称", type: "text" }, itemCode: { label: "品目<br>コード", type: "text" }, department: { label: "大分類", type: "text" },
+  bunrui: { label: "中分類", type: "text" }, subCategory: { label: "小分類", type: "text" }, packQty: { label: "数値(小)", type: "num" },
+  unit: { label: "単位(小)", type: "text" }, unitWeight: { label: "単位(小)1つの<br>重さ(g)", type: "num" }, lotQty: { label: "数値(中)", type: "num" },
+  midUnit: { label: "単位(中)", type: "text" }, priceSmall: { label: "価格(小)<br>税込", type: "num" }, packPriceTaxDisplay: { label: "価格(中)<br>税込", type: "num" },
+  largeQty: { label: "数値(大)", type: "num" }, lotUnit: { label: "単位(大)", type: "text" }, lotPriceTax: { label: "価格(大)<br>税込", type: "num" },
+  lotTotalAmount: { label: "価格(大)<br>合計金額", type: "num" }, purchaseHistoryAllocatedAmount: { label: "うちその他<br>経費按分", type: "num" },
+  purchaseHistoryTotalAmount: { label: "総額<br>(按分込み)", type: "num" }, purchaseHistoryTotalQty: { label: "総数<br>(在庫単位)", type: "num" },
+  status: { label: "ステータス", type: "text" }, storageLocationsText: { label: "保管場所", type: "text" }, stockFromLot: { label: "在庫数<br>(仕入累計)", type: "num" },
+  stockUnitText: { label: "在庫単位", type: "text" }, stockCount: { label: "在庫数<br>(棚卸)", type: "num" }, stockTotal: { label: "在庫数<br>(計算)", type: "num" },
+  maker: { label: "メーカー", type: "text" }, supplier: { label: "仕入れ先", type: "text" }, usedProductNamesText: { label: "使用先", type: "text" }
+};
+// 一覧の列。並びは、上の MATERIAL_DISP_GROUPS（資材等マスタ設定の項目の並び）と同じ。
+const INGREDIENT_SORT_COLUMNS = (function(){
+  const cols = [{ key: null, label: "", sortable: false, checkboxCol: true }];
+  MATERIAL_DISP_GROUPS.forEach(grp=>grp.items.forEach(it=>{
+    if(!it.col) return;
+    const base = MATERIAL_BASE_COLS[it.col];
+    if(base) cols.push({ key: it.col, label: base.label, type: base.type });
+    else{
+      const t = materialExtType(it.k);
+      cols.push({ key: it.col, label: it.label.replace(" ", "<br>"), type: t === "text" ? "text" : "num", ext: t });
+    }
+  }));
+  cols.push({ key: null, label: "操作", sortable: false, actionsCol: true });
+  return cols;
+})();
 let _materialColDisp = null;
 function materialColDispGet(){
   if(_materialColDisp) return _materialColDisp;
@@ -4666,7 +4678,8 @@ function materialColDispGet(){
   try{ o = JSON.parse(appStore.getItem(MATERIAL_COL_DISP_KEY) || "null"); }catch(e){}
   const v = {
     hiddenCols: (o && o.hiddenCols && typeof o.hiddenCols === "object" && !Array.isArray(o.hiddenCols)) ? o.hiddenCols : {},
-    hiddenGroups: (o && o.hiddenGroups && typeof o.hiddenGroups === "object" && !Array.isArray(o.hiddenGroups)) ? o.hiddenGroups : {}
+    hiddenGroups: (o && o.hiddenGroups && typeof o.hiddenGroups === "object" && !Array.isArray(o.hiddenGroups)) ? o.hiddenGroups : {},
+    shownCols: (o && o.shownCols && typeof o.shownCols === "object" && !Array.isArray(o.shownCols)) ? o.shownCols : {}
   };
   if(_appDataLoaded) _materialColDisp = v;
   return v;
@@ -4684,24 +4697,22 @@ function materialColVisible(colKey, view){
   const cfg = materialColDispGet();
   const hiddenCols = new Set(Array.isArray(cfg.hiddenCols[v]) ? cfg.hiddenCols[v] : []);
   const hiddenGroups = new Set(Array.isArray(cfg.hiddenGroups[v]) ? cfg.hiddenGroups[v] : []);
+  const shownCols = new Set(Array.isArray(cfg.shownCols[v]) ? cfg.shownCols[v] : []);
   for(const grp of MATERIAL_DISP_GROUPS){
     const it = grp.items.find(x=>x.col === colKey);
     if(!it) continue;
     if(it.locked) return true;
     if(grp.g && hiddenGroups.has(grp.g)) return false;
+    if(it.off) return shownCols.has(it.k);
     return !hiddenCols.has(it.k);
   }
   return true;
 }
 // 一覧の本体（tbody）の、表示しない列を隠す（見出しは renderIngredientTableHead が、表示する列だけで作る）
 function applyMaterialColumnStyle(){
-  let st = document.getElementById("materialColStyle");
-  if(!st){ st = document.createElement("style"); st.id = "materialColStyle"; document.head.appendChild(st); }
-  const rules = [];
-  INGREDIENT_SORT_COLUMNS.forEach((c, i)=>{
-    if(!materialColVisible(c.key)) rules.push(`#ingredientTableBody td:nth-child(${i + 1}){display:none !important;}`);
-  });
-  st.textContent = rules.join("\n");
+  // 列は、見出し・本体とも表示する列だけで作る（以前の隠し方の残りがあれば消す）
+  const st = document.getElementById("materialColStyle");
+  if(st) st.textContent = "";
 }
 function renderMaterialDisplaySettings(){
   const nm = document.getElementById("materialDispDeptName");
@@ -4719,7 +4730,7 @@ function renderMaterialDisplaySettings(){
         + views.map(([v])=>`<td class="pd-chk"><input type="checkbox" ${grpOn(v) ? "checked" : ""} onchange="materialDispToggleGroup('${v}','${grp.g}',this.checked)"></td>`).join("") + `</tr>`;
     }
     grp.items.forEach(it=>{
-      const on = v=>!(Array.isArray(cfg.hiddenCols[v]) && cfg.hiddenCols[v].includes(it.k));
+      const on = v=>it.off ? (Array.isArray(cfg.shownCols[v]) && cfg.shownCols[v].includes(it.k)) : !(Array.isArray(cfg.hiddenCols[v]) && cfg.hiddenCols[v].includes(it.k));
       body += `<tr><td class="pd-label ${grp.g ? "pd-sub" : ""}">${cloudEsc(it.label)}${it.col ? "" : ' <span style="font-size:10.5px;color:var(--muted);">※一覧の列は今後追加</span>'}${it.note ? `<div style="font-size:10.5px;color:var(--muted);">${cloudEsc(it.note)}</div>` : ""}</td>`
         + views.map(([v])=>`<td><input type="checkbox" ${(it.locked || on(v)) ? "checked" : ""} ${it.locked ? "disabled" : ""} onchange="materialDispToggleCol('${v}','${it.k}',this.checked)"></td>`).join("") + `</tr>`;
     });
@@ -4733,8 +4744,20 @@ function materialDispCommit(cfg, rerender){
   if(st) st.textContent = "保存しました。原料・資材・半製品マスタの一覧に反映します。";
   try{ renderIngredients(); }catch(e){ console.warn(e); }
 }
+function materialDispItem(k){
+  for(const grp of MATERIAL_DISP_GROUPS){ const it = grp.items.find(x=>x.k === k); if(it) return it; }
+  return null;
+}
 function materialDispToggleCol(v, k, shown){
   const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
+  const item = materialDispItem(k);
+  if(item && item.off){
+    const sh = (cfg.shownCols[v] || []).filter(x=>x !== k);
+    if(shown) sh.push(k);
+    if(sh.length) cfg.shownCols[v] = sh; else delete cfg.shownCols[v];
+    materialDispCommit(cfg, false);
+    return;
+  }
   let hid = (cfg.hiddenCols[v] || []).filter(x=>x !== k);
   if(!shown) hid.push(k);
   if(hid.length) cfg.hiddenCols[v] = hid; else delete cfg.hiddenCols[v];
@@ -4749,8 +4772,13 @@ function materialDispToggleGroup(v, g, shown){
 }
 function materialDispSetView(v, shown){
   const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
-  if(shown){ delete cfg.hiddenCols[v]; delete cfg.hiddenGroups[v]; }
+  if(shown){
+    delete cfg.hiddenCols[v]; delete cfg.hiddenGroups[v];
+    cfg.shownCols[v] = [];
+    MATERIAL_DISP_GROUPS.forEach(grp=>grp.items.forEach(it=>{ if(it.off) cfg.shownCols[v].push(it.k); }));
+  }
   else{
+    delete cfg.shownCols[v];
     cfg.hiddenCols[v] = []; cfg.hiddenGroups[v] = [];
     MATERIAL_DISP_GROUPS.forEach(grp=>{
       if(grp.g) cfg.hiddenGroups[v].push(grp.g);
@@ -11000,6 +11028,17 @@ function updateMaterialInline(id, field, value){
   saveIngredients();
 }
 
+// 資材等マスタ設定で足した項目（賞味期限の自動入力期間・資材の内訳・商品詳細・商品特徴・サイズ／重量）の保存。material.ext に持つ
+function updateMaterialExt(id, key, value){
+  const m = materials.find(x=>x.id===id);
+  if(!m) return;
+  const t = materialExtType(key);
+  m.ext = Object.assign({}, m.ext || {});
+  m.ext[key] = t === "num" ? (value === "" ? "" : (parseFloat(value) || 0)) : String(value || "").trim();
+  saveIngredients();
+  if(/_amount$/.test(key)) renderIngredients(); // 構成比％を更新
+}
+
 // 一覧の行内セレクト用のoption一覧を組み立てる（fillSelectと同じ「未選択」付きの形。
 // 現在値が選択肢に無い場合でもデータを失わないよう、選択肢として追加した上でselectedにする）。
 function inlineSelectOptions(list, value){
@@ -11323,6 +11362,16 @@ function renderIngredients(){
     };
   });
 
+  // 設定で足した項目の値（並べ替えにも使う）。構成比％は、資材7種の金額の合計に対する割合
+  const extCols = INGREDIENT_SORT_COLUMNS.filter(c=>c.ext);
+  rows.forEach(r=>{
+    const ex = r.m.ext || {};
+    extCols.forEach(c=>{ if(c.ext !== "calc") r[c.key] = c.ext === "num" ? (parseFloat(ex[c.key]) || 0) : String(ex[c.key] == null ? "" : ex[c.key]); });
+    const total = MATERIAL_SHIZAI_KINDS.reduce((sum, kd)=>sum + (parseFloat(ex[kd + "_amount"]) || 0), 0);
+    MATERIAL_SHIZAI_KINDS.forEach(kd=>{ r[kd + "_ratio"] = total ? Math.round((parseFloat(ex[kd + "_amount"]) || 0) / total * 1000) / 10 : 0; });
+    r.priceSmall = r.unitPrice;
+  });
+
   if(ingredientSortKey){
     const col = INGREDIENT_SORT_COLUMNS.find(c=>c.key === ingredientSortKey);
     const type = col ? col.type : "text";
@@ -11340,6 +11389,7 @@ function renderIngredients(){
 
   ingredientRenderedIds = rows.map(r=>r.m.id);
   const body = document.getElementById("ingredientTableBody");
+  const visCols = INGREDIENT_SORT_COLUMNS.filter(c=>materialColVisible(c.key));
   body.innerHTML = rows.map(r=>{
     const m = r.m;
     // 未入力の項目セルに黄色い背景を付けて一目でわかるようにする。cls(field, base)はベースのclassに
@@ -11352,42 +11402,49 @@ function renderIngredients(){
     // cls()は未入力時に"ing-blank"を追加するclass属性を返す。名称列は固定表示(ing-sticky-col)クラスも
     // 合わせて付与する必要があるため、cls()の返り値に直接クラスを追記する。
     const nameCellAttr = cls("name","text").replace(/class="([^"]*)"/, (m2, cur)=>`class="${(cur+" ing-sticky-col ing-sticky-name").trim()}"`) || ` class="ing-sticky-col ing-sticky-name"`;
-    return `
-      <tr${rowClass}>
-        <td class="ing-sticky-col ing-sticky-check"><input type="checkbox" ${selectedMaterialIds.has(m.id)?"checked":""} onchange="toggleSelectMaterial('${m.id}', this.checked)"></td>
-        <td${nameCellAttr}><input type="text" value="${escAttr(m.name)}" onchange="updateMaterialInline('${m.id}','name',this.value)"></td>
-        <td class="text"><input type="text" value="${escAttr(m.itemCode||"")}" placeholder="未付番" style="width:72px;font-family:ui-monospace,Menlo,monospace;" title="施設共通の品目コード（例 F-0001）。在庫・棚卸＞施設の在庫で自動付番できます" onchange="updateMaterialInline('${m.id}','itemCode',this.value)"></td>
-        <td${cls("department","text")}><select onchange="updateMaterialInline('${m.id}','department',this.value)">${inlineSelectOptions(OPTIONS.department, m.department)}</select></td>
-        <td${cls("bunrui","text")}><select onchange="updateMaterialInline('${m.id}','bunrui',this.value)">${inlineSelectOptions(OPTIONS.bunrui, m.bunrui)}</select></td>
-        <td${cls("subCategory","text")}><select onchange="updateMaterialInline('${m.id}','subCategory',this.value)">${inlineSelectOptions(filteredCategoryListForBunrui(m.bunrui, m.subCategory), m.subCategory)}</select></td>
-        <td${cls("packQty")}><input type="number" step="0.01" value="${m.packQty ?? ''}" onchange="updateMaterialInline('${m.id}','packQty',this.value)"></td>
-        <td${cls("unit","text")}><select onchange="updateMaterialInline('${m.id}','unit',this.value)">${inlineSelectOptions(OPTIONS.unit, m.unit)}</select></td>
-        <td><input type="number" step="0.01" min="0" value="${m.unitWeight > 0 ? m.unitWeight : ''}" placeholder="—" style="width:72px;" title="単位(小)1つの重さ(g)。玉・本・ml・パック・袋など重さ以外の単位のときに入れると、現場入力で kg でも数えられます（例：1玉＝250）。g・kg の品目は空のままで構いません" onchange="updateMaterialInline('${m.id}','unitWeight',this.value)"></td>
-        <td${cls("lotQty")}><input type="number" step="0.01" value="${m.lotQty ?? ''}" onchange="updateMaterialInline('${m.id}','lotQty',this.value)"></td>
-        <td${cls("midUnit","text")}><select onchange="updateMaterialInline('${m.id}','midUnit',this.value)">${inlineSelectOptions(OPTIONS.unitMid, m.midUnit)}</select></td>
-        <td${cls("packPrice")}>${fmtNum(Math.round(r.packPriceTaxDisplay*100)/100)}</td>
-        <td${cls("largeQty")}><input type="number" step="0.01" value="${m.largeQty ?? ''}" onchange="updateMaterialInline('${m.id}','largeQty',this.value)"></td>
-        <td${cls("lotUnit","text")}><select onchange="updateMaterialInline('${m.id}','lotUnit',this.value)">${inlineSelectOptions(OPTIONS.lotUnit, m.lotUnit)}</select></td>
-        <td${cls("lotPrice")}>${fmtNum(r.lotPriceTax)}</td>
-        <td>${fmtNum(Math.round(r.lotTotalAmount*100)/100)}</td>
-        <td class="calc" title="${escAttr(r.allocatedTooltip || "その他経費の按分はありません")}">${fmtNum(Math.round(r.purchaseHistoryAllocatedAmount*100)/100)}</td>
-        <td class="calc">${fmtNum(Math.round(r.purchaseHistoryTotalAmount*100)/100)}</td>
-        <td class="calc">${fmtNum(Math.round(r.purchaseHistoryTotalQty*100)/100)}${materialStockUnitText(m) ? `<span style="color:var(--muted);font-size:11px;"> ${escAttr(materialStockUnitText(m))}</span>` : ""}</td>
-        <td${cls("status","text")}><select title="仕入れデータの有無により自動的に上書きされる場合があります" onchange="updateMaterialInline('${m.id}','status',this.value)">${inlineSelectOptions(OPTIONS.status, m.status)}</select></td>
-        <td${cls("storageLocations","text")}><div style="cursor:pointer;min-height:16px;" onclick="event.stopPropagation();openIngredientStorageEditor('${m.id}',this)" title="クリックして保管場所を選択">${(m.storageLocations||[]).join("、") || '<span style="color:var(--muted);">（未選択・クリックして選択）</span>'}</div></td>
-        <td class="calc">${fmtNum(Math.round(r.stockFromLot*100)/100)}</td>
-        <td class="text">${escAttr(materialStockUnitText(m))}</td>
-        <td><input type="number" step="0.01" value="${m.stockCount ?? ''}" onchange="updateMaterialInline('${m.id}','stockCount',this.value)"></td>
-        <td>${fmtNum(r.stockTotal)}</td>
-        <td${cls("maker","text")}><select onchange="updateMaterialInline('${m.id}','maker',this.value)">${inlineSelectOptions(OPTIONS.maker, m.maker)}</select></td>
-        <td${cls("supplier","text")}><select onchange="updateMaterialInline('${m.id}','supplier',this.value)">${inlineSelectOptions(OPTIONS.supplier, m.supplier)}</select></td>
-        <td class="text">${r.usedProductNames.join("、")}</td>
+    const cells = {
+      _check: `<td class="ing-sticky-col ing-sticky-check"><input type="checkbox" ${selectedMaterialIds.has(m.id)?"checked":""} onchange="toggleSelectMaterial('${m.id}', this.checked)"></td>`,
+      name: `<td${nameCellAttr}><input type="text" value="${escAttr(m.name)}" onchange="updateMaterialInline('${m.id}','name',this.value)"></td>`,
+      itemCode: `<td class="text"><input type="text" value="${escAttr(m.itemCode||"")}" placeholder="未付番" style="width:72px;font-family:ui-monospace,Menlo,monospace;" title="施設共通の品目コード（例 F-0001）。在庫・棚卸＞施設の在庫で自動付番できます" onchange="updateMaterialInline('${m.id}','itemCode',this.value)"></td>`,
+      department: `<td${cls("department","text")}><select onchange="updateMaterialInline('${m.id}','department',this.value)">${inlineSelectOptions(OPTIONS.department, m.department)}</select></td>`,
+      bunrui: `<td${cls("bunrui","text")}><select onchange="updateMaterialInline('${m.id}','bunrui',this.value)">${inlineSelectOptions(OPTIONS.bunrui, m.bunrui)}</select></td>`,
+      subCategory: `<td${cls("subCategory","text")}><select onchange="updateMaterialInline('${m.id}','subCategory',this.value)">${inlineSelectOptions(filteredCategoryListForBunrui(m.bunrui, m.subCategory), m.subCategory)}</select></td>`,
+      packQty: `<td${cls("packQty")}><input type="number" step="0.01" value="${m.packQty ?? ''}" onchange="updateMaterialInline('${m.id}','packQty',this.value)"></td>`,
+      unit: `<td${cls("unit","text")}><select onchange="updateMaterialInline('${m.id}','unit',this.value)">${inlineSelectOptions(OPTIONS.unit, m.unit)}</select></td>`,
+      unitWeight: `<td><input type="number" step="0.01" min="0" value="${m.unitWeight > 0 ? m.unitWeight : ''}" placeholder="—" style="width:72px;" title="単位(小)1つの重さ(g)。玉・本・ml・パック・袋など重さ以外の単位のときに入れると、現場入力で kg でも数えられます（例：1玉＝250）。g・kg の品目は空のままで構いません" onchange="updateMaterialInline('${m.id}','unitWeight',this.value)"></td>`,
+      lotQty: `<td${cls("lotQty")}><input type="number" step="0.01" value="${m.lotQty ?? ''}" onchange="updateMaterialInline('${m.id}','lotQty',this.value)"></td>`,
+      midUnit: `<td${cls("midUnit","text")}><select onchange="updateMaterialInline('${m.id}','midUnit',this.value)">${inlineSelectOptions(OPTIONS.unitMid, m.midUnit)}</select></td>`,
+      packPriceTaxDisplay: `<td${cls("packPrice")}>${fmtNum(Math.round(r.packPriceTaxDisplay*100)/100)}</td>`,
+      largeQty: `<td${cls("largeQty")}><input type="number" step="0.01" value="${m.largeQty ?? ''}" onchange="updateMaterialInline('${m.id}','largeQty',this.value)"></td>`,
+      lotUnit: `<td${cls("lotUnit","text")}><select onchange="updateMaterialInline('${m.id}','lotUnit',this.value)">${inlineSelectOptions(OPTIONS.lotUnit, m.lotUnit)}</select></td>`,
+      lotPriceTax: `<td${cls("lotPrice")}>${fmtNum(r.lotPriceTax)}</td>`,
+      lotTotalAmount: `<td>${fmtNum(Math.round(r.lotTotalAmount*100)/100)}</td>`,
+      purchaseHistoryAllocatedAmount: `<td class="calc" title="${escAttr(r.allocatedTooltip || "その他経費の按分はありません")}">${fmtNum(Math.round(r.purchaseHistoryAllocatedAmount*100)/100)}</td>`,
+      purchaseHistoryTotalAmount: `<td class="calc">${fmtNum(Math.round(r.purchaseHistoryTotalAmount*100)/100)}</td>`,
+      purchaseHistoryTotalQty: `<td class="calc">${fmtNum(Math.round(r.purchaseHistoryTotalQty*100)/100)}${materialStockUnitText(m) ? `<span style="color:var(--muted);font-size:11px;"> ${escAttr(materialStockUnitText(m))}</span>` : ""}</td>`,
+      status: `<td${cls("status","text")}><select title="仕入れデータの有無により自動的に上書きされる場合があります" onchange="updateMaterialInline('${m.id}','status',this.value)">${inlineSelectOptions(OPTIONS.status, m.status)}</select></td>`,
+      storageLocationsText: `<td${cls("storageLocations","text")}><div style="cursor:pointer;min-height:16px;" onclick="event.stopPropagation();openIngredientStorageEditor('${m.id}',this)" title="クリックして保管場所を選択">${(m.storageLocations||[]).join("、") || '<span style="color:var(--muted);">（未選択・クリックして選択）</span>'}</div></td>`,
+      stockFromLot: `<td class="calc">${fmtNum(Math.round(r.stockFromLot*100)/100)}</td>`,
+      stockUnitText: `<td class="text">${escAttr(materialStockUnitText(m))}</td>`,
+      stockCount: `<td><input type="number" step="0.01" value="${m.stockCount ?? ''}" onchange="updateMaterialInline('${m.id}','stockCount',this.value)"></td>`,
+      stockTotal: `<td>${fmtNum(r.stockTotal)}</td>`,
+      maker: `<td${cls("maker","text")}><select onchange="updateMaterialInline('${m.id}','maker',this.value)">${inlineSelectOptions(OPTIONS.maker, m.maker)}</select></td>`,
+      supplier: `<td${cls("supplier","text")}><select onchange="updateMaterialInline('${m.id}','supplier',this.value)">${inlineSelectOptions(OPTIONS.supplier, m.supplier)}</select></td>`,
+      usedProductNamesText: `<td class="text">${r.usedProductNames.join("、")}</td>`,
+      priceSmall: `<td class="calc">${fmtNum(Math.round(r.unitPrice*100)/100)}</td>`,
+      _actions: `
         <td class="actions-col">
           <button class="secondary" onclick='editIngredientById("${m.id}")'>編集</button>
           <button class="danger" onclick='deleteIngredient("${m.id}")'>削除</button>
-        </td>
-      </tr>
-    `;
+        </td>`
+    };
+    const extCell = c=>{
+      const v = (m.ext || {})[c.key];
+      if(c.ext === "calc") return `<td class="calc">${r[c.key] ? r[c.key] + "%" : ""}</td>`;
+      if(c.ext === "num") return `<td><input type="number" step="any" value="${v == null ? "" : escAttr(String(v))}" style="width:72px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
+      return `<td class="text"><input type="text" value="${v == null ? "" : escAttr(String(v))}" style="width:96px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
+    };
+    return `<tr${rowClass}>${visCols.map(c=>c.checkboxCol ? cells._check : c.actionsCol ? cells._actions : c.ext ? extCell(c) : (cells[c.key] || "<td></td>")).join("")}</tr>`;
   }).join("");
   document.getElementById("ingredientEmptyMsg").style.display = rows.length ? "none" : "block";
   document.getElementById("ingredientCountBadge").textContent = `全${materials.length}件（表示中${rows.length}件）`;
@@ -11512,7 +11569,7 @@ function saveIngredientsBulk(){
     const id = r.id || (String(Date.now()) + Math.random().toString(36).slice(2,7));
     const prevItem = r.id ? prevMaterials.find(m=>m.id===r.id) : null;
     const stockCountUpdate = withUpdatedStockCount(prevItem, r.stockCount);
-    return {
+    return Object.assign({}, prevItem || {}, {
       id, name: r.name.toString().trim(),
       department: r.department||"",
       bunrui: r.bunrui||"", subCategory: r.subCategory||"", status: r.status||"", maker: (r.maker||"").toString().trim(),
@@ -11526,7 +11583,7 @@ function saveIngredientsBulk(){
       stockKitchenIn: parseFloat(r.stockKitchenIn)||0, stockKitchenOut: parseFloat(r.stockKitchenOut)||0,
       ...stockCountUpdate,
       recipeNote: (r.recipeNote||"").toString().trim()
-    };
+    });
   });
   // 一括編集の対象外（コスト・割引など原料・資材・備品に該当しない項目）は、そのまま残す
   const hiddenKept = prevMaterials.filter(m=>isHiddenNonMaterial(m) && !newMaterials.some(n=>n.id===m.id));
