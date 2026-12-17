@@ -13497,7 +13497,15 @@ function renderProductDisplaySettings(){
   let body = "", lastG = "__none__";
   PRODUCT_COLS.forEach(c=>{
     const g = c.g || "";
-    if(g !== lastG && g){ body += `<tr class="pd-group"><td colspan="${views.length + 1}">${cloudEsc(PRODUCT_COL_GROUPS[g])}</td></tr>`; }
+    if(g !== lastG && g){
+      // グループのチェック：グループ内に表示する項目が1つでもあれば入る。外すと、グループ内の項目すべてが外れる
+      const gKeys = PRODUCT_COLS.filter(x=>x.g === g).map(x=>x.k);
+      body += `<tr class="pd-group"><td>${cloudEsc(PRODUCT_COL_GROUPS[g])}<span style="font-weight:normal;font-size:11px;color:var(--muted);">　チェックを外すと、このグループの項目すべてを表示しません</span></td>`
+        + views.map(x=>{
+          const anyOn = gKeys.some(k=>!(cfg.hiddenCols[x.v] || []).includes(k));
+          return `<td class="pd-chk"><input type="checkbox" ${anyOn ? "checked" : ""} data-v="${cloudEsc(x.v)}" data-g="${g}" onchange="productDispToggleGroup(this.dataset.v, this.dataset.g, this.checked)"></td>`;
+        }).join("") + `</tr>`;
+    }
     if(g !== lastG && !g && lastG && lastG !== "__none__"){ body += `<tr class="pd-group"><td colspan="${views.length + 1}">基本・その他</td></tr>`; }
     lastG = g;
     const label = c.h.replace(/<br>/g, "");
@@ -13537,6 +13545,18 @@ function productDispToggleCol(v, k, shown){
   if(!shown) hid.push(k);
   if(hid.length) cfg.hiddenCols[v] = hid; else delete cfg.hiddenCols[v];
   if(!productDisplaySave(cfg)){ alert("データの読み込み中です。少し待ってから、もう一度操作してください。"); renderProductDisplaySettings(); return; }
+  renderProductDisplaySettings(); // グループのチェックも更新
+  productDispAfterChange();
+}
+// グループのチェックを切り替える。グループ内の項目のチェックも連動して、外れる／入る
+function productDispToggleGroup(v, g, shown){
+  const cfg = JSON.parse(JSON.stringify(productDisplayGet()));
+  const keys = PRODUCT_COLS.filter(c=>c.g === g).map(c=>c.k);
+  let hid = (cfg.hiddenCols[v] || []).filter(x=>!keys.includes(x));
+  if(!shown) hid = hid.concat(keys);
+  if(hid.length) cfg.hiddenCols[v] = hid; else delete cfg.hiddenCols[v];
+  if(!productDisplaySave(cfg)){ alert("データの読み込み中です。少し待ってから、もう一度操作してください。"); renderProductDisplaySettings(); return; }
+  renderProductDisplaySettings();
   productDispAfterChange();
 }
 function productDispSetView(v, shown){
