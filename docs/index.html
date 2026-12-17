@@ -165,6 +165,20 @@
   #page-products > #productDeptTabs,#page-products > #productDeptHint{flex:none;}
   #page-products > .card{flex:1 1 auto;min-height:0;overflow:auto;}
   .prg-flow td,.prg-flow th{text-align:left;}
+  /* 商品登録の表は、画面の幅に収める（横にスライドしない）。各列は幅を分け合い、長い文字は折り返す */
+  #prgTable{min-width:0;width:100%;table-layout:fixed;font-size:12px;}
+  #prgTable th,#prgTable td{padding:4px 3px;white-space:normal;word-break:break-all;}
+  #prgTable th{font-size:11.5px;}
+  #prgTable select,#prgTable input[type=text]{width:100%;min-width:0;box-sizing:border-box;font-size:12px;padding:3px 2px;}
+  #prgTable th:nth-child(1){width:26px;} #prgTable th:nth-child(11){width:9%;} #prgTable th:nth-child(12){width:52px;} #prgTable th:nth-child(13){width:46px;}
+  #prgTable th:nth-child(2){width:15%;}
+  /* 一覧のページ共通：右側の領域は画面の大きさに固定し、見出し行・タブは常に全部見える。表だけが、表の枠の中でスクロールする */
+  .main:has(> #page-productreg.active),.main:has(> #page-ingredients.active),.main:has(> #page-recipes.active){height:100vh;overflow:hidden;padding-bottom:12px;box-sizing:border-box;}
+  #page-productreg.active,#page-ingredients.active,#page-recipes.active{display:flex;flex-direction:column;height:100%;min-width:0;}
+  #page-productreg > *,#page-ingredients > *,#page-recipes > *{flex:none;}
+  #page-productreg > .card:last-child,#page-ingredients > #ingredientTableWrap,#page-ingredients > #kigenWrap,#page-recipes > .card:last-child{flex:1 1 auto;min-height:0;overflow:auto;}
+  #page-productreg > .topbar,#page-ingredients > .topbar,#page-recipes > .topbar{margin-bottom:8px;}
+
   #productTable th.pt-chk{left:0;z-index:5;width:34px;min-width:34px;text-align:center;}
   #productTable td.pt-chk{position:sticky;left:0;z-index:2;background:var(--card);width:34px;min-width:34px;text-align:center;}
   #productTable th.pt-name{left:34px;z-index:5;box-shadow:2px 0 4px rgba(0,0,0,.08);}
@@ -759,7 +773,7 @@
         </details>
       </div>
       <div class="hint" style="margin-bottom:6px;">行ごとに、商品名・大分類を入れ、中分類・小分類・カテゴリ・会計区分・貸方項目・売り先・管理システム／POSを選びます。大分類を選ぶと、設定の「項目・分類」に登録した会計区分・貸方科目・管理システムが、最初に入ります。入力は自動で保存され、「登録」で商品マスタに入ります（価格・原価は、あとから原価/レシピ登録などで入れます）。</div>
-      <div class="card"><div style="overflow:auto;"><table id="prgTable" style="min-width:1250px;"></table></div></div>
+      <div class="card"><div style="overflow:auto;"><table id="prgTable"></table></div></div>
     </div>
 
     <div class="page-content" id="page-ingredients">
@@ -7652,16 +7666,16 @@ function renderProductReg(){
     const status = prod ? '<span style="color:var(--main);font-weight:700;">登録済み</span>' : '<span style="color:var(--muted);">未登録</span>';
     return `<tr>
       <td><input type="checkbox" ${r.checked ? "checked" : ""} onchange="prgSet(${i},'checked',this.checked)"></td>
-      <td><input type="text" value="${escAttr(r.name)}" style="width:190px;" placeholder="手動入力" onchange="prgSet(${i},'name',this.value.trim())"></td>
+      <td><input type="text" value="${escAttr(r.name)}" placeholder="手動入力" onchange="prgSet(${i},'name',this.value.trim())"></td>
       <td>${prgSel(i, "department", OPTIONS.department, r.department)}</td>
       <td>${prgSel(i, "bunrui", prgBunruiOptions(r.department), r.bunrui)}</td>
       <td>${prgSel(i, "category", filteredCategoryListForBunrui(r.bunrui, r.category), r.category)}</td>
-      <td><input type="text" list="prgPosCatList" value="${escAttr(r.posCategory)}" style="width:120px;" placeholder="選択／新規入力" onchange="prgSet(${i},'posCategory',this.value.trim())"></td>
+      <td><input type="text" list="prgPosCatList" value="${escAttr(r.posCategory)}" placeholder="選択／新規入力" onchange="prgSet(${i},'posCategory',this.value.trim())"></td>
       <td>${prgSel(i, "accounting", OPTIONS.accounting, r.accounting)}</td>
       <td>${prgSel(i, "creditAccount", OPTIONS.creditAccount, r.creditAccount)}</td>
       <td>${prgSel(i, "customer", OPTIONS.customer, r.customer)}</td>
       <td>${prgSel(i, "posSystem", OPTIONS.posSystem, r.posSystem)}</td>
-      <td><input type="text" value="${escAttr(r.code)}" style="width:90px;font-family:ui-monospace,Menlo,monospace;" placeholder="付番後に入力" onchange="prgSet(${i},'code',this.value.trim())"></td>
+      <td><input type="text" value="${escAttr(r.code)}" style="font-family:ui-monospace,Menlo,monospace;" placeholder="付番後" onchange="prgSet(${i},'code',this.value.trim())"></td>
       <td>${status}</td>
       <td style="white-space:nowrap;">${prod ? `<button class="secondary" onclick="openForm(products.find(p=>p.id==='${escAttr(r.productId)}'))" title="商品詳細・商品特徴・価格などを入力">詳細</button>` : `<button class="danger" onclick="prgRemove(${i})" title="未登録の行を外す">✕</button>`}</td>
     </tr>`;
