@@ -164,6 +164,7 @@
   #page-products > .topbar{flex:none;margin:0 0 8px;padding-top:2px;}
   #page-products > #productDeptTabs,#page-products > #productDeptHint{flex:none;}
   #page-products > .card{flex:1 1 auto;min-height:0;overflow:auto;}
+  .prg-flow td,.prg-flow th{text-align:left;}
   #productTable th.pt-chk{left:0;z-index:5;width:34px;min-width:34px;text-align:center;}
   #productTable td.pt-chk{position:sticky;left:0;z-index:2;background:var(--card);width:34px;min-width:34px;text-align:center;}
   #productTable th.pt-name{left:34px;z-index:5;box-shadow:2px 0 4px rgba(0,0,0,.08);}
@@ -727,6 +728,38 @@
         </table>
         <div class="empty" id="emptyMsg" style="display:none;">商品データがありません。「＋ 新規追加」から登録してください。</div>
       </div>
+    </div>
+
+    <!-- 商品登録（部門管理システムページ内容.xlsx「商品登録」シート） -->
+    <div class="page-content" id="page-productreg">
+      <div class="topbar">
+        <h2>商品登録 <span class="count-badge" id="prgCountBadge"></span></h2>
+        <div class="toolbar">
+          <button class="secondary" onclick="prgAddRow()">＋ 追加</button>
+          <button class="secondary" onclick="prgCodeRequest()" title="チェックを入れた商品の一覧をExcelで書き出し、依頼メールのGmail作成画面を開きます">商品コード作成依頼</button>
+          <button class="secondary" onclick="prgExportPos()" title="チェックを入れた商品を、管理システム／POSごとの登録用フォーマット（CSV）で書き出します">管理システム登録</button>
+          <button onclick="prgRegister()" title="チェックを入れた行を、商品マスタに登録（登録済みの行は、分類などを更新）します">登録</button>
+        </div>
+      </div>
+      <div class="card" style="padding:12px 16px;margin-bottom:10px;">
+        <h3 style="margin:0 0 6px;">商品登録の流れ</h3>
+        <table style="min-width:0;width:auto;font-size:12.5px;" class="prg-flow">
+          <thead><tr><th style="text-align:left;">流れ</th><th style="text-align:left;">商品マスタ該当項目</th><th style="text-align:left;">入力ページ</th></tr></thead>
+          <tbody>
+            <tr><td>①資材等マスタに原料・資材など登録</td><td>資材／サイズ・重量</td><td><a class="alloc-link" onclick="switchPage('ingredients')">1-4 資材等マスタ</a></td></tr>
+            <tr><td>②商品の分類</td><td>分類／税率</td><td>このページ（下の表）</td></tr>
+            <tr><td>③商品詳細入力</td><td>商品詳細／商品特徴</td><td>このページ（表の「詳細」ボタン）</td></tr>
+            <tr><td>④価格・原価決定</td><td>価格／原価</td><td><a class="alloc-link" onclick="switchPage('recipes')">1-3 原価/レシピ登録</a></td></tr>
+            <tr><td>⑤コード作成依頼</td><td>—</td><td>上の「商品コード作成依頼」ボタン</td></tr>
+            <tr><td>⑥POS登録</td><td>コード</td><td>下の表の「コード」欄に入力し、「管理システム登録」ボタンで登録用CSVを書き出す</td></tr>
+          </tbody>
+        </table>
+        <details style="margin-top:8px;"><summary style="cursor:pointer;font-size:12.5px;">依頼メールの設定（商品コード作成依頼で開くGmailの宛先・文面）</summary>
+          <div id="prgMailBox" style="margin-top:6px;"></div>
+        </details>
+      </div>
+      <div class="hint" style="margin-bottom:6px;">行ごとに、商品名・大分類を入れ、中分類・小分類・カテゴリ・会計区分・貸方項目・売り先・管理システム／POSを選びます。大分類を選ぶと、設定の「項目・分類」に登録した会計区分・貸方科目・管理システムが、最初に入ります。入力は自動で保存され、「登録」で商品マスタに入ります（価格・原価は、あとから原価/レシピ登録などで入れます）。</div>
+      <div class="card"><div style="overflow:auto;"><table id="prgTable" style="min-width:1250px;"></table></div></div>
     </div>
 
     <div class="page-content" id="page-ingredients">
@@ -7500,7 +7533,9 @@ const APP_PAGE_IDS = ["products","ingredients","recipes","purchases","inventory"
 function allowedPagesForCurrentDept(){
   const m = getCurrentDept().menus;
   const byDept = m ? APP_PAGE_IDS.filter(p=>m.includes(p)) : APP_PAGE_IDS.slice();
-  return byDept.filter(accountAllowsPage); // ログイン中のアカウントに許可されたページだけ
+  const ok = byDept.filter(accountAllowsPage); // ログイン中のアカウントに許可されたページだけ
+  if(ok.includes("products")) ok.push("productreg"); // 商品登録は、商品マスタと同じ権限で開く
+  return ok;
 }
 /* ---------- 部門管理メニュー（部門管理メニュー.xlsx を元にしたサイドバー） ----------
    各項目：[名称, ページ, ビュー, 開いたあとに呼ぶ関数名]。ページがないものは「準備中」（まだ該当ページがない）。
@@ -7512,7 +7547,7 @@ const SIDE_MENU = [
     ["スケジュール"] ] },
   { group:"1 マスタ", items:[
     ["1-1 商品マスタ","products"],
-    ["1-2 商品登録","products",null,"openForm"],
+    ["1-2 商品登録","productreg"],
     ["1-3 原価/レシピ登録","recipes"],
     ["1-4 資材等マスタ","ingredients"],
     ["1-5 資材等マスタ登録","ingredients",null,"openIngredientForm"] ] },
@@ -7562,6 +7597,181 @@ const SIDE_MENU = [
     ["データ保存","settings","data"] ] }
 ];
 /* ---- メニュー全体の開閉（閉じた状態は、この端末に覚えておく） ---- */
+
+/* ---------- 商品登録ページ（商品を分類つきで登録し、コード作成依頼・管理システム登録用CSVを出す） ----------
+   下書きの行は prg_rows_v1 に自動保存（部門ごと）。「登録」で商品マスタに入る。行は消さない（登録済みの行は残る）。 */
+const PRG_ROWS_KEY = "product_reg_rows_v1";
+const PRG_MAIL_KEY = "product_reg_mail_v1";
+let prgRows = [];
+let prgMail = { to: "", cc: "", subject: "【商品コード作成依頼】", body: "お疲れさまです。\n下記の商品のコード作成をお願いします。\n（一覧は、添付のExcelをご確認ください）" };
+registerBootStep(function(){
+  try{ const a = JSON.parse(appStore.getItem(PRG_ROWS_KEY) || "[]"); if(Array.isArray(a)) prgRows = a; }catch(e){}
+  try{ const m = JSON.parse(appStore.getItem(PRG_MAIL_KEY) || "null"); if(m && typeof m === "object") prgMail = Object.assign(prgMail, m); }catch(e){}
+});
+function prgSave(){ if(_appDataLoaded) appStore.setItem(PRG_ROWS_KEY, JSON.stringify(prgRows)); }
+function prgBlankRow(){
+  return { rid: "r" + Date.now() + Math.random().toString(36).slice(2, 6), name: "", department: "", bunrui: "", category: "", posCategory: "",
+    accounting: "", creditAccount: "", customer: "", posSystem: "", code: "", productId: "", checked: true };
+}
+function prgAddRow(){ prgRows.push(prgBlankRow()); prgSave(); renderProductReg(); }
+function prgRow(i){ return prgRows[i]; }
+function prgBunruiOptions(dept){
+  return (OPTIONS.bunrui || []).filter(b=>{ const d = bunruiMetaOf(b).depts; return !d.length || !dept || d.includes(dept); });
+}
+function prgPosCategories(){
+  const set = new Set();
+  products.forEach(p=>{ if(p.posCategory) set.add(p.posCategory); });
+  prgRows.forEach(r=>{ if(r.posCategory) set.add(r.posCategory); });
+  return [...set];
+}
+function prgSet(i, key, value){
+  const r = prgRow(i); if(!r) return;
+  r[key] = value;
+  if(key === "department"){
+    const dm = deptMetaOf(value);
+    r.accounting = dm.accounting[0] || ""; r.creditAccount = dm.creditAccount[0] || ""; r.posSystem = dm.posSystem || "";
+    if(r.bunrui && !prgBunruiOptions(value).includes(r.bunrui)) r.bunrui = "";
+    r.category = "";
+    prgSave(); renderProductReg(); return;
+  }
+  if(key === "bunrui"){ r.category = ""; prgSave(); renderProductReg(); return; }
+  prgSave();
+}
+function prgSel(i, key, list, cur){
+  const opts = ['<option value=""></option>'].concat((list || []).map(v=>`<option value="${escAttr(v)}" ${v === cur ? "selected" : ""}>${cloudEsc(v)}</option>`));
+  if(cur && !(list || []).includes(cur)) opts.push(`<option value="${escAttr(cur)}" selected>${cloudEsc(cur)}</option>`);
+  return `<select onchange="prgSet(${i},'${key}',this.value)">${opts.join("")}</select>`;
+}
+function renderProductReg(){
+  const tbl = document.getElementById("prgTable"); if(!tbl) return;
+  if(!prgRows.length) prgRows.push(prgBlankRow());
+  const head = ["", "商品名", "大分類", "中分類", "小分類", "カテゴリ", "会計区分", "貸方項目", "売り先", "管理システム／POS", "コード", "状態", ""];
+  const dl = `<datalist id="prgPosCatList">${prgPosCategories().map(v=>`<option value="${escAttr(v)}">`).join("")}</datalist>`;
+  const body = prgRows.map((r, i)=>{
+    const prod = r.productId ? products.find(p=>p.id === r.productId) : null;
+    const status = prod ? '<span style="color:var(--main);font-weight:700;">登録済み</span>' : '<span style="color:var(--muted);">未登録</span>';
+    return `<tr>
+      <td><input type="checkbox" ${r.checked ? "checked" : ""} onchange="prgSet(${i},'checked',this.checked)"></td>
+      <td><input type="text" value="${escAttr(r.name)}" style="width:190px;" placeholder="手動入力" onchange="prgSet(${i},'name',this.value.trim())"></td>
+      <td>${prgSel(i, "department", OPTIONS.department, r.department)}</td>
+      <td>${prgSel(i, "bunrui", prgBunruiOptions(r.department), r.bunrui)}</td>
+      <td>${prgSel(i, "category", filteredCategoryListForBunrui(r.bunrui, r.category), r.category)}</td>
+      <td><input type="text" list="prgPosCatList" value="${escAttr(r.posCategory)}" style="width:120px;" placeholder="選択／新規入力" onchange="prgSet(${i},'posCategory',this.value.trim())"></td>
+      <td>${prgSel(i, "accounting", OPTIONS.accounting, r.accounting)}</td>
+      <td>${prgSel(i, "creditAccount", OPTIONS.creditAccount, r.creditAccount)}</td>
+      <td>${prgSel(i, "customer", OPTIONS.customer, r.customer)}</td>
+      <td>${prgSel(i, "posSystem", OPTIONS.posSystem, r.posSystem)}</td>
+      <td><input type="text" value="${escAttr(r.code)}" style="width:90px;font-family:ui-monospace,Menlo,monospace;" placeholder="付番後に入力" onchange="prgSet(${i},'code',this.value.trim())"></td>
+      <td>${status}</td>
+      <td style="white-space:nowrap;">${prod ? `<button class="secondary" onclick="openForm(products.find(p=>p.id==='${escAttr(r.productId)}'))" title="商品詳細・商品特徴・価格などを入力">詳細</button>` : `<button class="danger" onclick="prgRemove(${i})" title="未登録の行を外す">✕</button>`}</td>
+    </tr>`;
+  }).join("");
+  tbl.innerHTML = `<thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody>` + "";
+  tbl.insertAdjacentHTML("afterend", "");
+  let dlEl = document.getElementById("prgPosCatListHost");
+  if(!dlEl){ dlEl = document.createElement("div"); dlEl.id = "prgPosCatListHost"; tbl.parentElement.appendChild(dlEl); }
+  dlEl.innerHTML = dl;
+  const badge = document.getElementById("prgCountBadge");
+  if(badge) badge.textContent = `${prgRows.length}行（登録済み${prgRows.filter(r=>r.productId && products.some(p=>p.id === r.productId)).length}）`;
+  const mb = document.getElementById("prgMailBox");
+  if(mb && !mb.dataset.ready){
+    mb.dataset.ready = "1";
+    mb.innerHTML = `<div style="display:grid;grid-template-columns:90px 1fr;gap:6px;max-width:640px;font-size:12.5px;align-items:center;">
+      <label>宛先</label><input type="text" id="prgMailTo" value="${escAttr(prgMail.to)}" placeholder="例 code@example.com" onchange="prgMailSave()">
+      <label>CC</label><input type="text" id="prgMailCc" value="${escAttr(prgMail.cc)}" onchange="prgMailSave()">
+      <label>件名</label><input type="text" id="prgMailSubject" value="${escAttr(prgMail.subject)}" onchange="prgMailSave()">
+      <label>本文</label><textarea id="prgMailBody" rows="4" onchange="prgMailSave()">${cloudEsc(prgMail.body)}</textarea></div>`;
+  }
+}
+function prgMailSave(){
+  prgMail = { to: document.getElementById("prgMailTo").value.trim(), cc: document.getElementById("prgMailCc").value.trim(),
+    subject: document.getElementById("prgMailSubject").value, body: document.getElementById("prgMailBody").value };
+  if(_appDataLoaded) appStore.setItem(PRG_MAIL_KEY, JSON.stringify(prgMail));
+}
+function prgRemove(i){
+  const r = prgRow(i); if(!r || r.productId) return;
+  prgRows.splice(i, 1); prgSave(); renderProductReg();
+}
+function prgChecked(){ return prgRows.map((r, i)=>({ r, i })).filter(x=>x.r.checked); }
+// 商品マスタに登録する。未登録の行は新規に追加（価格・原価は0で、あとから入れる）。登録済みの行は、分類・コードなどだけを更新し、価格などは触らない。
+function prgRegister(){
+  if(!_appDataLoaded){ alert("データの読み込み中です。少し待ってから、もう一度押してください。"); return; }
+  const rows = prgChecked();
+  if(!rows.length){ alert("登録する行にチェックを入れてください。"); return; }
+  const bad = rows.filter(x=>!x.r.name || !x.r.department);
+  if(bad.length){ alert(`商品名と大分類は必須です。入力していない行が${bad.length}行あります。`); return; }
+  const today = todayStr();
+  let added = 0, updated = 0;
+  rows.forEach(({ r })=>{
+    const common = { name: r.name, department: r.department, bunrui: r.bunrui, category: r.category, posCategory: r.posCategory,
+      accounting: r.accounting, creditAccount: r.creditAccount, customer: r.customer, posSystem: r.posSystem };
+    const prod = r.productId ? products.find(p=>p.id === r.productId) : null;
+    if(prod){
+      Object.assign(prod, common);
+      if(r.code) prod.code = r.code;
+      updated++;
+    }else{
+      const id = String(Date.now()) + Math.random().toString(36).slice(2, 7);
+      products.push(Object.assign({
+        id, displayOrder: null, code: r.code || "",
+        retailPrice: 0, wholesalePrice: 0, specialWholesalePrice: 0, directSalePrice: null, price75: 0, price87: 0,
+        capacity: "", signCode: "", liquorType: "", abv: null, polishRatio: null, sakeMeter: null, acidity: null, mainIngredient: "",
+        depthCm: null, widthCm: null, heightCm: null,
+        materialsCost: 0, rawMaterialCost: 0, laborCost: 0, purchaseCost: 0, cost: 0,
+        costRatio: null, wholesaleRatio: null, wholesaleCostRatio: null, specialWholesaleRatio: null, specialWholesaleCostRatio: null,
+        posTaxRate: 0.1, storageLocations: [], priceHistory: [], updatedAt: today
+      }, common));
+      r.productId = id; added++;
+    }
+  });
+  save(); prgSave(); renderProductReg();
+  alert(`商品マスタに登録しました（新規${added}件／更新${updated}件）。価格・原価は、原価/レシピ登録などで入れてください。`);
+}
+function prgDownload(name, blob){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+// ⑤ コード作成依頼：チェックした行をExcelにして書き出し、依頼メールのGmail作成画面を開く（添付は、書き出したファイルを手でつける）
+function prgCodeRequest(){
+  const rows = prgChecked().map(x=>x.r);
+  if(!rows.length){ alert("依頼する行にチェックを入れてください。"); return; }
+  if(!prgMail.to){ alert("依頼メールの宛先が未設定です。「依頼メールの設定」を開いて、宛先を入れてください。（Excelの書き出しだけ行います）"); }
+  const aoa = [["商品名", "大分類", "中分類", "小分類", "カテゴリ", "会計区分", "貸方項目", "売り先", "管理システム／POS"]]
+    .concat(rows.map(r=>[r.name, r.department, r.bunrui, r.category, r.posCategory, r.accounting, r.creditAccount, r.customer, r.posSystem]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "商品コード作成依頼");
+  XLSX.writeFile(wb, `商品コード作成依頼_${todayStr()}.xlsx`);
+  if(prgMail.to){
+    const params = new URLSearchParams({ view: "cm", fs: "1", to: prgMail.to, su: prgMail.subject, body: prgMail.body });
+    if(prgMail.cc) params.set("cc", prgMail.cc);
+    setTimeout(()=>{ window.open("https://mail.google.com/mail/?" + params.toString(), "_blank"); }, 500);
+  }
+}
+function prgCsvCell(v){ const t = (v === null || v === undefined) ? "" : String(v); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+// ⑥ 管理システム登録：チェックした行を、管理システム／POS（funfo・スマレジ）ごとの登録用フォーマットのCSVに書き出す
+function prgExportPos(){
+  const rows = prgChecked().map(x=>x.r);
+  if(!rows.length){ alert("書き出す行にチェックを入れてください。"); return; }
+  const val = (r, k)=>{ const p = r.productId ? products.find(x=>x.id === r.productId) : null; return p ? p[k] : ""; };
+  const funfo = rows.filter(r=>r.posSystem === "funfo" || r.posSystem === "両方");
+  const smaregi = rows.filter(r=>r.posSystem === "スマレジ" || r.posSystem === "両方");
+  const skipped = rows.filter(r=>!(funfo.includes(r) || smaregi.includes(r)));
+  const out = [];
+  if(funfo.length){
+    const lines = [["商品名", "略称", "商品ID", "カテゴリー", "商品価格", "原価", "バーコード", "商品説明"]]
+      .concat(funfo.map(r=>[r.name, "", r.code, r.posCategory, val(r, "retailPrice") || "", val(r, "cost") || "", "", ""]));
+    prgDownload(`funfo商品登録_${todayStr()}.csv`, new Blob(["﻿" + lines.map(l=>l.map(prgCsvCell).join(",")).join("\r\n")], { type: "text/csv" }));
+    out.push(`funfo ${funfo.length}件`);
+  }
+  if(smaregi.length){
+    const lines = [["商品ID (1) *", "商品コード (3) *", "部門ID (2) *", "商品名 (4) *", "商品単価 (6) *", "会員価格 (11)", "原価 (7)", "社員販売割引率 (26)", "規格 (8)", "サイズ (12)", "説明 (9)", "URL (16)", "税区分 (19)", "税設定 (28)", "部門の税設定を使用 (39)"]]
+      .concat(smaregi.map(r=>["", r.code, "", r.name, val(r, "retailPrice") || 0, "", val(r, "cost") || "", "", "", "", "", "", "", "", ""]));
+    prgDownload(`スマレジ商品登録_${todayStr()}.csv`, new Blob(["﻿" + lines.map(l=>l.map(prgCsvCell).join(",")).join("\r\n")], { type: "text/csv" }));
+    out.push(`スマレジ ${smaregi.length}件`);
+  }
+  alert((out.length ? "書き出しました：" + out.join("、") + "。" : "") + (skipped.length ? `\n管理システム／POSが未設定の${skipped.length}行は、書き出していません。` : "")
+    + (out.length ? "\n価格・原価は、商品マスタに入っている値です（未入力なら空欄）。" : ""));
+}
+
 /* 検索欄にChromeの保存済みログイン情報（ユーザー名）が入らないようにする。
    Chromeは autocomplete="off" を無視して、合言葉欄の近くの文字入力欄へユーザー名を入れることがある。
    そこで、検索欄は「クリックされるまで読み取り専用」にして自動入力の対象から外し、
@@ -7775,6 +7985,7 @@ async function switchPage(page){
   { const allowed = allowedPagesForCurrentDept(); if(allowed.length && !allowed.includes(page)) page = allowed[0]; }
   applyAccountViewRestrictions(page, true); // 許可されていないビューは隠し、開いているビューが許可外なら移す
   document.getElementById("page-products").classList.toggle("active", page==="products");
+  document.getElementById("page-productreg").classList.toggle("active", page==="productreg");
   document.getElementById("page-ingredients").classList.toggle("active", page==="ingredients");
   document.getElementById("page-recipes").classList.toggle("active", page==="recipes");
   document.getElementById("page-purchases").classList.toggle("active", page==="purchases");
@@ -7799,6 +8010,7 @@ async function switchPage(page){
   document.getElementById("nav-logs").classList.toggle("active", page==="logs");
   document.getElementById("nav-theory").classList.toggle("active", page==="theory");
   syncSideMenuActive();
+  if(page==="productreg") renderProductReg();
   if(page==="theory") renderTheoryPage();
   if(page==="logs") renderLogsPage();
   if(page==="sales") renderSales();
