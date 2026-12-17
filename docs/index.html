@@ -167,6 +167,13 @@
   #productDispMatrix th,#productDispMatrix td{text-align:center;padding:5px 10px;}
   #productDispMatrix td.pd-label{text-align:left;}
   #productDispMatrix tr.pd-group td{background:#e2ebe6;font-weight:700;text-align:left;}
+  #materialDispMatrix{min-width:0;width:auto;}
+  #materialDispMatrix th,#materialDispMatrix td{text-align:center;padding:4px 10px;}
+  #materialDispMatrix td.pd-label{text-align:left;}
+  #materialDispMatrix td.pd-sub{padding-left:26px;}
+  #materialDispMatrix tr.pd-group td{background:#e2ebe6;font-weight:700;text-align:left;}
+  #materialDispMatrix tr.pd-group td.pd-chk{text-align:center;}
+  #materialDispMatrix input[type=checkbox]{width:16px;height:16px;cursor:pointer;}
   #ptmTable{min-width:0;width:max-content;font-size:12px;}
   #ptmTable th,#ptmTable td{padding:5px 6px;text-align:left;white-space:nowrap;}
   #ptmTable input[type=number]{width:74px;}
@@ -1962,6 +1969,7 @@
       <div id="settingsTabs" class="seg-tabs" style="display:none;">
         <button class="secondary active" id="settingsViewClassifyBtn" onclick="switchSettingsView('classify')">分類</button>
         <button class="secondary" id="settingsViewProductDispBtn" onclick="switchSettingsView('productdisp')">商品マスタ表示</button>
+        <button class="secondary" id="settingsViewMaterialDispBtn" onclick="switchSettingsView('materialdisp')">資材等マスタ設定</button>
         <button class="secondary" id="settingsViewDisplayBtn" onclick="switchSettingsView('display')">表示設定</button>
         <button class="secondary" id="settingsViewBudgetBtn" onclick="switchSettingsView('budget')">予算管理設定</button>
         <button class="secondary" id="settingsViewAccountBtn" onclick="switchSettingsView('account')">アカウント</button>
@@ -2083,6 +2091,16 @@
           <div class="hint" style="margin-bottom:8px;">ビュー（すべて・大分類）ごとに、商品マスタの一覧に出す項目を選びます。チェックを外した項目は、そのビューの一覧に出ません（データは消えません）。「商品名」は常に表示します。変更はすぐに保存されます。</div>
           <div style="overflow:auto;max-height:70vh;"><table id="productDispMatrix"></table></div>
           <div id="productDispStatus" class="hint" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <!-- 資材等マスタ設定（資材マスタ表示項目設定：中分類ビューごとの、表示する項目とグループ） -->
+      <div id="settingsMaterialDispView" style="display:none;">
+        <div class="card" style="padding:14px 18px;">
+          <h3 style="margin-top:0;">資材マスタ表示項目設定</h3>
+          <div class="hint" style="margin-bottom:8px;">現在の部門：<b id="materialDispDeptName"></b>。原料・資材・半製品マスタの一覧に出す項目を、中分類のビュー（全体・原料・仕込み/半製品・資材・備品・未分類）ごとに選びます。グループ（数量/単位・価格(1あたり)など）は、グループの行のチェックを外すと、トグルでまとめられているグループ全体を表示しません。変更はすぐに保存され、データは消えません。「名称」は常に表示します。</div>
+          <div style="overflow:auto;max-height:72vh;"><table id="materialDispMatrix"></table></div>
+          <div id="materialDispStatus" class="hint" style="margin-top:6px;"></div>
         </div>
       </div>
 
@@ -4488,13 +4506,169 @@ const INGREDIENT_SORT_COLUMNS = [
   { key: "usedProductNamesText", label: "使用先", type: "text" },
   { key: null, label: "操作", sortable: false, actionsCol: true }
 ];
+
+/* ---- 資材等マスタ設定：中分類ビュー（全体・原料・…）ごとの、一覧に出す項目とグループ ----
+   保存先は material_col_display_v1（部門ごとに別。クラウドにも保存される）。
+   { hiddenCols: { ビュー: [表示しない項目のキー] }, hiddenGroups: { ビュー: [表示しないグループのキー] } }。何も設定していなければ、すべて表示。
+   col が付いた項目は、原料・資材・半製品マスタの一覧のその列を表示／非表示にする。col が無い項目は、設定だけを保存する（一覧にまだ列がない）。 */
+const MATERIAL_COL_DISP_KEY = "material_col_display_v1";
+const MATERIAL_DISP_VIEWS = [["all", "全体"], ["raw", "原料"], ["prep", "仕込み/半製品"], ["material", "資材"], ["equip", "備品"], ["uncategorized", "未分類"]];
+const MATERIAL_DISP_GROUPS = (function(){
+  const sub = (key, label, list)=>list.map(x=>({ k: key + "_" + x[0], label: label + " " + x[1] }));
+  return [
+    { g: "", items: [
+      { k: "name", label: "名称", col: "name", locked: true }, { k: "itemCode", label: "品目コード", col: "itemCode" },
+      { k: "subCategory", label: "小分類", col: "subCategory" }, { k: "status", label: "ステータス", col: "status" } ] },
+    { g: "qty", label: "数量/単位", items: [
+      { k: "packQty", label: "内容量(小)", col: "packQty" }, { k: "unit", label: "単位(小)", col: "unit" }, { k: "unitWeight", label: "単位(小)1つの重さ(g)", col: "unitWeight" },
+      { k: "lotQty", label: "数量(中)", col: "lotQty" }, { k: "midUnit", label: "単位(中)", col: "midUnit" },
+      { k: "largeQty", label: "ユニット(大)", col: "largeQty" }, { k: "lotUnit", label: "単位(大)", col: "lotUnit" } ] },
+    { g: "price", label: "価格(1あたり)", items: [
+      { k: "priceSmall", label: "価格(小)税込" }, { k: "packPriceTaxDisplay", label: "価格(中)税込", col: "packPriceTaxDisplay" },
+      { k: "lotPriceTax", label: "価格(大)税込", col: "lotPriceTax" }, { k: "lotTotalAmount", label: "価格(大)合計金額", col: "lotTotalAmount" } ] },
+    { g: "other", label: "その他金額", items: [
+      { k: "purchaseHistoryAllocatedAmount", label: "計［中分類：コスト／割引の集計］（うちその他経費按分）", col: "purchaseHistoryAllocatedAmount" },
+      { k: "otherDiscount", label: "割引" }, { k: "otherInitial", label: "イニシャルコスト" }, { k: "otherService", label: "サービス料" }, { k: "otherShipping", label: "送料" } ] },
+    { g: "total", label: "総計", items: [
+      { k: "purchaseHistoryTotalAmount", label: "総額（按分込み）", col: "purchaseHistoryTotalAmount" },
+      { k: "purchaseHistoryTotalQty", label: "総数(中)", col: "purchaseHistoryTotalQty" } ] },
+    { g: "kigen", label: "賞味期限", items: [
+      { k: "kigenAutoCold", label: "自動入力期間 冷蔵/常温", note: "納品確認の賞味期限が未入力の場合、この数値を自動登録" },
+      { k: "kigenAutoFrozen", label: "自動入力期間 冷凍" },
+      { k: "kigenAvgCold", label: "入力期間平均 冷蔵/常温", note: "納品確認の賞味期限に登録された日付から、納品日までの平均日数を表示" },
+      { k: "kigenAvgFrozen", label: "入力期間平均 冷凍" } ] },
+    { g: "shizai", label: "資材", items: [].concat(
+      sub("shizaiBin", "瓶", [["name", "名称"], ["amount", "金額"], ["ratio", "構成比％"]]), sub("shizaiCan", "缶", [["name", "名称"], ["amount", "金額"], ["ratio", "構成比％"]]),
+      sub("shizaiCap", "キャップ", [["name", "名称"], ["amount", "金額"], ["ratio", "構成比％"]]), sub("shizaiFront", "表ラベル", [["name", "名称"], ["amount", "金額"], ["ratio", "構成比％"]]),
+      sub("shizaiBack", "裏ラベル", [["name", "名称"], ["amount", "金額"], ["ratio", "構成比％"]]), sub("shizaiCarton", "カートン", [["name", "名称"], ["amount", "金額"], ["ratio", "構成比％"]]),
+      sub("shizaiOther", "その他", [["name", "名称"], ["amount", "金額"], ["ratio", "構成比％"]])) },
+    { g: "detail", label: "商品詳細", items: [
+      { k: "dCapacity", label: "容量/容器" }, { k: "dType", label: "種類／原酒" }, { k: "dSign", label: "符号" }, { k: "dAbv", label: "アルコール度数" },
+      { k: "dPolish", label: "精米歩合" }, { k: "dSake", label: "酒度" }, { k: "dAcid", label: "酸度" }, { k: "dRice", label: "原料米" }, { k: "dTemp", label: "保存温度帯" } ] },
+    { g: "feature", label: "商品特徴", items: [
+      { k: "fAroma", label: "香り" }, { k: "fTaste", label: "味わい" }, { k: "fSweetDry", label: "甘辛" }, { k: "fDrinking", label: "飲み方" }, { k: "fFeature", label: "特徴" } ] },
+    { g: "size", label: "サイズ／重量", items: [
+      { k: "sCount", label: "入数" }, { k: "sCaseWeight", label: "ケース重量（Kg）" }, { k: "sCaseD", label: "ケース外寸（mm）縦" }, { k: "sCaseW", label: "ケース外寸（mm）横" }, { k: "sCaseH", label: "ケース外寸（mm）高さ" },
+      { k: "sUnitWeight", label: "単品重量（g）" }, { k: "sUnitD", label: "単品外寸（mm）縦" }, { k: "sUnitW", label: "単品外寸（mm）横" }, { k: "sUnitH", label: "単品外寸（mm）高さ" } ] },
+    { g: "", items: [
+      { k: "storageLocationsText", label: "保管場所", col: "storageLocationsText" }, { k: "maker", label: "メーカー", col: "maker" },
+      { k: "supplier", label: "仕入れ先", col: "supplier" }, { k: "usedProductNamesText", label: "使用商品", col: "usedProductNamesText" } ] },
+    { g: "stock", label: "在庫・分類（従来の列）", items: [
+      { k: "department", label: "大分類", col: "department" }, { k: "bunrui", label: "中分類", col: "bunrui" },
+      { k: "stockFromLot", label: "在庫数(仕入累計)", col: "stockFromLot" }, { k: "stockUnitText", label: "在庫単位", col: "stockUnitText" },
+      { k: "stockCount", label: "在庫数(棚卸)", col: "stockCount" }, { k: "stockTotal", label: "在庫数(計算)", col: "stockTotal" } ] }
+  ];
+})();
+let _materialColDisp = null;
+function materialColDispGet(){
+  if(_materialColDisp) return _materialColDisp;
+  let o = null;
+  try{ o = JSON.parse(appStore.getItem(MATERIAL_COL_DISP_KEY) || "null"); }catch(e){}
+  const v = {
+    hiddenCols: (o && o.hiddenCols && typeof o.hiddenCols === "object" && !Array.isArray(o.hiddenCols)) ? o.hiddenCols : {},
+    hiddenGroups: (o && o.hiddenGroups && typeof o.hiddenGroups === "object" && !Array.isArray(o.hiddenGroups)) ? o.hiddenGroups : {}
+  };
+  if(_appDataLoaded) _materialColDisp = v;
+  return v;
+}
+function materialColDispSave(v){
+  _materialColDisp = v;
+  if(!_appDataLoaded) return false;
+  appStore.setItem(MATERIAL_COL_DISP_KEY, JSON.stringify(v));
+  return true;
+}
+// 一覧の列（INGREDIENT_SORT_COLUMNS の key）を、いまのビューで表示するか
+function materialColVisible(colKey, view){
+  if(colKey === null || colKey === undefined) return true; // チェック列・操作列
+  const v = view || ingredientView;
+  const cfg = materialColDispGet();
+  const hiddenCols = new Set(Array.isArray(cfg.hiddenCols[v]) ? cfg.hiddenCols[v] : []);
+  const hiddenGroups = new Set(Array.isArray(cfg.hiddenGroups[v]) ? cfg.hiddenGroups[v] : []);
+  for(const grp of MATERIAL_DISP_GROUPS){
+    const it = grp.items.find(x=>x.col === colKey);
+    if(!it) continue;
+    if(it.locked) return true;
+    if(grp.g && hiddenGroups.has(grp.g)) return false;
+    return !hiddenCols.has(it.k);
+  }
+  return true;
+}
+// 一覧の本体（tbody）の、表示しない列を隠す（見出しは renderIngredientTableHead が、表示する列だけで作る）
+function applyMaterialColumnStyle(){
+  let st = document.getElementById("materialColStyle");
+  if(!st){ st = document.createElement("style"); st.id = "materialColStyle"; document.head.appendChild(st); }
+  const rules = [];
+  INGREDIENT_SORT_COLUMNS.forEach((c, i)=>{
+    if(!materialColVisible(c.key)) rules.push(`#ingredientTableBody td:nth-child(${i + 1}){display:none !important;}`);
+  });
+  st.textContent = rules.join("\n");
+}
+function renderMaterialDisplaySettings(){
+  const nm = document.getElementById("materialDispDeptName");
+  if(nm) nm.textContent = getCurrentDept().name;
+  const tbl = document.getElementById("materialDispMatrix");
+  if(!tbl) return;
+  const cfg = materialColDispGet();
+  const views = MATERIAL_DISP_VIEWS;
+  const head = `<thead><tr><th style="text-align:left;">項目</th>${views.map(([v, label])=>`<th>${label}<br><a class="alloc-link" style="font-size:11px;font-weight:normal;" onclick="materialDispSetView('${v}', true)">全部表示</a> <a class="alloc-link" style="font-size:11px;font-weight:normal;" onclick="materialDispSetView('${v}', false)">全部非表示</a></th>`).join("")}</tr></thead>`;
+  let body = "";
+  MATERIAL_DISP_GROUPS.forEach(grp=>{
+    const grpOn = v=>!(Array.isArray(cfg.hiddenGroups[v]) && cfg.hiddenGroups[v].includes(grp.g));
+    if(grp.g){
+      body += `<tr class="pd-group"><td>${cloudEsc(grp.label)}<span style="font-weight:normal;font-size:11px;color:var(--muted);">　チェックを外すと、このグループ全体を表示しません</span></td>`
+        + views.map(([v])=>`<td class="pd-chk"><input type="checkbox" ${grpOn(v) ? "checked" : ""} onchange="materialDispToggleGroup('${v}','${grp.g}',this.checked)"></td>`).join("") + `</tr>`;
+    }
+    grp.items.forEach(it=>{
+      const on = v=>!(Array.isArray(cfg.hiddenCols[v]) && cfg.hiddenCols[v].includes(it.k));
+      body += `<tr><td class="pd-label ${grp.g ? "pd-sub" : ""}">${cloudEsc(it.label)}${it.col ? "" : ' <span style="font-size:10.5px;color:var(--muted);">※一覧の列は今後追加</span>'}${it.note ? `<div style="font-size:10.5px;color:var(--muted);">${cloudEsc(it.note)}</div>` : ""}</td>`
+        + views.map(([v])=>`<td><input type="checkbox" ${(it.locked || on(v)) ? "checked" : ""} ${it.locked ? "disabled" : ""} onchange="materialDispToggleCol('${v}','${it.k}',this.checked)"></td>`).join("") + `</tr>`;
+    });
+  });
+  tbl.innerHTML = head + `<tbody>${body}</tbody>`;
+}
+function materialDispCommit(cfg, rerender){
+  if(!materialColDispSave(cfg)){ alert("データの読み込み中です。少し待ってから、もう一度操作してください。"); renderMaterialDisplaySettings(); return; }
+  if(rerender) renderMaterialDisplaySettings();
+  const st = document.getElementById("materialDispStatus");
+  if(st) st.textContent = "保存しました。原料・資材・半製品マスタの一覧に反映します。";
+  try{ renderIngredients(); }catch(e){ console.warn(e); }
+}
+function materialDispToggleCol(v, k, shown){
+  const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
+  let hid = (cfg.hiddenCols[v] || []).filter(x=>x !== k);
+  if(!shown) hid.push(k);
+  if(hid.length) cfg.hiddenCols[v] = hid; else delete cfg.hiddenCols[v];
+  materialDispCommit(cfg, false);
+}
+function materialDispToggleGroup(v, g, shown){
+  const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
+  let hid = (cfg.hiddenGroups[v] || []).filter(x=>x !== g);
+  if(!shown) hid.push(g);
+  if(hid.length) cfg.hiddenGroups[v] = hid; else delete cfg.hiddenGroups[v];
+  materialDispCommit(cfg, false);
+}
+function materialDispSetView(v, shown){
+  const cfg = JSON.parse(JSON.stringify(materialColDispGet()));
+  if(shown){ delete cfg.hiddenCols[v]; delete cfg.hiddenGroups[v]; }
+  else{
+    cfg.hiddenCols[v] = []; cfg.hiddenGroups[v] = [];
+    MATERIAL_DISP_GROUPS.forEach(grp=>{
+      if(grp.g) cfg.hiddenGroups[v].push(grp.g);
+      grp.items.forEach(it=>{ if(!it.locked && !grp.g) cfg.hiddenCols[v].push(it.k); });
+    });
+    if(!cfg.hiddenCols[v].length) delete cfg.hiddenCols[v];
+  }
+  materialDispCommit(cfg, true);
+}
+
 let ingredientSortKey = null;
 let ingredientSortDir = 1; // 1: 昇順, -1: 降順
 
 function renderIngredientTableHead(){
   const row = document.getElementById("ingredientTableHeadRow");
   if(!row) return;
-  row.innerHTML = INGREDIENT_SORT_COLUMNS.map(col=>{
+  applyMaterialColumnStyle();
+  row.innerHTML = INGREDIENT_SORT_COLUMNS.filter(col=>materialColVisible(col.key)).map(col=>{
     if(col.checkboxCol) return `<th class="ing-sticky-col ing-sticky-check"><input type="checkbox" id="materialSelectAllCheckbox" onchange="toggleSelectAllMaterials(this.checked)"></th>`;
     if(col.actionsCol) return `<th class="actions-col">${col.label}</th>`;
     const icon = ingredientSortKey === col.key ? (ingredientSortDir === 1 ? " ▲" : " ▼") : "";
@@ -7023,7 +7197,7 @@ const APP_ACCESS_REGISTRY = [
   { page:"regi", label:"レジ締め・売上集計", cur:()=>regiView, go:v=>switchRegiView(v),
     views:[["manual","マニュアル","regiViewManualBtn"],["history","業務管理","regiViewHistoryBtn"],["sales","①②④売上集計","regiViewSalesBtn"],["regi","③現金集計","regiViewRegiBtn"],["slip","⑤入金・振替伝票","regiViewSlipBtn"],["otherpay","入金確認","regiViewOtherpayBtn"],["settings","設定","regiViewSettingsBtn"]] },
   { page:"settings", label:"設定", cur:()=>settingsCurrentView, go:v=>switchSettingsView(v),
-    views:[["classify","分類","settingsViewClassifyBtn"],["productdisp","商品マスタ表示","settingsViewProductDispBtn"],["display","表示設定","settingsViewDisplayBtn"],["budget","予算管理設定","settingsViewBudgetBtn"],["account","アカウント","settingsViewAccountBtn"],["data","データ保存","settingsViewDataBtn"]] }
+    views:[["classify","分類","settingsViewClassifyBtn"],["productdisp","商品マスタ表示","settingsViewProductDispBtn"],["materialdisp","資材等マスタ設定","settingsViewMaterialDispBtn"],["display","表示設定","settingsViewDisplayBtn"],["budget","予算管理設定","settingsViewBudgetBtn"],["account","アカウント","settingsViewAccountBtn"],["data","データ保存","settingsViewDataBtn"]] }
 ];
 const ACCOUNT_SESSION_KEY = "kanri_session_v1"; // 開いているあいだだけ有効（タブを閉じると、次はまたログインが必要）
 let currentAccount = null; // null＝制限なし（アカウント未登録、または未ログイン）
@@ -7372,6 +7546,7 @@ const SIDE_MENU = [
     ["5 業務"] ] },
   { group:"設定", items:[
     ["商品マスタ表示","settings","productdisp"],
+    ["資材等マスタ設定","settings","materialdisp"],
     ["項目・分類","settings","classify"],
     ["予算管理設定","settings","budget"],
     ["アカウント","settings","account"],
@@ -7545,11 +7720,12 @@ let settingsCurrentView = "classify";
 function switchSettingsView(view){
   settingsCurrentView = view;
   if(view === "account") renderAccountView();
-  const views = { classify: "Classify", productdisp: "ProductDisp", display: "Display", budget: "Budget", account: "Account", data: "Data" };
-  const titles = { classify: "設定：項目・分類", productdisp: "設定：商品マスタ表示", display: "設定：表示設定", budget: "設定：予算管理設定", account: "設定：アカウント", data: "設定：データ保存" };
+  const views = { classify: "Classify", productdisp: "ProductDisp", materialdisp: "MaterialDisp", display: "Display", budget: "Budget", account: "Account", data: "Data" };
+  const titles = { classify: "設定：項目・分類", productdisp: "設定：商品マスタ表示", materialdisp: "設定：資材等マスタ設定", display: "設定：表示設定", budget: "設定：予算管理設定", account: "設定：アカウント", data: "設定：データ保存" };
   const ttl = document.getElementById("settingsTitle");
   if(ttl) ttl.textContent = titles[view] || "設定";
   if(view === "productdisp") renderProductDisplaySettings();
+  if(view === "materialdisp") renderMaterialDisplaySettings();
   if(view === "display") renderDisplaySettings();
   if(view === "data"){ renderDeptDataDiagnosis(); renderBreweryKeySetting(); }
   Object.keys(views).forEach(v=>{
