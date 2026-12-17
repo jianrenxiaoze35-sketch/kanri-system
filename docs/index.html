@@ -731,7 +731,6 @@
     <div class="nav-item" id="nav-recipes" onclick="switchPage('recipes')">🧪 原価・レシピ管理</div>
     <div class="nav-item" id="nav-purchases" onclick="switchPage('purchases')">🧾 請求書／仕入れ管理</div>
     <div class="nav-item" id="nav-inventory" onclick="switchPage('inventory')">📊 在庫・棚卸</div>
-    <div class="nav-item" id="nav-sales" onclick="switchPage('sales')">📈 売上管理</div>
     <div class="nav-item" id="nav-labor" onclick="switchPage('labor')">👥 人件費管理</div>
     <div class="nav-item" id="nav-budget" onclick="switchPage('budget')">💰 予算管理</div>
     <div class="nav-item" id="nav-regi" onclick="switchPage('regi')">🧮 レジ締め・売上集計</div>
@@ -7822,6 +7821,7 @@ const SIDE_MENU = [
     ["賞味期限"],
     ["在庫予測","theory"] ] },
   { group:"販売管理", items:[
+    ["売上管理","sales"],
     ["日報","sales"],
     ["レジ締め","regi"],
     ["イベント・催事"],
@@ -8576,7 +8576,6 @@ async function switchPage(page){
   document.getElementById("nav-ingredients").classList.toggle("active", page==="ingredients");
   document.getElementById("nav-recipes").classList.toggle("active", page==="recipes");
   document.getElementById("nav-purchases").classList.toggle("active", page==="purchases");
-  document.getElementById("nav-sales").classList.toggle("active", page==="sales");
   document.getElementById("nav-labor").classList.toggle("active", page==="labor");
   document.getElementById("nav-budget").classList.toggle("active", page==="budget");
   document.getElementById("nav-regi").classList.toggle("active", page==="regi");
