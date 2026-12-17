@@ -157,8 +157,13 @@
   #productTable th{z-index:3;}
   /* 商品マスタ：題名・件数・検索・ボタンの見出し行を、下へスクロールしても画面の上に残す。
      この画面だけ、右側（.main）自体を画面の高さにして、その中をスクロールさせる。 */
-  .main:has(> #page-products.active){height:100vh;overflow:auto;padding-top:0;}
-  #page-products > .topbar{position:sticky;top:0;z-index:30;background:var(--bg);margin:0 -28px 8px;padding:18px 28px 10px;box-shadow:0 1px 0 var(--border);}
+  /* 商品マスタ：右側の領域は画面の大きさに固定し（横にも縦にも動かさない）、見出し行・部門タブは常に全部見える。
+     表だけが、表の枠の中で縦横にスクロールする。 */
+  .main:has(> #page-products.active){height:100vh;overflow:hidden;padding-bottom:12px;box-sizing:border-box;}
+  #page-products.active{display:flex;flex-direction:column;height:100%;min-width:0;}
+  #page-products > .topbar{flex:none;margin:0 0 8px;padding-top:2px;}
+  #page-products > #productDeptTabs,#page-products > #productDeptHint{flex:none;}
+  #page-products > .card{flex:1 1 auto;min-height:0;overflow:auto;}
   #productTable th.pt-chk{left:0;z-index:5;width:34px;min-width:34px;text-align:center;}
   #productTable td.pt-chk{position:sticky;left:0;z-index:2;background:var(--card);width:34px;min-width:34px;text-align:center;}
   #productTable th.pt-name{left:34px;z-index:5;box-shadow:2px 0 4px rgba(0,0,0,.08);}
