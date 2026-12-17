@@ -2016,9 +2016,14 @@
       <div class="hint" style="margin-bottom:14px;">商品マスタ・原料・資材・半製品マスタ・半製品/未完成品管理・仕入れ管理などで使う選択肢（大分類・中分類など）をここでまとめて編集できます。小分類は、中分類の中に作ります（中分類の「▶ 小分類」を開いて追加・名称変更・削除・並び替え）。中分類を選ぶと、その中の小分類だけが選べます。中分類に入っていない小分類はありません。</div>
       <div class="card">
         <div class="toolbar" style="margin-bottom:10px;">
-          <button class="secondary" onclick="downloadSettingsOptionsTemplate()">📄 Excel取り出し</button>
-          <button class="secondary" onclick="document.getElementById('settingsOptionsExcelInput').click()">Excel取り込み</button>
+          <span style="align-self:center;font-weight:700;font-size:12.5px;">項目</span>
+          <button class="secondary" onclick="downloadSettingsOptionsTemplate()">📄 Excel取り出し（項目）</button>
+          <button class="secondary" onclick="document.getElementById('settingsOptionsExcelInput').click()">Excel取り込み（項目）</button>
           <input type="file" id="settingsOptionsExcelInput" accept=".xlsx,.xls" style="display:none" onchange="importSettingsOptionsExcel(event)">
+          <span style="align-self:center;font-weight:700;font-size:12.5px;margin-left:14px;">分類</span>
+          <button class="secondary" onclick="downloadSettingsClassExcel()">📄 Excel取り出し（分類）</button>
+          <button class="secondary" onclick="document.getElementById('settingsClassExcelInput').click()">Excel取り込み（分類）</button>
+          <input type="file" id="settingsClassExcelInput" accept=".xlsx,.xls" style="display:none" onchange="importSettingsClassExcel(event)">
         </div>
         <div class="hint" style="margin-bottom:10px;">Excel取込・テンプレートは、FIELD_LABELSの各項目名を列見出しとして1列ずつ選択肢を並べた形式です。取込後は内容を確認し、「保存」を押すまで反映されません。</div>
         <div id="settingsOptionsBody"></div>
@@ -9304,13 +9309,14 @@ function renderBudgetDataView(){
   if(body) body.innerHTML = html;
 }
 
-// 設定ページ：選択肢一括登録用のExcelテンプレートをダウンロードする（現在編集中のdraftOptionsの内容を反映）。
+const SETTINGS_CLASS_FIELDS = ["department", "bunrui", "category"];
+// 設定ページ：選択肢一括登録用のExcel（項目）をダウンロードする（現在編集中のdraftOptionsの内容を反映）。
 function downloadSettingsOptionsTemplate(){
   if(typeof XLSX === "undefined"){
     alert("Excel機能の読み込みに失敗しました。インターネット接続を確認して再度お試しください。");
     return;
   }
-  const fields = Object.keys(FIELD_LABELS);
+  const fields = Object.keys(FIELD_LABELS).filter(f=>!SETTINGS_CLASS_FIELDS.includes(f)); // 大分類・中分類・小分類は、「分類」の取り出し／取り込みで扱う
   const headers = fields.map(f=>FIELD_LABELS[f]);
   const maxLen = fields.reduce((m,f)=>Math.max(m, (draftOptions[f]||[]).length), 0);
   const aoa = [headers];
@@ -9319,7 +9325,7 @@ function downloadSettingsOptionsTemplate(){
   }
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "設定選択肢");
+  XLSX.utils.book_append_sheet(wb, ws, "項目");
 
   // 中分類→小分類の紐付けシート（bunruiCategoryLinksをフラットな行に展開）
   const linkAoa = [["中分類", "小分類"]];
@@ -9331,9 +9337,7 @@ function downloadSettingsOptionsTemplate(){
     });
   });
   const linkWs = XLSX.utils.aoa_to_sheet(linkAoa);
-  XLSX.utils.book_append_sheet(wb, linkWs, "中分類と小分類の紐付け");
-
-  XLSX.writeFile(wb, "設定選択肢テンプレート.xlsx");
+  XLSX.writeFile(wb, "設定選択肢（項目）.xlsx");
 }
 
 // 設定ページ：Excelファイルから選択肢を一括取込む（draftOptionsのみ更新。保存には別途「保存」ボタンが必要）。
@@ -9358,14 +9362,16 @@ function importSettingsOptionsExcel(event){
       }
       const header = rows[0];
       const fieldByCol = {};
+      let classColsSkipped = false;
       header.forEach((h, colIdx)=>{
         const label = String(h===undefined||h===null? "" : h).trim();
         const OLD_LABELS = { "大分類（商品・原料共通）": "department", "中分類（原料・資材）": "bunrui" }; // 名称変更前の見出しも読み込めるようにする
         const field = OLD_LABELS[label] || Object.keys(FIELD_LABELS).find(f=>FIELD_LABELS[f] === label);
+        if(field && SETTINGS_CLASS_FIELDS.includes(field)){ classColsSkipped = true; return; } // 分類は、「分類」の取り込みで行う
         if(field) fieldByCol[colIdx] = field;
       });
       if(!Object.keys(fieldByCol).length){
-        alert(`列見出しが一致しませんでした。1行目に次のいずれかの見出しを設定してください：\n${Object.values(FIELD_LABELS).join("、")}`);
+        alert(`列見出しが一致しませんでした。1行目に次のいずれかの見出しを設定してください：\n${Object.keys(FIELD_LABELS).filter(f=>!SETTINGS_CLASS_FIELDS.includes(f)).map(f=>FIELD_LABELS[f]).join("、")}${classColsSkipped ? "\n※大分類・中分類・小分類は「Excel取り込み（分類）」から取り込みます。" : ""}`);
         input.value = "";
         return;
       }
@@ -9390,7 +9396,7 @@ function importSettingsOptionsExcel(event){
 
       // 「中分類と小分類の紐付け」シートがあれば、中分類→小分類の紐付けも取り込む（無ければ何もしない＝旧形式の単一シートも従来通り動作）。
       let linkMessage = "";
-      const linkSheetName = wb.SheetNames.find(n=>n === "中分類と小分類の紐付け");
+      const linkSheetName = null; // 中分類と小分類の紐付けは、「分類」の取り込みで行う
       if(linkSheetName){
         const linkWs = wb.Sheets[linkSheetName];
         const linkRows = XLSX.utils.sheet_to_json(linkWs, {header:1, defval:""});
@@ -9445,7 +9451,125 @@ function importSettingsOptionsExcel(event){
       }
 
       renderSettingsOptionsBody();
-      alert(`Excelファイルから選択肢を取り込みました。内容を確認し、問題なければ「保存」を押してください。${linkMessage}`);
+      alert(`Excelファイルから項目の選択肢を取り込みました。内容を確認し、問題なければ「保存」を押してください。${classColsSkipped ? "\n※大分類・中分類・小分類の列は、「Excel取り込み（分類）」で取り込んでください（ここでは取り込んでいません）。" : ""}${linkMessage}`);
+    }finally{
+      input.value = "";
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+
+/* ---- 分類（大分類・中分類・小分類）のExcel取り出し／取り込み ----
+   形式：A〜E列に大分類の一覧（大分類・棚卸表表示・管理システム・会計区分・貸方科目）、
+   F〜I列に「中分類」「小分類」を1行1組で（同じ中分類を繰り返す）。中分類の棚卸表表示・該当大分類は、その中分類のどの行に書いてもよい。
+   取り込みは、足すだけ（設定にすでにある大分類・中分類・小分類は、消さない）。取り込んだあと、内容を確認して「保存」を押す。 */
+function settingsParseFlag(v){
+  const t = String(v === undefined || v === null ? "" : v).trim().toLowerCase();
+  if(!t) return null;
+  if(["1", "true", "○", "〇", "はい", "表示", "yes", "y", "✓", "レ", "有"].includes(t)) return true;
+  if(["0", "false", "×", "いいえ", "非表示", "no", "n", "無"].includes(t)) return false;
+  return null;
+}
+function downloadSettingsClassExcel(){
+  if(typeof XLSX === "undefined"){ alert("Excel機能の読み込みに失敗しました。インターネット接続を確認して再度お試しください。"); return; }
+  ensureDraftMeta();
+  const depts = draftOptions.department || [], bunrui = draftOptions.bunrui || [];
+  const links = ensureBunruiCategoryLinks();
+  const pairs = [];
+  bunrui.forEach(b=>{
+    const subs = Array.isArray(links[b]) ? links[b] : [];
+    const m = bunruiMetaOf(b, draftOptions);
+    if(!subs.length) pairs.push([b, "", m]);
+    subs.forEach(c=>pairs.push([b, c, m]));
+  });
+  const aoa = [["大分類", "棚卸表表示", "管理システム", "会計区分", "貸方科目", "中分類", "小分類", "中分類の棚卸表表示", "該当大分類"]];
+  const n = Math.max(depts.length, pairs.length);
+  for(let i = 0; i < n; i++){
+    const d = depts[i], pr = pairs[i];
+    const dm = d !== undefined ? deptMetaOf(d, draftOptions) : null;
+    aoa.push([
+      d !== undefined ? d : "", dm ? (dm.inventory ? 1 : 0) : "", dm ? dm.posSystem : "", dm ? dm.accounting : "", dm ? dm.creditAccount : "",
+      pr ? pr[0] : "", pr ? pr[1] : "", pr ? (pr[2].inventory ? 1 : 0) : "", pr ? pr[2].depts.join("、") : ""
+    ]);
+  }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), "分類");
+  XLSX.writeFile(wb, "設定選択肢（分類）.xlsx");
+}
+function importSettingsClassExcel(event){
+  if(typeof XLSX === "undefined"){ alert("Excel機能の読み込みに失敗しました。インターネット接続を確認して再度お試しください。"); return; }
+  const input = event.target;
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const wb = XLSX.read(new Uint8Array(e.target.result), {type:"array"});
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:""});
+      if(!rows.length){ alert("Excelファイルにデータがありませんでした。"); return; }
+      const col = {};
+      (rows[0] || []).forEach((h, i)=>{
+        const t = String(h === undefined || h === null ? "" : h).replace(/[\s　]/g, "");
+        if(/^大分類/.test(t)) col.dept = i;
+        else if(/^(棚卸表表示|棚卸表に表示)$/.test(t)) col.inv = i;
+        else if(/^管理システム/.test(t)) col.pos = i;
+        else if(/^会計区分/.test(t)) col.acc = i;
+        else if(/^貸方科目/.test(t)) col.cred = i;
+        else if(/^中分類(の)?(棚卸表表示|棚卸表に表示)$/.test(t)) col.binv = i;
+        else if(/^(該当大分類|中分類の該当大分類)/.test(t)) col.bdepts = i;
+        else if(/^中分類/.test(t)) col.bunrui = i;
+        else if(/^小分類/.test(t)) col.cat = i;
+      });
+      if(col.dept === undefined && col.bunrui === undefined){
+        alert("列見出しが一致しませんでした。1行目に「大分類」「棚卸表表示」「管理システム」「中分類」「小分類」などの見出しを設定してください。");
+        return;
+      }
+      ensureDraftMeta();
+      const links = ensureBunruiCategoryLinks();
+      const cell = (row, c)=>{ if(c === undefined) return ""; const v = row[c]; return (v === undefined || v === null) ? "" : String(v).trim(); };
+      const addTo = (field, v)=>{ if(!draftOptions[field].includes(v)){ draftOptions[field].push(v); if(draftOrigin[field]) draftOrigin[field].push(null); return true; } return false; };
+      const stat = { dept: 0, bunrui: 0, pairs: 0, noInv: [] };
+      for(let r = 1; r < rows.length; r++){
+        const row = rows[r] || [];
+        const d = cell(row, col.dept);
+        if(d){
+          if(addTo("department", d)) stat.dept++;
+          const patch = {};
+          const inv = settingsParseFlag(cell(row, col.inv));
+          if(inv !== null) patch.inventory = inv;
+          ["pos:posSystem", "acc:accounting", "cred:creditAccount"].forEach(x=>{
+            const [k, f] = x.split(":"); const v = cell(row, col[k]);
+            if(v){ patch[f] = v; if(Array.isArray(draftOptions[f]) && !draftOptions[f].includes(v)){ draftOptions[f].push(v); if(draftOrigin[f]) draftOrigin[f].push(null); } }
+          });
+          draftOptions.departmentMeta[d] = Object.assign({}, draftOptions.departmentMeta[d], patch);
+          if(patch.inventory === false) stat.noInv.push(d);
+        }
+        const b = cell(row, col.bunrui);
+        if(b){
+          if(addTo("bunrui", b)) stat.bunrui++;
+          const c = cell(row, col.cat);
+          if(c){
+            addTo("category", c);
+            if(!Array.isArray(links[b])) links[b] = [];
+            if(!links[b].includes(c)){ links[b].push(c); stat.pairs++; }
+          }
+          const binv = settingsParseFlag(cell(row, col.binv));
+          const bd = cell(row, col.bdepts);
+          const bpatch = {};
+          if(binv !== null) bpatch.inventory = binv;
+          if(bd){
+            const names = bd.split(/[、,，\/・]/).map(x=>x.trim()).filter(Boolean);
+            names.forEach(n=>addTo("department", n));
+            bpatch.depts = (draftOptions.department || []).filter(x=>names.includes(x));
+          }
+          if(Object.keys(bpatch).length) draftOptions.bunruiMeta[b] = Object.assign({}, draftOptions.bunruiMeta[b], bpatch);
+        }
+      }
+      renderSettingsOptionsBody();
+      alert(`Excelファイルから分類を取り込みました（足すだけで、すでにある分類は消えません）。\n大分類 ${stat.dept}件・中分類 ${stat.bunrui}件を追加、中分類と小分類の組 ${stat.pairs}件を設定しました。` +
+        (stat.noInv.length ? `\n棚卸表に表示しない大分類：${stat.noInv.join("、")}` : "") +
+        "\n内容を確認し、問題なければ「保存」を押してください。");
     }finally{
       input.value = "";
     }
