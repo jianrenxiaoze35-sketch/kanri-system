@@ -4633,10 +4633,10 @@ const MATERIAL_DISP_GROUPS = (function(){
   const extGroups = { kigen: 1, shizai: 1, detail: 1, feature: 1, size: 1 };
   MATERIAL_DISP_GROUPS.forEach(grp=>{
     grp.items.forEach(it=>{
-      if(it.k.indexOf("kigenAvg") === 0){ it.col = it.k; it.off = true; return; } // 納品確認に賞味期限の日付を保存する項目がまだ無いため、値は「—」
-      if(/^other(Discount|Initial|Service|Shipping)$/.test(it.k)){ it.col = it.k; it.off = true; return; }
-      if(extGroups[grp.g]){ it.col = it.k; it.off = true; it.ext = true; }
-      if(it.k === "priceSmall"){ it.col = it.k; it.off = true; }
+      if(it.k.indexOf("kigenAvg") === 0){ it.col = it.k; it.off = false; return; } // 納品確認に賞味期限の日付を保存する項目がまだ無いため、値は「—」
+      if(/^other(Discount|Initial|Service|Shipping)$/.test(it.k)){ it.col = it.k; it.off = false; return; }
+      if(extGroups[grp.g]){ it.col = it.k; it.off = false; it.ext = true; }
+      if(it.k === "priceSmall"){ it.col = it.k; it.off = false; }
     });
   });
 })();
