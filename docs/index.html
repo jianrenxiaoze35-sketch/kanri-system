@@ -222,10 +222,11 @@
   #ptmTable td.ptm-auto{background:#f2f6f4;color:var(--accent);}
   #ptmTable tr.ptm-dup td{background:#fff4d6;}
   #productTable th.pg-head{cursor:pointer;user-select:none;background:#e2ebe6;}
-  #productTable tr.pg-row2 th{top:37px;}
+  #productTable tr.pg-row1 th{height:34px;box-sizing:border-box;}
+  #productTable tr.pg-row2 th{top:34px;height:34px;box-sizing:border-box;}
+  #productTable tr.pg-row3 th{top:68px;height:50px;box-sizing:border-box;font-weight:500;font-size:11.5px;line-height:1.35;}
+  #productTable td{line-height:1.45;}
   #productTable .pg-ph{display:none;color:var(--muted);}
-  #productTable.pg-off-price .pg-price, #productTable.pg-off-cost .pg-cost, #productTable.pg-off-detail .pg-detail, #productTable.pg-off-size .pg-size, #productTable.pg-off-account .pg-account{display:none;}
-  #productTable.pg-off-price .pg-ph-price, #productTable.pg-off-cost .pg-ph-cost, #productTable.pg-off-detail .pg-ph-detail, #productTable.pg-off-size .pg-ph-size, #productTable.pg-off-account .pg-ph-account{display:table-cell;}
   th{background:#eef2f0;position:sticky;top:0;text-align:center;color:#33413b;font-weight:600;}
   td.text{text-align:left;}
   tr:hover{background:#f7faf8;}
@@ -2524,7 +2525,7 @@
         <div class="form-field"><label>価格改定日(適用開始日)</label><input type="date" id="f_revisionDate"></div>
         <div class="form-field"><label>小売価格(税抜)</label><input type="number" id="f_retailPrice" step="1" oninput="recalc()"></div>
         <div class="form-field readonly"><label>原価率(自動計算)</label><input type="text" id="f_costRatio" readonly></div>
-        <div class="form-field"><label>卸価格／町民価格</label><input type="number" id="f_wholesalePrice" step="1" oninput="recalc()"></div>
+        <div class="form-field"><label>卸価格</label><input type="number" id="f_wholesalePrice" step="1" oninput="recalc()"></div>
         <div class="form-field readonly"><label>比率(卸÷小売=%)</label><input type="text" id="f_wholesaleRatio" readonly></div>
         <div class="form-field readonly"><label>卸原価率</label><input type="text" id="f_wholesaleCostRatio" readonly></div>
         <div class="form-field"><label>特別卸価格</label><input type="number" id="f_specialWholesalePrice" step="1" oninput="recalc()"></div>
@@ -2542,12 +2543,12 @@
         <div class="form-field"><label>仕入原価(仕入れ販売商品用)</label><input type="number" id="f_purchaseCost" step="1" oninput="recalc()"></div>
         <div class="form-field"><label>容量</label><input type="text" id="f_capacity"></div>
         <div class="form-field"><label>符号</label><input type="text" id="f_signCode"></div>
-        <div class="form-field"><label>種類</label><input type="text" id="f_liquorType"></div>
+        <div class="form-field"><label>種類／原酒</label><input type="text" id="f_liquorType"></div>
         <div class="form-field"><label>アルコール度数</label><input type="number" id="f_abv" step="any"></div>
         <div class="form-field"><label>精米歩合</label><input type="number" id="f_polishRatio" step="any"></div>
         <div class="form-field"><label>酒度</label><input type="number" id="f_sakeMeter" step="any"></div>
         <div class="form-field"><label>酸度</label><input type="number" id="f_acidity" step="any"></div>
-        <div class="form-field"><label>主原料</label><input type="text" id="f_mainIngredient"></div>
+        <div class="form-field"><label>原料米</label><input type="text" id="f_mainIngredient"></div>
         <div class="form-field"><label>縦(cm)</label><input type="number" id="f_depthCm" step="any" min="0"></div>
         <div class="form-field"><label>横(cm)</label><input type="number" id="f_widthCm" step="any" min="0"></div>
         <div class="form-field"><label>高さ(cm)</label><input type="number" id="f_heightCm" step="any" min="0"></div>
@@ -2567,6 +2568,7 @@
           </select>
         </div>
       </div>
+      <div class="form-grid" id="productExtGrid"></div>
       <div class="hint" style="margin-top:-6px;">※ レジ締め・売上集計ページの「商品データベース」はこの商品マスタと共通です。POS取込データの商品照合・伝票の会計区分にはこの区分の項目が使われます（原価計算・卸売の項目とは別管理です）。</div>
       <div class="hint">※ 原価は「資材費＋原料費＋労務費＋仕入原価」から自動計算されます。原価率・各比率・原価率系項目もすべて自動計算です。<br>※ 価格改定日を指定して保存すると、その日を適用開始日として価格改定履歴に自動記録されます。過去の履歴は一覧の「履歴」ボタンから確認できます。<br>※ 資材費・原料費は「レシピ管理」で登録した使用量から自動計算されます（レシピが未登録の場合は0円になります）。一覧の「資材」ボタンから内訳を確認できます。<br>※ 仕入原価は、仕入れて販売するだけの商品（レシピを持たない商品）の原価を手入力するための欄です。<br>※ 表示順は一覧の並び順に使われます（未入力の商品は末尾に表示）。</div>
     </form>
@@ -10632,7 +10634,8 @@ function openProductsBulk(){
     id: p.id, displayOrder: p.displayOrder, code: p.code, name: p.name, department: p.department, bunrui: p.bunrui || "", category: p.category,
     retailPrice: p.retailPrice, wholesalePrice: p.wholesalePrice, specialWholesalePrice: p.specialWholesalePrice, directSalePrice: p.directSalePrice, price75: p.price75, price87: p.price87,
     laborCost: p.laborCost, purchaseCost: p.purchaseCost, capacity: p.capacity, signCode: p.signCode, liquorType: p.liquorType, abv: p.abv, polishRatio: p.polishRatio, sakeMeter: p.sakeMeter, acidity: p.acidity, mainIngredient: p.mainIngredient, depthCm: p.depthCm, widthCm: p.widthCm, heightCm: p.heightCm, accounting: p.accounting, creditAccount: p.creditAccount, customer: p.customer,
-    posSystem: p.posSystem, posTaxRate: p.posTaxRate ?? 0.1
+    posSystem: p.posSystem, posTaxRate: p.posTaxRate ?? 0.1,
+    x: (function(){ const o = {}; PRODUCT_EXT_FIELDS.forEach(f=>{ const v = pxv(p, f.k); o[f.k] = (v === undefined || v === null) ? "" : v; }); return o; })()
   }));
   renderProductsBulkGrid();
   document.getElementById("productsBulkModalOverlay").classList.add("show");
@@ -10643,7 +10646,7 @@ function closeProductsBulk(){
 }
 
 function addProductBulkRow(){
-  productsBulkDraft.push({ id:"", displayOrder:"", code:"", name:"", department:"", bunrui:"", category:"", retailPrice:"", wholesalePrice:"", specialWholesalePrice:"", directSalePrice:"", price75:"", price87:"", laborCost:"", purchaseCost:"", capacity:"", signCode:"", liquorType:"", abv:"", polishRatio:"", sakeMeter:"", acidity:"", mainIngredient:"", depthCm:"", widthCm:"", heightCm:"", accounting:"", creditAccount:"", customer:"", posSystem:"", posTaxRate:0.1 });
+  productsBulkDraft.push({ id:"", displayOrder:"", code:"", name:"", department:"", bunrui:"", category:"", retailPrice:"", wholesalePrice:"", specialWholesalePrice:"", directSalePrice:"", price75:"", price87:"", laborCost:"", purchaseCost:"", capacity:"", signCode:"", liquorType:"", abv:"", polishRatio:"", sakeMeter:"", acidity:"", mainIngredient:"", depthCm:"", widthCm:"", heightCm:"", accounting:"", creditAccount:"", customer:"", posSystem:"", posTaxRate:0.1, x:{} });
   renderProductsBulkGrid();
 }
 
@@ -10652,6 +10655,10 @@ function removeProductBulkRow(i){
   renderProductsBulkGrid();
 }
 
+function updateProductBulkX(i, k, value){
+  const r = productsBulkDraft[i]; if(!r.x) r.x = {};
+  r.x[k] = value;
+}
 function updateProductBulk(i, field, value){
   const numeric = ["retailPrice","wholesalePrice","specialWholesalePrice","directSalePrice","price75","price87","laborCost","purchaseCost","abv","polishRatio","sakeMeter","acidity","depthCm","widthCm","heightCm","displayOrder","posTaxRate"];
   productsBulkDraft[i][field] = numeric.includes(field) ? (value === "" ? "" : parseFloat(value)) : value;
@@ -10678,19 +10685,19 @@ function renderProductsBulkGrid(){
         <div class="form-field"><label>中分類</label>${bulkSelect(OPTIONS.bunrui, r.bunrui, `updateProductBulk(${i},'bunrui',this.value)`)}</div>
         <div class="form-field"><label>小分類</label>${bulkSelect(filteredCategoryListForBunrui(r.bunrui, r.category), r.category, `updateProductBulk(${i},'category',this.value)`)}</div>
         <div class="form-field"><label>小売価格</label><input type="number" value="${r.retailPrice ?? ''}" oninput="updateProductBulk(${i},'retailPrice',this.value)"></div>
-        <div class="form-field"><label>卸価格／町民価格</label><input type="number" value="${r.wholesalePrice ?? ''}" oninput="updateProductBulk(${i},'wholesalePrice',this.value)"></div>
+        <div class="form-field"><label>卸価格</label><input type="number" value="${r.wholesalePrice ?? ''}" oninput="updateProductBulk(${i},'wholesalePrice',this.value)"></div>
         <div class="form-field"><label>特別卸価格</label><input type="number" value="${r.specialWholesalePrice ?? ''}" oninput="updateProductBulk(${i},'specialWholesalePrice',this.value)"></div>
         <div class="form-field"><label>直販売価</label><input type="number" value="${r.directSalePrice ?? ''}" oninput="updateProductBulk(${i},'directSalePrice',this.value)"></div>
         <div class="form-field"><label>労務費</label><input type="number" value="${r.laborCost ?? ''}" oninput="updateProductBulk(${i},'laborCost',this.value)"></div>
         <div class="form-field"><label>仕入原価</label><input type="number" value="${r.purchaseCost ?? ''}" oninput="updateProductBulk(${i},'purchaseCost',this.value)"></div>
         <div class="form-field"><label>容量</label><input type="text" value="${escAttr(r.capacity)}" oninput="updateProductBulk(${i},'capacity',this.value)"></div>
         <div class="form-field"><label>符号</label><input type="text" value="${escAttr(r.signCode)}" oninput="updateProductBulk(${i},'signCode',this.value)"></div>
-        <div class="form-field"><label>種類</label><input type="text" value="${escAttr(r.liquorType)}" oninput="updateProductBulk(${i},'liquorType',this.value)"></div>
+        <div class="form-field"><label>種類／原酒</label><input type="text" value="${escAttr(r.liquorType)}" oninput="updateProductBulk(${i},'liquorType',this.value)"></div>
         <div class="form-field"><label>アルコール度数</label><input type="number" step="any" value="${r.abv ?? ''}" oninput="updateProductBulk(${i},'abv',this.value)"></div>
         <div class="form-field"><label>精米歩合</label><input type="number" step="any" value="${r.polishRatio ?? ''}" oninput="updateProductBulk(${i},'polishRatio',this.value)"></div>
         <div class="form-field"><label>酒度</label><input type="number" step="any" value="${r.sakeMeter ?? ''}" oninput="updateProductBulk(${i},'sakeMeter',this.value)"></div>
         <div class="form-field"><label>酸度</label><input type="number" step="any" value="${r.acidity ?? ''}" oninput="updateProductBulk(${i},'acidity',this.value)"></div>
-        <div class="form-field"><label>主原料</label><input type="text" value="${escAttr(r.mainIngredient)}" oninput="updateProductBulk(${i},'mainIngredient',this.value)"></div>
+        <div class="form-field"><label>原料米</label><input type="text" value="${escAttr(r.mainIngredient)}" oninput="updateProductBulk(${i},'mainIngredient',this.value)"></div>
         <div class="form-field"><label>縦(cm)</label><input type="number" step="any" value="${r.depthCm ?? ''}" oninput="updateProductBulk(${i},'depthCm',this.value)"></div>
         <div class="form-field"><label>横(cm)</label><input type="number" step="any" value="${r.widthCm ?? ''}" oninput="updateProductBulk(${i},'widthCm',this.value)"></div>
         <div class="form-field"><label>高さ(cm)</label><input type="number" step="any" value="${r.heightCm ?? ''}" oninput="updateProductBulk(${i},'heightCm',this.value)"></div>
@@ -10704,6 +10711,7 @@ function renderProductsBulkGrid(){
             <option value="0.08" ${Number(r.posTaxRate)===0.08?"selected":""}>8%</option>
           </select>
         </div>
+        ${PRODUCT_EXT_FIELDS.map(f=>`<div class="form-field"><label>${f.label}</label><input type="${f.t === "num" ? "number" : "text"}"${f.t === "num" ? ' step="any"' : ""} value="${escAttr(String((r.x && r.x[f.k] !== undefined && r.x[f.k] !== null) ? r.x[f.k] : ""))}" oninput="updateProductBulkX(${i},'${f.k}',this.value)"></div>`).join("")}
       </div>
     </div>
   `).join("");
@@ -10741,7 +10749,7 @@ function saveProductsBulk(){
     }
     const updatedAt = priceHistory.length ? priceHistory[priceHistory.length-1].date : today;
 
-    return {
+    return pxApply(Object.assign({}, original || {}, {
       id, displayOrder: (r.displayOrder===undefined || r.displayOrder===null || r.displayOrder==="") ? null : parseFloat(r.displayOrder),
       code: r.code.toString().trim(), name: r.name.toString().trim(),
       department: r.department||"", bunrui: r.bunrui||"", category: r.category||"",
@@ -10758,7 +10766,7 @@ function saveProductsBulk(){
       posSystem: r.posSystem||"", posTaxRate: parseFloat(r.posTaxRate)||0.1,
       storageLocations: original && Array.isArray(original.storageLocations) ? original.storageLocations : [],
       priceHistory, updatedAt
-    };
+    }), pxNormalize(r.x));
   });
   products = newProducts;
   revealProductsInView(newProducts);
@@ -13165,7 +13173,19 @@ function refreshProductCategoryOptions(preserveValue){
   cSel.value = keep || "";
 }
 
+// 追加の項目の入力欄（一覧のExcel形式の項目）。初めて開くときに作る
+function renderProductExtForm(){
+  const box = document.getElementById("productExtGrid");
+  if(!box || box.dataset.built) return;
+  let h = "", last = "";
+  PRODUCT_EXT_FIELDS.forEach(f=>{
+    if(f.sec !== last){ h += `<div class="section-title">追加項目：${f.sec}</div>`; last = f.sec; }
+    h += `<div class="form-field"><label>${f.label}</label><input type="${f.t === "num" ? "number" : "text"}"${f.t === "num" ? ' step="any"' : ""} id="f_x_${f.k}"></div>`;
+  });
+  box.innerHTML = h; box.dataset.built = "1";
+}
 function openForm(product){
+  renderProductExtForm();
   document.getElementById("modalTitle").textContent = product ? "商品を編集" : "商品を新規追加";
   document.getElementById("productForm").reset();
   document.getElementById("f_id").value = product ? product.id : "";
@@ -13202,6 +13222,7 @@ function openForm(product){
     document.getElementById("f_customer").value = product.customer || "";
     document.getElementById("f_posSystem").value = product.posSystem || "";
     document.getElementById("f_posTaxRate").value = product.posTaxRate ?? 0.1;
+    PRODUCT_EXT_FIELDS.forEach(f=>{ const el = document.getElementById("f_x_" + f.k); if(el) el.value = pxv(product, f.k) ?? ""; });
   } else {
     document.getElementById("f_posTaxRate").value = 0.1;
   }
@@ -13285,8 +13306,11 @@ function saveProduct(){
     priceHistory, updatedAt
   };
 
-  if(idx>=0) products[idx] = record; else products.push(record);
-  revealProductsInView([record]);
+  const xRaw = {}; PRODUCT_EXT_FIELDS.forEach(f=>{ const el = document.getElementById("f_x_" + f.k); if(el) xRaw[f.k] = el.value; });
+  // 保存済みの商品の、この画面に無い項目（POS登録の状態など）は残す
+  const full = pxApply(Object.assign({}, idx>=0 ? products[idx] : {}, record), pxNormalize(xRaw));
+  if(idx>=0) products[idx] = full; else products.push(full);
+  revealProductsInView([full]);
   save();
   closeForm();
 }
@@ -13346,22 +13370,105 @@ function fmtPct(n){
   return (n===undefined||n===null||n==="") ? "" : n + "%";
 }
 
-/* ---- 商品マスタ一覧：項目のグループ（見出しをクリックで、グループ内の列を折りたたむ／開く） ----
-   PRODUCT_COLS の順がそのまま列の順。g が付いた列は、そのグループの見出しの下にまとまる。 */
-const PRODUCT_COLS = [
-  {k:"displayOrder",h:"表示順"},{k:"code",h:"商品コード"},{k:"name",h:"商品名"},{k:"department",h:"大分類"},{k:"bunrui",h:"中分類"},{k:"category",h:"小分類"},
-  {k:"retailPrice",h:"小売価格<br>(税抜)",g:"price"},{k:"costRatio",h:"原価率",g:"price"},
-  {k:"wholesalePrice",h:"卸価格<br>／町民価格",g:"price"},{k:"wholesaleRatio",h:"比率<br>(卸÷小売)",g:"price"},{k:"wholesaleCostRatio",h:"卸原価率",g:"price"},
-  {k:"specialWholesalePrice",h:"特別卸価格",g:"price"},{k:"specialWholesaleRatio",h:"比率<br>(特別卸÷小売)",g:"price"},{k:"specialWholesaleCostRatio",h:"特別卸原価率",g:"price"},
-  {k:"directSalePrice",h:"直販売価",g:"price"},
-  {k:"price75",h:"75%価格<br>(円)",g:"price"},{k:"price87",h:"87%価格<br>(円)",g:"price"},
-  {k:"cost",h:"原価",g:"cost"},{k:"materialsCost",h:"資材費",g:"cost"},{k:"rawMaterialCost",h:"原料費",g:"cost"},{k:"laborCost",h:"労務費",g:"cost"},{k:"purchaseCost",h:"仕入原価",g:"cost"},
-  {k:"capacity",h:"容量",g:"detail"},{k:"signCode",h:"符号",g:"detail"},{k:"liquorType",h:"種類",g:"detail"},{k:"abv",h:"アルコール<br>度数",g:"detail"},{k:"polishRatio",h:"精米歩合",g:"detail"},{k:"sakeMeter",h:"酒度",g:"detail"},{k:"acidity",h:"酸度",g:"detail"},{k:"mainIngredient",h:"主原料",g:"detail"},
-  {k:"depthCm",h:"縦(cm)",g:"size"},{k:"widthCm",h:"横(cm)",g:"size"},{k:"heightCm",h:"高さ(cm)",g:"size"},
-  {k:"accounting",h:"会計区分",g:"account"},{k:"creditAccount",h:"貸方科目",g:"account"},
-  {k:"customer",h:"売り先"},{k:"updatedAt",h:"更新日<br>(適用開始)"},{k:"posSystem",h:"POS<br>システム"},{k:"posTaxRate",h:"税率<br>(POS)"}
+/* ---- 商品マスタ一覧：項目（Excel「商品マスタ」の表と同じ構成） ----
+   PRODUCT_COLS の順がそのまま列の順（設定「商品マスタ表示」の項目の順も同じ）。
+   各項目は cells（その項目の列。税抜／税込などを1つのセルに2行で重ねる）を持つ。
+   g が付いた項目は、そのグループの見出し（クリックで開閉）の下にまとまる。keep が付いたセルは、グループを閉じても残る。
+   追加の項目（PRODUCT_EXT_FIELDS）は、商品の ext に保存する（JAN・カテゴリーは、これまでどおり商品の jan・posCategory）。 */
+const PX_TOP = { jan:1, posCategory:1 };
+function pxv(p, k){ return PX_TOP[k] ? p[k] : (p.ext || {})[k]; }
+function pxText(v){ return (v === undefined || v === null || v === "") ? "" : cloudEsc(String(v)); }
+function pxNum(v){ return (v === undefined || v === null || v === "") ? "" : fmtNum(v); }
+const PRODUCT_EXT_FIELDS = [
+  { k:"jan", label:"JAN", t:"text", sec:"コード" }, { k:"itf", label:"ITFコード", t:"text", sec:"コード" },
+  { k:"townPrice", label:"町民・町内価格(税抜)", t:"num", sec:"価格" }, { k:"staffPrice", label:"従業員価格(税抜)", t:"num", sec:"価格" }, { k:"producerPrice", label:"生産者価格(税抜)", t:"num", sec:"価格" },
+  { k:"otherCost", label:"原価 その他(金額)", t:"num", sec:"原価" },
+  { k:"container", label:"容器", t:"text", sec:"商品詳細" }, { k:"storageTemp", label:"保存温度帯", t:"text", sec:"商品詳細" },
+  { k:"aroma", label:"香り", t:"text", sec:"商品特徴" }, { k:"taste", label:"味わい", t:"text", sec:"商品特徴" }, { k:"sweetDry", label:"甘辛", t:"text", sec:"商品特徴" },
+  { k:"howToDrink", label:"飲み方", t:"text", sec:"商品特徴" }, { k:"feature", label:"特徴", t:"text", sec:"商品特徴" }, { k:"sizeGroup", label:"サイズ／重量グループ", t:"text", sec:"商品特徴" },
+  { k:"caseQty", label:"入数", t:"num", sec:"サイズ／重量" }, { k:"caseWeight", label:"ケース重量(Kg)", t:"num", sec:"サイズ／重量" },
+  { k:"caseD", label:"ケース外寸(mm)縦", t:"num", sec:"サイズ／重量" }, { k:"caseW", label:"ケース外寸(mm)横", t:"num", sec:"サイズ／重量" }, { k:"caseH", label:"ケース外寸(mm)高さ", t:"num", sec:"サイズ／重量" },
+  { k:"unitWeight", label:"単品重量(g)", t:"num", sec:"サイズ／重量" },
+  { k:"unitD", label:"単品外寸(mm)縦", t:"num", sec:"サイズ／重量" }, { k:"unitW", label:"単品外寸(mm)横", t:"num", sec:"サイズ／重量" }, { k:"unitH", label:"単品外寸(mm)高さ", t:"num", sec:"サイズ／重量" },
+  { k:"supplier", label:"仕入先", t:"text", sec:"その他" }, { k:"posCategory", label:"カテゴリー", t:"text", sec:"その他" }
 ];
-const PRODUCT_COL_GROUPS = { price:"価格", cost:"原価", size:"サイズ", account:"勘定", detail:"商品詳細" };
+// 追加の項目の値を、商品へ書き込む（JAN・カテゴリーは商品の直下、ほかは ext。ext の、ここに無いキーは残す）
+function pxApply(target, xv){
+  const ext = Object.assign({}, target.ext || {});
+  Object.keys(xv || {}).forEach(k=>{ if(PX_TOP[k]) target[k] = xv[k] || ""; else ext[k] = xv[k]; });
+  target.ext = ext;
+  return target;
+}
+// 入力された値（文字）を、保存する形にそろえる
+function pxNormalize(raw){
+  const o = {};
+  PRODUCT_EXT_FIELDS.forEach(f=>{
+    if(!raw || !(f.k in raw)) return;
+    const v = raw[f.k];
+    o[f.k] = f.t === "num" ? numOrNull(v) : ((v === undefined || v === null) ? null : (String(v).trim() || null));
+  });
+  return o;
+}
+const PRODUCT_SHIZAI_KINDS = [["shizaiBin","瓶",/瓶|ビン/], ["shizaiCan","缶",/缶/], ["shizaiCap","キャップ",/キャップ|王冠/], ["shizaiFront","表ラベル",/表ラベル|表/], ["shizaiBack","裏ラベル",/裏ラベル|裏/], ["shizaiCarton","カートン",/カートン|段ボール|ダンボール/], ["shizaiOther","その他",null]];
+// 資材費の内訳（原価/レシピ登録の資材を、小分類で瓶・缶・キャップ…に分ける。どれにも当てはまらないものは「その他」）
+function productMaterialBreakdown(p){
+  const out = {}; PRODUCT_SHIZAI_KINDS.forEach(k=>{ out[k[1]] = { names: [], amount: 0 }; });
+  const recipe = getRecipeForProduct(p.id); if(!recipe) return out;
+  (recipe.items || []).forEach(it=>{
+    const m = materials.find(x=>x.id === it.materialId); if(!m || m.bunrui !== "資材") return;
+    const amount = (parseFloat(it.usage) || 0) * recipeItemSmallPer(m, it) * computeMaterialUnitPrice(m);
+    const sc = String(m.subCategory || ""); let kind = "その他";
+    const hit = PRODUCT_SHIZAI_KINDS.find(k=>k[2] && k[2].test(sc)) || PRODUCT_SHIZAI_KINDS.find(k=>k[2] && k[2].test(String(m.name || "")));
+    if(hit) kind = hit[1];
+    out[kind].amount += amount; if(m.name && !out[kind].names.includes(m.name)) out[kind].names.push(m.name);
+  });
+  return out;
+}
+function productRowCtx(p, d, badge){
+  const other = parseFloat(pxv(p, "otherCost")) || 0;
+  return { d, badge: badge || "", tax: parseFloat(p.posTaxRate) || 0.1, other, cost: d.cost + other, mat: productMaterialBreakdown(p) };
+}
+const PRODUCT_COLS = (function(){
+  const txt = (k, h, g, get)=>({ k, h, g, cells:[{ text:true, f:p=>pxText(get(p)) }] });
+  const num = (k, h, g, get)=>({ k, h, g, cells:[{ f:p=>pxNum(get(p)) }] });
+  const price = (k, h, get, retail)=>({ k, h, g:"price", cells:[
+    { h:"税抜価格<br>税込価格", keep: !!retail, f:(p, x)=>{ const v = get(p); return v > 0 ? fmtNum(v) + "<br>" + fmtNum(Math.round(v * (1 + x.tax))) : ""; } },
+    { h: retail ? "原価％" : "原価％<br>小売％", f:(p, x)=>{ const v = get(p); if(!(v > 0)) return ""; const c = fmtPct(pctNum(x.cost, v)); if(retail) return c; const r = pctNum(v, parseFloat(p.retailPrice) || 0); return c + "<br>" + (r === "" ? "" : fmtPct(r)); } } ] });
+  const costItem = (k, h, get, keep)=>({ k, h, g:"cost", cells:[{ h:"金額<br>構成比％", keep: !!keep, f:(p, x)=>{ const v = get(p, x); if(!v) return ""; return fmtNum(Math.round(v * 100) / 100) + "<br>" + fmtPct(pctNum(v, x.cost)); } }] });
+  const shizai = PRODUCT_SHIZAI_KINDS.map(n=>({ k:n[0], h:n[1], g:"shizai", cells:[
+    { h:"名称<br>金額", text:true, f:(p, x)=>{ const b = x.mat[n[1]]; return b.amount ? cloudEsc(b.names.join("、")) + "<br>" + fmtNum(Math.round(b.amount * 100) / 100) : ""; } },
+    { h:"構成比％", f:(p, x)=>{ const b = x.mat[n[1]]; return b.amount ? fmtPct(pctNum(b.amount, x.d.materialsCost)) : ""; } } ] }));
+  const dims = (k, h, g, keys, cmFallback)=>({ k, h, g, cells:[["縦", keys[0], "depthCm"], ["横", keys[1], "widthCm"], ["高さ", keys[2], "heightCm"]].map(a=>({ h:a[0], f:p=>{
+    let v = pxv(p, a[1]); if((v === undefined || v === null || v === "") && cmFallback && p[a[2]] !== undefined && p[a[2]] !== null && p[a[2]] !== "") v = Math.round(p[a[2]] * 10 * 100) / 100;
+    return pxNum(v); } })) });
+  const X = k=>(p=>pxv(p, k));
+  return [].concat(
+    [{ k:"code", h:"商品コード", g:"code", cells:[{ keep:true, text:true, f:p=>pxText(p.code) }] }, txt("jan", "JAN", "code", p=>p.jan), txt("itf", "ITFコード", "code", X("itf")),
+     { k:"name", h:"商品名", cells:[{ text:true, cls:"pt-name", f:(p, x)=>pxText(p.name) + x.badge }] }],
+    [price("retailPrice", "小売価格", p=>parseFloat(p.retailPrice) || 0, true), price("townPrice", "町民・町内価格", p=>parseFloat(pxv(p, "townPrice")) || 0),
+     price("staffPrice", "従業員価格", p=>parseFloat(pxv(p, "staffPrice")) || 0), price("producerPrice", "生産者価格", p=>parseFloat(pxv(p, "producerPrice")) || 0),
+     price("wholesalePrice", "卸価格", p=>parseFloat(p.wholesalePrice) || 0), price("price75", "75％価格", p=>calcRatePrice(p.retailPrice, 0.75) || 0),
+     price("price87", "87％価格", p=>calcRatePrice(p.retailPrice, 0.87) || 0), price("directSalePrice", "直売価格", p=>parseFloat(p.directSalePrice) || 0)],
+    [{ k:"cost", h:"原価", g:"cost", cells:[{ keep:true, calc:true, f:(p, x)=>x.cost ? fmtNum(Math.round(x.cost * 100) / 100) : "" }] },
+     costItem("purchaseCost", "仕入原価", p=>parseFloat(p.purchaseCost) || 0), costItem("materialsCost", "資材費", (p, x)=>x.d.materialsCost),
+     costItem("rawMaterialCost", "原料費", (p, x)=>x.d.rawMaterialCost), costItem("laborCost", "労務費", p=>parseFloat(p.laborCost) || 0), costItem("otherCost", "その他", (p, x)=>x.other)],
+    shizai,
+    [txt("capacity", "容量", "detail", p=>p.capacity), txt("container", "容器", "detail", X("container")), txt("liquorType", "種類／原酒", "detail", p=>p.liquorType), txt("signCode", "符号", "detail", p=>p.signCode),
+     num("abv", "アルコール度数", "detail", p=>p.abv), num("polishRatio", "精米歩合", "detail", p=>p.polishRatio), num("sakeMeter", "酒度", "detail", p=>p.sakeMeter), num("acidity", "酸度", "detail", p=>p.acidity),
+     txt("mainIngredient", "原料米", "detail", p=>p.mainIngredient), txt("storageTemp", "保存温度帯", "detail", X("storageTemp"))],
+    [txt("aroma", "香り", "feature", X("aroma")), txt("taste", "味わい", "feature", X("taste")), txt("sweetDry", "甘辛", "feature", X("sweetDry")), txt("howToDrink", "飲み方", "feature", X("howToDrink")),
+     txt("feature", "特徴", "feature", X("feature")), txt("sizeGroup", "サイズ／重量グループ", "feature", X("sizeGroup"))],
+    [num("caseQty", "入数", "size", X("caseQty")), num("caseWeight", "ケース重量（Kg）", "size", X("caseWeight")), dims("caseDims", "ケース外寸（mm）", "size", ["caseD", "caseW", "caseH"], false),
+     num("unitWeight", "単品重量（g）", "size", X("unitWeight")), dims("unitDims", "単品外寸（mm）", "size", ["unitD", "unitW", "unitH"], true)],
+    [txt("accounting", "会計区分", "account", p=>p.accounting), txt("creditAccount", "貸方科目", "account", p=>p.creditAccount)],
+    [txt("supplier", "仕入先", "", X("supplier")), txt("customer", "売り先", "", p=>p.customer),
+     { k:"updatedAt", h:"更新日(適用開始)", cells:[{ text:true, f:p=>p.updatedAt ? cloudEsc(formatDateDisplay(p.updatedAt)) + "〜" : "" }] },
+     txt("posSystem", "管理システム/POS", "", p=>p.posSystem), txt("posCategory", "カテゴリー", "", p=>p.posCategory),
+     { k:"storageLocations", h:"保管場所", cells:[{ text:true, f:p=>pxText(Array.isArray(p.storageLocations) ? p.storageLocations.join("、") : "") }] },
+     { k:"posTaxRate", h:"税率", cells:[{ f:p=>p.posTaxRate ? (Math.round(p.posTaxRate * 1000) / 10) + "%" : "" }] }]
+  );
+})();
+const PRODUCT_COL_GROUPS = { code:"コード", price:"価格", cost:"原価", shizai:"資材", detail:"商品詳細", feature:"商品特徴", size:"サイズ／重量", account:"勘定" };
 const PRODUCT_GROUP_COLLAPSED_KEY = "kanri_product_group_collapsed_v1";
 let productGroupCollapsed = new Set();
 try{ productGroupCollapsed = new Set(JSON.parse(localStorage.getItem(PRODUCT_GROUP_COLLAPSED_KEY) || "[]")); }catch(e){}
@@ -13400,21 +13507,25 @@ function productVisibleCols(){
   const hide = productHiddenColsForView();
   return PRODUCT_COLS.filter(c=>c.k === "name" || !hide.has(c.k));
 }
-// 一覧の本体（tbody）の、表示しない項目の列を隠す。見出しは renderProductTableHead が、表示する項目だけで作る。
+// グループの開閉の規則（閉じたとき、keep の付いていない列を隠し、「…」の列を出す）
 function applyProductColumnStyle(){
   let st = document.getElementById("productColStyle");
   if(!st){ st = document.createElement("style"); st.id = "productColStyle"; document.head.appendChild(st); }
-  const vis = new Set(productVisibleCols().map(c=>c.k));
-  const rules = []; let idx = 2; // 1列目は、選択のチェック
-  PRODUCT_COLS.forEach((c, i)=>{
-    if(!vis.has(c.k)) rules.push(`#productTable tbody td:nth-child(${idx}){display:none !important;}`);
-    idx++;
-    if(c.g && !(PRODUCT_COLS[i+1] && PRODUCT_COLS[i+1].g === c.g)){ // グループの最後の「…」の列
-      if(!PRODUCT_COLS.some(x=>x.g === c.g && vis.has(x.k))) rules.push(`#productTable tbody td:nth-child(${idx}){display:none !important;}`);
-      idx++;
-    }
+  const rules = [];
+  Object.keys(PRODUCT_COL_GROUPS).forEach(g=>{
+    rules.push(`#productTable.pg-off-${g} .pg-${g}{display:none;}`, `#productTable.pg-off-${g} .pg-ph-${g}{display:table-cell;}`);
   });
   st.textContent = rules.join("\n");
+}
+// 表示する項目の、列（セル）を順に並べる。グループに「閉じても残る列」が無いときは、最後に「…」の列を付ける
+function productLeaves(){
+  const items = productVisibleCols(), leaves = [];
+  items.forEach((it, idx)=>{
+    it.cells.forEach((c, i)=>leaves.push({ it, c, i, g: it.g || "", keep: !!c.keep }));
+    const next = items[idx + 1];
+    if(it.g && !(next && next.g === it.g) && !leaves.some(l=>l.g === it.g && l.keep)) leaves.push({ ph: true, g: it.g });
+  });
+  return leaves;
 }
 /* ---- 商品の選択（資材等マスタ登録のための、チェック） ---- */
 let selectedProductIds = new Set();
@@ -13440,34 +13551,47 @@ function updateProductSelectUi(){
 function applyProductGroupState(){
   const t = document.getElementById("productTable");
   if(!t) return;
+  const leaves = productLeaves();
   Object.keys(PRODUCT_COL_GROUPS).forEach(g=>{
     const col = productGroupCollapsed.has(g);
     t.classList.toggle("pg-off-" + g, col);
     const th = t.querySelector(`th[data-pgroup="${g}"]`);
     if(th){
-      const n = productVisibleCols().filter(c=>c.g === g).length;
-      th.colSpan = col ? 1 : n;
+      const gl = leaves.filter(l=>l.g === g && !l.ph);
+      const keepN = gl.filter(l=>l.keep).length;
+      th.colSpan = col ? (keepN || 1) : gl.length;
       th.querySelector(".pg-arrow").textContent = col ? "▶" : "▼";
     }
+  });
+  t.querySelectorAll("th[data-pitem]").forEach(th=>{
+    const it = PRODUCT_COLS.find(x=>x.k === th.dataset.pitem); if(!it) return;
+    const col = productGroupCollapsed.has(it.g);
+    const keepN = it.cells.filter(c=>c.keep).length;
+    th.style.display = (col && !keepN) ? "none" : "";
+    th.colSpan = col ? Math.max(keepN, 1) : it.cells.length;
   });
 }
 function renderProductTableHead(){
   const head = document.getElementById("productTableHead");
   if(!head) return;
-  const cols = productVisibleCols(); // 表示設定で隠した項目は、見出しに出さない
-  let r1 = `<th rowspan="2" class="pt-chk"><input type="checkbox" id="productSelectAll" onchange="productSelectAll(this.checked)" title="表示中の商品を、すべて選ぶ／外す"></th>`, r2 = "";
-  for(let i = 0; i < cols.length; i++){
-    const c = cols[i];
-    if(!c.g){ r1 += `<th rowspan="2"${c.k === "name" ? ' class="pt-name"' : ""}>${c.h}</th>`; continue; }
-    const lastOfGroup = !(cols[i+1] && cols[i+1].g === c.g);
-    const ph = lastOfGroup ? `<th class="pg-ph pg-ph-${c.g}">…</th>` : "";
-    if(i > 0 && cols[i-1].g === c.g){ r2 += `<th class="pg-m pg-${c.g}">${c.h}</th>${ph}`; continue; }
-    const n = cols.filter(x=>x.g === c.g).length;
-    r1 += `<th data-pgroup="${c.g}" colspan="${n}" class="pg-head" onclick="toggleProductGroup('${c.g}')" title="クリックで、この項目のまとまりを折りたたむ／開く"><span class="pg-arrow">▼</span> ${PRODUCT_COL_GROUPS[c.g]}</th>`;
-    r2 += `<th class="pg-m pg-${c.g}">${c.h}</th>${ph}`;
-  }
-  r1 += `<th rowspan="2" class="actions-col">操作</th>`;
-  head.innerHTML = `<tr>${r1}</tr><tr class="pg-row2">${r2}</tr>`;
+  const items = productVisibleCols(); // 表示設定で隠した項目は、見出しに出さない
+  const anySub = items.some(it=>it.cells.some(c=>c.h));
+  let r1 = `<th rowspan="3" class="pt-chk"><input type="checkbox" id="productSelectAll" onchange="productSelectAll(this.checked)" title="表示中の商品を、すべて選ぶ／外す"></th>`, r2 = "", r3 = "";
+  items.forEach((it, i)=>{
+    if(!it.g){ r1 += `<th rowspan="3"${it.k === "name" ? ' class="pt-name"' : ""}>${it.h}</th>`; return; }
+    const firstOfGroup = !(items[i-1] && items[i-1].g === it.g);
+    const lastOfGroup = !(items[i+1] && items[i+1].g === it.g);
+    if(firstOfGroup){
+      r1 += `<th data-pgroup="${it.g}" colspan="1" class="pg-head" onclick="toggleProductGroup('${it.g}')" title="クリックで、この項目のまとまりを折りたたむ／開く"><span class="pg-arrow">▼</span> ${PRODUCT_COL_GROUPS[it.g]}</th>`;
+    }
+    const hasSub = it.cells.some(c=>c.h);
+    const itemKeep = it.cells.some(c=>c.keep);
+    r2 += `<th data-pitem="${it.k}" colspan="${it.cells.length}" rowspan="${hasSub ? 1 : (anySub ? 2 : 1)}" class="pg-m${itemKeep ? "" : " pg-" + it.g}">${it.h}</th>`;
+    if(hasSub) it.cells.forEach(c=>{ r3 += `<th class="pg-sub${c.keep ? "" : " pg-" + it.g}">${c.h || ""}</th>`; });
+    if(lastOfGroup && !items.some(x=>x.g === it.g && x.cells.some(c=>c.keep))) r2 += `<th rowspan="${anySub ? 2 : 1}" class="pg-ph pg-ph-${it.g}">…</th>`;
+  });
+  r1 += `<th rowspan="3" class="actions-col">操作</th>`;
+  head.innerHTML = `<tr class="pg-row1">${r1}</tr><tr class="pg-row2">${r2}</tr><tr class="pg-row3">${r3}</tr>`;
   applyProductGroupState();
   applyProductColumnStyle();
   updateProductSelectUi();
@@ -13506,7 +13630,7 @@ function renderProductDisplaySettings(){
           return `<td class="pd-chk"><input type="checkbox" ${anyOn ? "checked" : ""} data-v="${cloudEsc(x.v)}" data-g="${g}" onchange="productDispToggleGroup(this.dataset.v, this.dataset.g, this.checked)"></td>`;
         }).join("") + `</tr>`;
     }
-    if(g !== lastG && !g && lastG && lastG !== "__none__"){ body += `<tr class="pd-group"><td colspan="${views.length + 1}">基本・その他</td></tr>`; }
+    if(g !== lastG && !g && lastG && lastG !== "__none__" && c.k !== "name"){ body += `<tr class="pd-group"><td colspan="${views.length + 1}">基本・その他</td></tr>`; }
     lastG = g;
     const label = c.h.replace(/<br>/g, "");
     body += `<tr><td class="pd-label">${cloudEsc(label)}</td>` + views.map(x=>{
@@ -13781,6 +13905,7 @@ function render(){
   });
   const body = document.getElementById("tableBody");
   let noStockLinkCount = 0;
+  const leaves = productLeaves();
   body.innerHTML = list.map(p=>{
     const d = computeDisplayFields(p);
     // この商品にレシピが登録されていない（＝販売しても原料・資材の在庫数(計算)が一切減らない）場合に警告を出す。
@@ -13789,53 +13914,16 @@ function render(){
     const noStockLinkBadge = noStockLink
       ? `<span title="レシピが未登録のため、この商品の販売は原料・資材・半製品マスタの「在庫数(計算)」に反映されません。「資材」ボタンからレシピを登録してください。" style="display:inline-block;margin-left:4px;color:#fff;background:var(--danger);border-radius:3px;padding:0 4px;font-size:10px;font-weight:700;cursor:help;">在庫未紐付け</span>`
       : "";
+    const ctx = productRowCtx(p, d, noStockLinkBadge);
+    const cells = leaves.map(l=>{
+      if(l.ph) return `<td class="pg-ph pg-ph-${l.g}">…</td>`;
+      const cls = [l.g && !l.keep ? "pg-" + l.g : "", l.c.text ? "text" : "", l.c.calc ? "calc" : "", l.c.cls || ""].filter(Boolean).join(" ");
+      return `<td${cls ? ` class="${cls}"` : ""}>${l.c.f(p, ctx)}</td>`;
+    }).join("");
     return `
     <tr${noStockLink ? ' class="product-row-no-stocklink"' : ""}>
       <td class="pt-chk"><input type="checkbox" class="pt-sel" data-id="${cloudEsc(p.id)}" ${selectedProductIds.has(p.id) ? "checked" : ""} onchange="productSelect(this.dataset.id, this.checked)"></td>
-      <td>${fmtNum(p.displayOrder)}</td>
-      <td class="text">${p.code}</td>
-      <td class="text pt-name">${p.name}${noStockLinkBadge}</td>
-      <td class="text">${p.department||""}</td>
-      <td class="text">${p.bunrui||""}</td>
-      <td class="text">${p.category||""}</td>
-      <td class="pg-price">${fmtNum(p.retailPrice)}</td>
-      <td class="pg-price calc">${fmtPct(d.costRatio)}</td>
-      <td class="pg-price">${fmtNum(p.wholesalePrice)}</td>
-      <td class="pg-price calc">${fmtPct(d.wholesaleRatio)}</td>
-      <td class="pg-price calc">${fmtPct(d.wholesaleCostRatio)}</td>
-      <td class="pg-price">${fmtNum(p.specialWholesalePrice)}</td>
-      <td class="pg-price calc">${fmtPct(d.specialWholesaleRatio)}</td>
-      <td class="pg-price calc">${fmtPct(d.specialWholesaleCostRatio)}</td>
-      <td class="pg-price">${fmtNum(p.directSalePrice)}</td>
-      <td class="calc pg-price">${fmtNum(calcRatePrice(p.retailPrice, 0.75))}</td>
-      <td class="calc pg-price">${fmtNum(calcRatePrice(p.retailPrice, 0.87))}</td>
-      <td class="pg-ph pg-ph-price">…</td>
-      <td class="pg-cost calc">${fmtNum(d.cost)}</td>
-      <td class="pg-cost">${fmtNum(d.materialsCost)}</td>
-      <td class="pg-cost">${fmtNum(d.rawMaterialCost)}</td>
-      <td class="pg-cost">${fmtNum(p.laborCost)}</td>
-      <td class="pg-cost">${fmtNum(p.purchaseCost)}</td>
-      <td class="pg-ph pg-ph-cost">…</td>
-      <td class="pg-detail text">${p.capacity||""}</td>
-      <td class="pg-detail text">${p.signCode||""}</td>
-      <td class="pg-detail text">${p.liquorType||""}</td>
-      <td class="pg-detail">${p.abv ?? ""}</td>
-      <td class="pg-detail">${p.polishRatio ?? ""}</td>
-      <td class="pg-detail">${p.sakeMeter ?? ""}</td>
-      <td class="pg-detail">${p.acidity ?? ""}</td>
-      <td class="pg-detail text">${p.mainIngredient||""}</td>
-      <td class="pg-ph pg-ph-detail">…</td>
-      <td class="pg-size">${fmtNum(p.depthCm)}</td>
-      <td class="pg-size">${fmtNum(p.widthCm)}</td>
-      <td class="pg-size">${fmtNum(p.heightCm)}</td>
-      <td class="pg-ph pg-ph-size">…</td>
-      <td class="pg-account text">${p.accounting||""}</td>
-      <td class="pg-account text">${p.creditAccount||""}</td>
-      <td class="pg-ph pg-ph-account">…</td>
-      <td class="text">${p.customer||""}</td>
-      <td class="text">${p.updatedAt ? formatDateDisplay(p.updatedAt) + "〜" : ""}</td>
-      <td class="text">${p.posSystem||""}</td>
-      <td>${p.posTaxRate ? (p.posTaxRate*100)+"%" : ""}</td>
+      ${cells}
       <td class="actions-col">
         <button class="secondary" onclick='openMaterialsSync("${p.id}")'>資材</button>
         <button class="secondary" onclick='openHistory("${p.id}")'>履歴</button>
@@ -13950,7 +14038,7 @@ async function exportXlsxWithOptions(cfg){
 }
 
 function buildProductsExportTable(){
-  const headers = ["表示順","商品コード","商品名","大分類","中分類","小分類","小売価格(税抜)","原価率","卸価格／町民価格","比率(卸÷小売=%)","卸原価率","特別卸価格","比率(特別卸÷小売=%)","特別卸原価率","直販売価","75%価格(円)","87%価格(円)","原価","資材費","原料費","労務費","仕入原価","容量","符号","種類","アルコール度数","精米歩合","酒度","酸度","主原料","縦(cm)","横(cm)","高さ(cm)","会計区分","貸方科目","売り先","更新日(適用開始)","POSシステム","税率(POS)"];
+  const headers = ["表示順","商品コード","商品名","大分類","中分類","小分類","小売価格(税抜)","原価率","卸価格／町民価格","比率(卸÷小売=%)","卸原価率","特別卸価格","比率(特別卸÷小売=%)","特別卸原価率","直販売価","75%価格(円)","87%価格(円)","原価","資材費","原料費","労務費","仕入原価","容量","符号","種類","アルコール度数","精米歩合","酒度","酸度","主原料","縦(cm)","横(cm)","高さ(cm)","会計区分","貸方科目","売り先","更新日(適用開始)","POSシステム","税率(POS)"].concat(PRODUCT_EXT_FIELDS.map(f=>f.label));
   const rows = products.map(p=>{
     const d = computeDisplayFields(p);
     return [
@@ -13958,7 +14046,7 @@ function buildProductsExportTable(){
       p.specialWholesalePrice,d.specialWholesaleRatio,d.specialWholesaleCostRatio,p.directSalePrice ?? "",calcRatePrice(p.retailPrice, 0.75) ?? "",calcRatePrice(p.retailPrice, 0.87) ?? "",d.cost,d.materialsCost,d.rawMaterialCost,p.laborCost,p.purchaseCost,p.capacity||"",p.signCode||"",p.liquorType||"",p.abv ?? "",p.polishRatio ?? "",p.sakeMeter ?? "",p.acidity ?? "",p.mainIngredient||"",p.depthCm ?? "",p.widthCm ?? "",p.heightCm ?? "",
       p.accounting,p.creditAccount,p.customer,p.updatedAt||"",
       p.posSystem||"",p.posTaxRate??""
-    ];
+    ].concat(PRODUCT_EXT_FIELDS.map(f=>{ const v = pxv(p, f.k); return v === undefined || v === null ? "" : v; }));
   });
   return { headers, rows };
 }
@@ -14015,7 +14103,8 @@ function importCSV(event){
       const posSystem = colOf[HEAD.posSystem] === undefined ? undefined : g.posSystem;
       const posTaxRate = colOf[HEAD.posTaxRate] === undefined ? undefined : g.posTaxRate;
       const revDate = updatedAt || todayStr();
-      products.push({
+      const xRaw = {}; PRODUCT_EXT_FIELDS.forEach(f=>{ const ci = colOf[f.label]; if(ci !== undefined) xRaw[f.k] = (raw[ci] === undefined ? "" : raw[ci]); });
+      products.push(pxApply({
         id: String(Date.now()) + Math.random().toString(36).slice(2,7),
         displayOrder: displayOrder === "" ? null : parseFloat(displayOrder),
         code, name, department, bunrui: bunrui || "", category,
@@ -14046,7 +14135,7 @@ function importCSV(event){
           specialWholesalePrice: parseFloat(specialWholesalePrice)||0,
           cost: parseFloat(cost)||0
         }]
-      });
+      }, pxNormalize(xRaw)));
     });
     productDeptViewShowAll();
     save();
