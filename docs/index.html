@@ -340,7 +340,9 @@
   #ingredientTableWrap td,#ingredientTableWrap th{vertical-align:middle;overflow:hidden;text-overflow:ellipsis;}
   #ingredientTableWrap th{line-height:1.25;}
   #ingredientTableWrap #ingredientGroupHeadRow th{height:26px;box-sizing:border-box;padding-top:2px;padding-bottom:2px;}
-  #ingredientTableWrap #ingredientTableHeadRow th{top:26px;}
+  #ingredientTableWrap #ingredientItemHeadRow th{top:26px;height:28px;box-sizing:border-box;padding-top:2px;padding-bottom:2px;}
+  #ingredientTableWrap #ingredientSubHeadRow th{top:54px;height:22px;box-sizing:border-box;padding-top:1px;padding-bottom:1px;font-weight:500;font-size:11.5px;}
+  #ingredientTableWrap #ingredientTableHeadRow th{top:76px;height:26px;box-sizing:border-box;padding-top:2px;padding-bottom:2px;font-weight:500;font-size:11.5px;}
   #ingredientTableWrap #ingredientGroupHeadRow th.ing-sticky-col,#ingredientTableWrap #ingredientTableHeadRow th.ing-sticky-col{top:0;}
   #ingredientTableWrap th.ing-grp-th{background:#dfe9e3;cursor:pointer;user-select:none;border-left:2px solid #fff;border-right:2px solid #fff;color:#244a3a;}
   #ingredientTableWrap th.ing-grp-th.collapsed{top:0;background:#e9efe9;white-space:normal;}
@@ -4639,7 +4641,10 @@ const MATERIAL_DISP_GROUPS = (function(){
       { k: "fAroma", label: "香り" }, { k: "fTaste", label: "味わい" }, { k: "fSweetDry", label: "甘辛" }, { k: "fDrinking", label: "飲み方" }, { k: "fFeature", label: "特徴" } ] },
     { g: "size", label: "サイズ／重量", items: [
       { k: "sCount", label: "入数" }, { k: "sCaseWeight", label: "ケース重量（Kg）" }, { k: "sCaseD", label: "ケース外寸（mm）縦" }, { k: "sCaseW", label: "ケース外寸（mm）横" }, { k: "sCaseH", label: "ケース外寸（mm）高さ" },
-      { k: "sUnitWeight", label: "単品重量（g）" }, { k: "sUnitD", label: "単品外寸（mm）縦" }, { k: "sUnitW", label: "単品外寸（mm）横" }, { k: "sUnitH", label: "単品外寸（mm）高さ" } ] }
+      { k: "sUnitWeight", label: "単品重量（g）" }, { k: "sUnitD", label: "単品外寸（mm）縦" }, { k: "sUnitW", label: "単品外寸（mm）横" }, { k: "sUnitH", label: "単品外寸（mm）高さ" } ] },
+    { g: "", items: [
+      { k: "storageLocationsText", label: "保管場所", col: "storageLocationsText" }, { k: "maker", label: "メーカー", col: "maker" },
+      { k: "supplier", label: "仕入れ先", col: "supplier" }, { k: "usedProductNamesText", label: "使用商品", col: "usedProductNamesText" } ] }
   ];
 })();
 // 設定に新しく加えた項目（一覧に列を持つが、既定では表示しない。設定でチェックを入れると表示する）
@@ -4679,12 +4684,16 @@ const MATERIAL_BASE_COLS = {
 const MATERIAL_COL_WIDTH = { name: 240, itemCode: 96, subCategory: 112, status: 104, unit: 88, midUnit: 88, lotUnit: 88,
   packQty: 92, lotQty: 92, largeQty: 92, priceSmall: 96, packPriceTaxDisplay: 96, lotPriceTax: 96, purchaseHistoryAllocatedAmount: 112,
   otherDiscount: 92, otherInitial: 92, otherService: 92, otherShipping: 92, purchaseHistoryTotalAmount: 96, purchaseHistoryTotalQty: 92,
-  kigenAutoCold: 112, kigenAutoFrozen: 112, kigenAvgCold: 112, kigenAvgFrozen: 112 };
+  kigenAutoCold: 112, kigenAutoFrozen: 112, kigenAvgCold: 112, kigenAvgFrozen: 112,
+  storageLocationsText: 150, maker: 120, supplier: 120, usedProductNamesText: 170 };
 function materialColWidth(c){
   if(c.collapsedGroup) return 84;
   if(c.checkboxCol) return 36;
   if(c.actionsCol) return 112;
   if(MATERIAL_COL_WIDTH[c.key]) return MATERIAL_COL_WIDTH[c.key];
+  if(/^shizai\w+_amount$/.test(c.key || "")) return 140; // 名称（上）と金額（下）
+  if(/^shizai\w+_ratio$/.test(c.key || "")) return 84;
+  if(/^s[A-Z]/.test(c.key || "")) return 84;
   return c.ext === "text" ? 120 : 96;
 }
 const INGREDIENT_SORT_COLUMNS = (function(){
@@ -4922,6 +4931,7 @@ function ingToggleGroup(g){
 function ingredientRenderCols(){
   const out = [];
   INGREDIENT_SORT_COLUMNS.filter(col=>materialColVisible(col.key)).forEach(col=>{
+    if(/^shizai\w+_name$/.test(col.key || "")) return; // 名称は、金額の列に重ねて表示する
     const grp = ingGroupOfCol(col.key);
     if(!grp){ out.push(col); return; }
     if(ingGroupCollapsed(grp.g)){
@@ -4946,38 +4956,61 @@ function renderIngredientTableHead(){
     tbl.style.minWidth = "0";
     tbl.style.width = visibleCols.reduce((sum, c)=>sum + materialColWidth(c), 0) + "px";
   }
-  const thFor = (col, rs)=>{
-    const rowspan = rs ? ' rowspan="2"' : "";
-    if(col.checkboxCol) return `<th${rowspan} class="ing-sticky-col ing-sticky-check"><input type="checkbox" id="materialSelectAllCheckbox" onchange="toggleSelectAllMaterials(this.checked)"></th>`;
-    if(col.actionsCol) return `<th${rowspan} class="actions-col">${col.label}</th>`;
-    const icon = ingredientSortKey === col.key ? (ingredientSortDir === 1 ? " ▲" : " ▼") : "";
-    const stickyClass = col.key === "name" ? " ing-sticky-col ing-sticky-name" : "";
-    return `<th${rowspan} class="${stickyClass.trim()}" style="cursor:pointer;user-select:none;" onclick="sortIngredients('${col.key}')" title="クリックで並べ替え">${col.label}${icon}</th>`;
+  const icon = key=>ingredientSortKey === key ? (ingredientSortDir === 1 ? " ▲" : " ▼") : "";
+  const sortTh = (col, attrs, label)=>`<th ${attrs} style="cursor:pointer;user-select:none;" onclick="sortIngredients('${col.key}')" title="クリックで並べ替え">${label}${icon(col.key)}</th>`;
+  const fixedTh = col=>{
+    if(col.collapsedGroup) return `<th rowspan="4" class="ing-grp-th collapsed" onclick="ingToggleGroup('${col.collapsedGroup}')" title="クリックで広げる">▶ ${cloudEsc(col.label)}</th>`;
+    if(col.checkboxCol) return `<th rowspan="4" class="ing-sticky-col ing-sticky-check"><input type="checkbox" id="materialSelectAllCheckbox" onchange="toggleSelectAllMaterials(this.checked)"></th>`;
+    if(col.actionsCol) return `<th rowspan="4" class="actions-col">${col.label}</th>`;
+    return sortTh(col, `rowspan="4" class="${col.key === "name" ? "ing-sticky-col ing-sticky-name" : ""}"`, col.label);
   };
-  // 上の段：グループの見出し（クリックで、まとめる／広げる）。下の段：各項目の見出し
-  const top = [], bottom = [];
+  // 項目の見出し（Excelの表と同じ）：自動入力期間／入力期間平均、資材の瓶・缶…、外寸は、1つの項目の下に細目（冷蔵/常温・冷凍、金額・構成比％、縦・横・高さ）が並ぶ
+  const itemOf = col=>{
+    let m;
+    if(col.key === "kigenAutoCold" || col.key === "kigenAutoFrozen") return { id: "kigenAuto", label: "自動入力期間", leaf: col.key === "kigenAutoCold" ? "冷蔵/常温" : "冷凍" };
+    if(col.key === "kigenAvgCold" || col.key === "kigenAvgFrozen") return { id: "kigenAvg", label: "入力期間平均", leaf: col.key === "kigenAvgCold" ? "冷蔵/常温" : "冷凍" };
+    if((m = /^(shizai\w+)_(amount|ratio)$/.exec(col.key || ""))){
+      const it = MATERIAL_DISP_GROUPS.flatMap(g=>g.items).find(x=>x.k === m[1] + "_name");
+      return { id: m[1], label: it ? it.label.replace(/ 名称$/, "") : m[1], shizai: true, nameKey: m[1] + "_name", leaf: m[2] === "amount" ? "金額" : "構成比％" };
+    }
+    if((m = /^s(Case|Unit)([DWH])$/.exec(col.key || ""))) return { id: "s" + m[1], label: m[1] === "Case" ? "ケース外寸（mm）" : "単品外寸（mm）", leaf: { D: "縦", W: "横", H: "高さ" }[m[2]] };
+    return null;
+  };
+  const g1 = [], g2 = [], g3 = [], g4 = [];
   let i = 0;
   while(i < visibleCols.length){
     const c = visibleCols[i];
-    if(c.collapsedGroup){
-      top.push(`<th rowspan="2" class="ing-grp-th collapsed" onclick="ingToggleGroup('${c.collapsedGroup}')" title="クリックで広げる">▶ ${cloudEsc(c.label)}</th>`);
-      i++;
-    }else if(c.grp){
-      let j = i;
-      while(j < visibleCols.length && visibleCols[j].grp === c.grp && !visibleCols[j].collapsedGroup) j++;
-      const grp = MATERIAL_DISP_GROUPS.find(x=>x.g === c.grp);
-      top.push(`<th colspan="${j - i}" class="ing-grp-th" onclick="ingToggleGroup('${c.grp}')" title="クリックでまとめる">▼ ${cloudEsc(grp ? grp.label : "")}</th>`);
-      for(let k = i; k < j; k++) bottom.push(thFor(visibleCols[k], false));
-      i = j;
-    }else{
-      top.push(thFor(c, true));
-      i++;
+    if(c.collapsedGroup || !c.grp){ g1.push(fixedTh(c)); i++; continue; }
+    let j = i;
+    while(j < visibleCols.length && visibleCols[j].grp === c.grp && !visibleCols[j].collapsedGroup) j++;
+    const grp = MATERIAL_DISP_GROUPS.find(x=>x.g === c.grp);
+    g1.push(`<th colspan="${j - i}" class="ing-grp-th" onclick="ingToggleGroup('${c.grp}')" title="クリックでまとめる">▼ ${cloudEsc(grp ? grp.label : "")}</th>`);
+    let k = i;
+    while(k < j){
+      const col = visibleCols[k], it = itemOf(col);
+      if(!it){ g2.push(sortTh(col, 'rowspan="3"', col.label)); k++; continue; }
+      let e = k; while(e < j && itemOf(visibleCols[e]) && itemOf(visibleCols[e]).id === it.id) e++;
+      const n = e - k;
+      if(it.shizai){
+        g2.push(`<th colspan="${n}">${cloudEsc(it.label)}</th>`);
+        g3.push(`<th colspan="${n}">${materialColVisible(it.nameKey) ? "名称" : ""}</th>`);
+      }else{
+        g2.push(`<th colspan="${n}" rowspan="2">${cloudEsc(it.label)}</th>`);
+      }
+      for(let q = k; q < e; q++) g4.push(sortTh(visibleCols[q], "", itemOf(visibleCols[q]).leaf));
+      k = e;
     }
+    i = j;
   }
-  let grpRow = document.getElementById("ingredientGroupHeadRow");
-  if(!grpRow){ grpRow = document.createElement("tr"); grpRow.id = "ingredientGroupHeadRow"; row.parentNode.insertBefore(grpRow, row); }
-  grpRow.innerHTML = top.join("");
-  row.innerHTML = bottom.join("");
+  const mkRow = (id, anchor, html)=>{
+    let r = document.getElementById(id);
+    if(!r){ r = document.createElement("tr"); r.id = id; anchor.parentNode.insertBefore(r, anchor); }
+    r.innerHTML = html;
+  };
+  mkRow("ingredientGroupHeadRow", row, g1.join(""));
+  mkRow("ingredientItemHeadRow", row, g2.join(""));
+  mkRow("ingredientSubHeadRow", row, g3.join(""));
+  row.innerHTML = g4.join("");
 }
 
 function sortIngredients(key){
@@ -11655,6 +11688,11 @@ function renderIngredients(){
     const extCell = c=>{
       const v = materialExtGet(m, c.key);
       if(c.ext === "calc") return `<td class="calc">${r[c.key] ? r[c.key] + "%" : ""}</td>`;
+      let sm;
+      if((sm = /^(shizai\w+)_amount$/.exec(c.key)) && materialColVisible(sm[1] + "_name")){
+        const nv = materialExtGet(m, sm[1] + "_name");
+        return `<td><input type="text" placeholder="名称" value="${nv == null ? "" : escAttr(String(nv))}" onchange="updateMaterialExt('${m.id}','${sm[1]}_name',this.value)"><input type="number" step="any" placeholder="金額" value="${v == null ? "" : escAttr(String(v))}" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
+      }
       if(c.ext === "num") return `<td><input type="number" step="any" value="${v == null ? "" : escAttr(String(v))}" style="width:72px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
       return `<td class="text"><input type="text" value="${v == null ? "" : escAttr(String(v))}" style="width:96px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
     };
