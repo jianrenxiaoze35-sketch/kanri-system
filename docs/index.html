@@ -226,6 +226,12 @@
   #productTable tr.pg-row2 th{top:34px;height:34px;box-sizing:border-box;}
   #productTable tr.pg-row3 th{top:68px;height:50px;box-sizing:border-box;font-weight:500;font-size:11.5px;line-height:1.35;}
   #productTable td{line-height:1.45;}
+  /* 縦線・横線で、項目名とセルを区切る（固定した列・見出しでも線が消えないよう、borderを分けて描く） */
+  #productTable{border-collapse:separate;border-spacing:0;}
+  #productTable th,#productTable td{border-right:1px solid #c9d5ce;border-bottom:1px solid #c9d5ce;}
+  #productTable th:first-child,#productTable td:first-child{border-left:1px solid #c9d5ce;}
+  #productTable thead th{border-top:1px solid #c9d5ce;border-right-color:#b4c4bb;border-bottom-color:#b4c4bb;}
+  #productTable th.pg-head{border-bottom-color:#b4c4bb;}
   #productTable .pg-ph{display:none;color:var(--muted);}
   th{background:#eef2f0;position:sticky;top:0;text-align:center;color:#33413b;font-weight:600;}
   td.text{text-align:left;}
