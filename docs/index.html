@@ -4691,7 +4691,7 @@ function materialColWidth(c){
   if(c.checkboxCol) return 36;
   if(c.actionsCol) return 112;
   if(MATERIAL_COL_WIDTH[c.key]) return MATERIAL_COL_WIDTH[c.key];
-  if(/^shizai\w+_amount$/.test(c.key || "")) return 140; // 名称（上）と金額（下）
+  if(/^shizai\w+_amount$/.test(c.key || "")) return 104; // 名称は、金額・構成比％の2列にまたがって上段に表示
   if(/^shizai\w+_ratio$/.test(c.key || "")) return 84;
   if(/^s[A-Z]/.test(c.key || "")) return 84;
   return c.ext === "text" ? 120 : 96;
@@ -11688,15 +11688,31 @@ function renderIngredients(){
     const extCell = c=>{
       const v = materialExtGet(m, c.key);
       if(c.ext === "calc") return `<td class="calc">${r[c.key] ? r[c.key] + "%" : ""}</td>`;
-      let sm;
-      if((sm = /^(shizai\w+)_amount$/.exec(c.key)) && materialColVisible(sm[1] + "_name")){
-        const nv = materialExtGet(m, sm[1] + "_name");
-        return `<td><input type="text" placeholder="名称" value="${nv == null ? "" : escAttr(String(nv))}" onchange="updateMaterialExt('${m.id}','${sm[1]}_name',this.value)"><input type="number" step="any" placeholder="金額" value="${v == null ? "" : escAttr(String(v))}" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
-      }
       if(c.ext === "num") return `<td><input type="number" step="any" value="${v == null ? "" : escAttr(String(v))}" style="width:72px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
       return `<td class="text"><input type="text" value="${v == null ? "" : escAttr(String(v))}" style="width:96px;" onchange="updateMaterialExt('${m.id}','${c.key}',this.value)"></td>`;
     };
-    return `<tr${rowClass}>${visCols.map(c=>c.collapsedGroup ? `<td class="ing-grp-cell" onclick="ingToggleGroup('${c.collapsedGroup}')" title="クリックで広げる">…</td>` : c.checkboxCol ? cells._check : c.actionsCol ? cells._actions : c.ext ? extCell(c) : (cells[c.key] || "<td></td>")).join("")}</tr>`;
+    // 資材の列は2段3枠：上段に名称（金額・構成比％の2列にまたがる枠）、下段に金額と構成比％。ほかの項目は、上下の2段にまたがる1枠
+    const shizaiRe = /^(shizai\w+)_(amount|ratio)$/;
+    const has2 = visCols.some(c=>shizaiRe.test(c.key || ""));
+    const up = [], low = [], seen = new Set();
+    visCols.forEach(c=>{
+      const sm = shizaiRe.exec(c.key || "");
+      if(sm){
+        if(!seen.has(sm[1])){
+          seen.add(sm[1]);
+          const n = visCols.filter(x=>x.key === sm[1] + "_amount" || x.key === sm[1] + "_ratio").length;
+          const nv = materialExtGet(m, sm[1] + "_name");
+          up.push(materialColVisible(sm[1] + "_name")
+            ? `<td colspan="${n}" class="text"><input type="text" placeholder="名称" value="${nv == null ? "" : escAttr(String(nv))}" onchange="updateMaterialExt('${m.id}','${sm[1]}_name',this.value)"></td>`
+            : `<td colspan="${n}"></td>`);
+        }
+        low.push(extCell(c));
+        return;
+      }
+      const h = c.collapsedGroup ? `<td class="ing-grp-cell" onclick="ingToggleGroup('${c.collapsedGroup}')" title="クリックで広げる">…</td>` : c.checkboxCol ? cells._check : c.actionsCol ? cells._actions : c.ext ? extCell(c) : (cells[c.key] || "<td></td>");
+      up.push(has2 ? h.replace(/^\s*<td/, '<td rowspan="2"') : h);
+    });
+    return has2 ? `<tr${rowClass}>${up.join("")}</tr><tr${rowClass}>${low.join("")}</tr>` : `<tr${rowClass}>${up.join("")}</tr>`;
   }).join("");
   document.getElementById("ingredientEmptyMsg").style.display = rows.length ? "none" : "block";
   document.getElementById("ingredientCountBadge").textContent = `全${materials.length}件（表示中${rows.length}件）`;
