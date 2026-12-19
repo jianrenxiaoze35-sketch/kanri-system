@@ -2173,27 +2173,17 @@
       </div>
       </div>
 
-      <!-- 表示設定（原料・資材・半製品マスタ／在庫・棚卸に表示する小分類） -->
+      <!-- 在庫・棚卸に表示する商品（原料・資材の表示／非表示の欄は廃止。中分類と小分類の紐付けは「項目・分類」で行う） -->
       <div id="settingsDisplayView" style="display:none;">
         <div class="card" style="padding:14px 18px;">
-          <h3 style="margin-top:0;">表示する品目（中分類 → 小分類）</h3>
-          <div class="hint" style="margin-bottom:10px;">中分類を選び、その中の小分類にチェックを入れます。チェックを入れた小分類の原料・資材・半製品だけを、「🥕 原料・資材・半製品マスタ」と「📊 在庫・棚卸」に表示します。「商品」は、商品マスタの商品のうち、📊 在庫・棚卸（棚卸表・在庫一覧など）に表示するものを選びます（最初は表示しません）。チェックを外した品目のデータは消えません（表示されなくなるだけです）。変更はすぐに反映されます。在庫・棚卸には、そのうえで、ステータスが「在庫〇」の原料・資材・半製品が表示されます。</div>
+          <h3 style="margin-top:0;">在庫・棚卸に表示する商品</h3>
+          <div class="hint" style="margin-bottom:10px;">商品マスタの商品のうち、📊 在庫・棚卸（棚卸表・在庫一覧など）に表示するものを、小分類ごとに選びます（最初は表示しません）。チェックを外しても、データは消えません。変更はすぐに反映されます。保管場所は、商品マスタの商品の「編集」で登録します。</div>
           <div class="toolbar" style="margin-bottom:10px;">
             <button class="secondary" onclick="setAllDisplayCategories(true)">すべて表示</button>
             <button class="secondary" onclick="setAllDisplayCategories(false)">すべて非表示</button>
-            <button class="secondary" onclick="setAllDisplayOpen(true)">中分類をすべて開く</button>
-            <button class="secondary" onclick="setAllDisplayOpen(false)">中分類をすべて畳む</button>
             <span id="displaySettingsStatus" class="hint" style="margin:0;align-self:center;"></span>
           </div>
           <div id="displaySettingsBody"></div>
-        </div>
-        <div class="card" style="padding:0;">
-          <h3 style="margin:10px 12px 0;font-size:14px;">表示対象の商品の保管場所</h3>
-          <div class="hint" style="margin:4px 12px 0;">上で表示にした商品の、保管場所を登録できます（原料・資材・半製品の保管場所は、原料・資材・半製品マスタで登録します）。</div>
-          <table style="min-width:0;">
-            <thead><tr><th>商品コード</th><th>名称</th><th>大分類</th><th>小分類</th><th>保管場所</th></tr></thead>
-            <tbody id="invItemsProductBody"></tbody>
-          </table>
         </div>
       </div>
 
@@ -2252,7 +2242,7 @@
       <div class="topbar">
         <h2>在庫・棚卸 <span class="count-badge" id="inventoryCountBadge"></span></h2>
       </div>
-      <div class="hint" style="margin-bottom:12px;">⚙️設定の「表示設定」で、在庫・棚卸に表示する大分類・中分類・小分類の組み合わせを選び、月末に棚卸表で実数を記録・確定します。数量は、資材ごとに選んだ在庫単位（大・中・小。原料・資材・半製品マスタで選びます）で数えます（ロット実数は大の数で、実数合計に在庫単位へ換算して加えます）。確定すると記録タブに保存され、原料・資材・半製品マスタの「在庫数(棚卸)」に反映されます。棚卸表の理論値・原料マスタの「在庫数(計算)」は、仕入れ管理に登録された仕入れ数量が自動的に積み上がる形で計算されます。</div>
+      <div class="hint" style="margin-bottom:12px;">月末に棚卸表で実数を記録・確定します（商品を出すには、⚙️設定の「項目・分類」の「在庫・棚卸に表示する商品」で選びます）。数量は、資材ごとに選んだ在庫単位（大・中・小。原料・資材・半製品マスタで選びます）で数えます（ロット実数は大の数で、実数合計に在庫単位へ換算して加えます）。確定すると記録タブに保存され、原料・資材・半製品マスタの「在庫数(棚卸)」に反映されます。棚卸表の理論値・原料マスタの「在庫数(計算)」は、仕入れ管理に登録された仕入れ数量が自動的に積み上がる形で計算されます。</div>
 
       <div class="seg-tabs">
         <button class="secondary" id="invViewFieldBtn" onclick="switchInventoryView('field')">📱 現場入力（棚卸・使った捨てた・届いた）</button>
@@ -2306,7 +2296,7 @@
             <select id="invStockLevel" onchange="renderInventoryStockView()">
               <option value="all">在庫数：すべて</option><option value="low">在庫ゼロ以下のみ</option><option value="positive">在庫ありのみ</option>
             </select>
-            <label style="display:flex;align-items:center;gap:4px;font-size:12.5px;"><input type="checkbox" id="invStockTargetOnly" checked onchange="renderInventoryStockView()">表示設定で表示にした品目のみ</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12.5px;"><input type="checkbox" id="invStockTargetOnly" checked onchange="renderInventoryStockView()">表示対象の品目のみ</label>
             <button class="secondary" style="margin-left:auto;" onclick="exportInventoryStockCSV()">CSV出力</button>
           </div>
           <div class="hint" style="margin:6px 0 0;font-size:11.5px;">現在の在庫数(計算)＝直近の棚卸の数量＋その後の仕入れ数量－その後の売上での消費数量です（レシピ管理のレシピ・代替資材の設定に基づく）。見出しをクリックすると並べ替えられます。</div>
@@ -2577,6 +2567,7 @@
         </div>
       </div>
       <div class="form-grid" id="productExtGrid"></div>
+      <div class="form-grid"><div class="form-field" style="grid-column:1/-1;"><label>保管場所</label><div id="f_storageBox"></div></div></div>
       <div class="hint" style="margin-top:-6px;">※ レジ締め・売上集計ページの「商品データベース」はこの商品マスタと共通です。POS取込データの商品照合・伝票の会計区分にはこの区分の項目が使われます（原価計算・卸売の項目とは別管理です）。</div>
       <div class="hint">※ 原価は「資材費＋原料費＋労務費＋仕入原価」から自動計算されます。原価率・各比率・原価率系項目もすべて自動計算です。<br>※ 価格改定日を指定して保存すると、その日を適用開始日として価格改定履歴に自動記録されます。過去の履歴は一覧の「履歴」ボタンから確認できます。<br>※ 資材費・原料費は「レシピ管理」で登録した使用量から自動計算されます（レシピが未登録の場合は0円になります）。一覧の「資材」ボタンから内訳を確認できます。<br>※ 仕入原価は、仕入れて販売するだけの商品（レシピを持たない商品）の原価を手入力するための欄です。<br>※ 表示順は一覧の並び順に使われます（未入力の商品は末尾に表示）。</div>
     </form>
@@ -10692,6 +10683,7 @@ function openProductsBulk(){
     retailPrice: p.retailPrice, wholesalePrice: p.wholesalePrice, specialWholesalePrice: p.specialWholesalePrice, directSalePrice: p.directSalePrice, price75: p.price75, price87: p.price87,
     laborCost: p.laborCost, purchaseCost: p.purchaseCost, capacity: p.capacity, signCode: p.signCode, liquorType: p.liquorType, abv: p.abv, polishRatio: p.polishRatio, sakeMeter: p.sakeMeter, acidity: p.acidity, mainIngredient: p.mainIngredient, depthCm: p.depthCm, widthCm: p.widthCm, heightCm: p.heightCm, accounting: p.accounting, creditAccount: p.creditAccount, customer: p.customer,
     posSystem: p.posSystem, posTaxRate: p.posTaxRate ?? 0.1,
+    storageLocations: Array.isArray(p.storageLocations) ? p.storageLocations.slice() : [],
     x: (function(){ const o = {}; PRODUCT_EXT_FIELDS.forEach(f=>{ const v = pxv(p, f.k); o[f.k] = (v === undefined || v === null) ? "" : v; }); return o; })()
   }));
   renderProductsBulkGrid();
@@ -10712,6 +10704,11 @@ function removeProductBulkRow(i){
   renderProductsBulkGrid();
 }
 
+function updateProductBulkStorage(i, el){
+  const r = productsBulkDraft[i]; const set = new Set(r.storageLocations || []);
+  if(el.checked) set.add(el.value); else set.delete(el.value);
+  r.storageLocations = [...set];
+}
 function updateProductBulkX(i, k, value){
   const r = productsBulkDraft[i]; if(!r.x) r.x = {};
   r.x[k] = value;
@@ -10769,6 +10766,7 @@ function renderProductsBulkGrid(){
           </select>
         </div>
         ${PRODUCT_EXT_FIELDS.map(f=>`<div class="form-field"><label>${f.label}</label><input type="${f.t === "num" ? "number" : "text"}"${f.t === "num" ? ' step="any"' : ""} value="${escAttr(String((r.x && r.x[f.k] !== undefined && r.x[f.k] !== null) ? r.x[f.k] : ""))}" oninput="updateProductBulkX(${i},'${f.k}',this.value)"></div>`).join("")}
+        <div class="form-field" style="grid-column:1/-1;"><label>保管場所</label>${productStorageChecks(r.storageLocations, `updateProductBulkStorage(${i}, this)`)}</div>
       </div>
     </div>
   `).join("");
@@ -10824,7 +10822,7 @@ function saveProductsBulk(){
       storageLocations: original && Array.isArray(original.storageLocations) ? original.storageLocations : [],
       priceHistory, updatedAt
     }), pxNormalize(r.x));
-  });
+  }).map((p, i)=>{ if(Array.isArray(valid[i].storageLocations)) p.storageLocations = valid[i].storageLocations.slice(); return p; });
   products = newProducts;
   revealProductsInView(newProducts);
   save();
@@ -11348,10 +11346,8 @@ registerBootStep(function(){
 function saveMaterialDisplaySettings(){
   appStore.setItem(MATERIAL_DISPLAY_SETTINGS_KEY, JSON.stringify(materialDisplaySettings));
 }
-function isMaterialHiddenByDisplaySettings(m){
-  if(!m || NON_MATERIAL_BUNRUI.includes(m.bunrui)) return false;
-  return materialDisplaySettings.hiddenCombos.includes(displayComboKey(m.bunrui, m.subCategory));
-}
+// 原料・資材の表示／非表示の設定は廃止したため、常に表示する（保存済みの hiddenCombos は、消さずに残す）
+function isMaterialHiddenByDisplaySettings(m){ return false; }
 function isHiddenNonMaterial(m){
   return !!m && (NON_MATERIAL_BUNRUI.includes(m.bunrui) || isMaterialHiddenByDisplaySettings(m));
 }
@@ -11404,8 +11400,8 @@ function renderDisplaySettings(){
   try{ renderInventoryItemsView(); }catch(e){ console.warn(e); }
   const box = document.getElementById("displaySettingsBody");
   if(!box) return;
-  _displayModel = buildDisplayModel();
-  if(!_displayModel.length){ box.innerHTML = '<div class="hint">表示する品目がありません。</div>'; return; }
+  _displayModel = buildDisplayModel().filter(g=>g.product); // 原料・資材の表示／非表示は廃止（商品だけを選ぶ）
+  if(!_displayModel.length){ box.innerHTML = '<div class="hint">商品がありません。</div>'; return; }
   box.innerHTML = _displayModel.map((g, gi)=>{
     const shownCount = g.subs.filter(x=>x.shown).length;
     const total = g.subs.reduce((s,x)=>s+x.count, 0);
@@ -13252,6 +13248,13 @@ function refreshProductCategoryOptions(preserveValue){
 }
 
 // 追加の項目の入力欄（一覧のExcel形式の項目）。初めて開くときに作る
+// 保管場所のチェック欄。選択肢は⚙️設定の「項目・分類」の保管場所（商品にだけある値も出す）
+function productStorageChecks(selected, onchange){
+  const sel = Array.isArray(selected) ? selected : [];
+  const opts = [...new Set([...(OPTIONS.storageLocation || []), ...sel])].filter(Boolean);
+  if(!opts.length) return '<span class="hint">保管場所の選択肢がありません（⚙️設定の「項目・分類」で追加できます）。</span>';
+  return '<div style="display:flex;flex-wrap:wrap;gap:4px 14px;">' + opts.map(v=>`<span style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;"><input type="checkbox" style="width:auto;" value="${escAttr(v)}" ${sel.includes(v) ? "checked" : ""}${onchange ? ` onchange="${onchange}"` : ""}>${cloudEsc(v)}</span>`).join("") + '</div>';
+}
 function renderProductExtForm(){
   const box = document.getElementById("productExtGrid");
   if(!box || box.dataset.built) return;
@@ -13304,6 +13307,7 @@ function openForm(product){
   } else {
     document.getElementById("f_posTaxRate").value = 0.1;
   }
+  document.getElementById("f_storageBox").innerHTML = productStorageChecks(product ? product.storageLocations : []);
   recalc();
   document.getElementById("modalOverlay").classList.add("show");
 }
@@ -13387,6 +13391,8 @@ function saveProduct(){
   const xRaw = {}; PRODUCT_EXT_FIELDS.forEach(f=>{ const el = document.getElementById("f_x_" + f.k); if(el) xRaw[f.k] = el.value; });
   // 保存済みの商品の、この画面に無い項目（POS登録の状態など）は残す
   const full = pxApply(Object.assign({}, idx>=0 ? products[idx] : {}, record), pxNormalize(xRaw));
+  const storageBox = document.getElementById("f_storageBox");
+  if(storageBox && storageBox.querySelector('input')) full.storageLocations = [...storageBox.querySelectorAll('input:checked')].map(x=>x.value);
   if(idx>=0) products[idx] = full; else products.push(full);
   revealProductsInView([full]);
   save();
@@ -23990,7 +23996,7 @@ const INV_SHEET_HEADER_CELLS = "<th>小分類</th><th>名称</th><th>在庫単�
 // editable=trueなら実数入力欄付き（棚卸表タブ）、falseなら確定済みの値のみを表示する読み取り専用（記録タブ）。
 function buildInventorySheetTablesHtml(items, editable){
   const grouped = groupInventoryItems(items);
-  if(!grouped.length) return `<div class="hint">在庫・棚卸の対象項目がありません。⚙️設定の「表示設定」で、表示する組み合わせを選択してください。</div>`;
+  if(!grouped.length) return `<div class="hint">在庫・棚卸の対象項目がありません。資材等マスタのステータス（在庫〇）を確認するか、商品は⚙️設定の「項目・分類」の「在庫・棚卸に表示する商品」で選んでください。</div>`;
   return grouped.map(deptGroup=>{
     const storageBlocksHtml = deptGroup.groups.map(sg=>{
       const rowDescs = [];
@@ -24085,7 +24091,7 @@ function exportInventoryTemplateExcel(){
   }
   const items = filterInventoryItemsForSheet(collectInventoryStocktakeItems()); // 表示中の区分（全て／商品／原料／資材／その他）
   if(!items.length){
-    alert("棚卸の対象項目がありません。⚙️設定の「表示設定」で、表示する組み合わせを選択してください。");
+    alert("棚卸の対象項目がありません。資材等マスタのステータス（在庫〇）を確認するか、商品は⚙️設定の「項目・分類」の「在庫・棚卸に表示する商品」で選んでください。");
     return;
   }
   const month = (document.getElementById("invTargetMonth") || {}).value || inventoryDraft.month || currentYearMonthStr();
@@ -24180,7 +24186,7 @@ function confirmInventoryStocktake(){
   const month = document.getElementById("invTargetMonth").value || inventoryDraft.month || currentYearMonthStr();
   const items = collectInventoryStocktakeItems();
   if(!items.length){
-    alert("在庫・棚卸対象の項目がありません。⚙️設定の「表示設定」で、表示する組み合わせを選択してください。");
+    alert("在庫・棚卸対象の項目がありません。資材等マスタのステータス（在庫〇）を確認するか、商品は⚙️設定の「項目・分類」の「在庫・棚卸に表示する商品」で選んでください。");
     return;
   }
   if(!confirm(`${month}分の棚卸を確定します。確定すると、原料・資材・半製品マスタの「在庫数(棚卸)」に実数（保管場所ごとの合計）が反映され、この棚卸表の入力内容はクリアされます。よろしいですか？`)) return;
