@@ -9103,7 +9103,7 @@ function renderSettingsFieldGrid(fields){
         }).join("")}
       </div>
       <div style="display:flex;gap:6px;margin-top:6px;">
-        <input type="text" id="new-${field}" placeholder="新しい選択肢を入力" style="flex:1;">
+        <input type="text" id="new-${field}" placeholder="新しい選択肢を入力" style="flex:1;" onkeydown="if(event.key==='Enter' && !event.isComposing){addOption('${field}');}">
         <button class="secondary" onclick="addOption('${field}')">追加</button>
       </div>
       `;
@@ -9504,6 +9504,24 @@ function saveSettingsOptions(){
   // 「保存したのに元に戻る」ように見える不具合があったため、保存前に必ず反映させる。
   if(settingsBulkEditField){
     applySettingsBulkEditFromTextarea(settingsBulkEditField);
+  }
+  // 入力欄に書いたまま「追加」を押していない選択肢も、保存に含める（入れたのに登録されない、を防ぐ）
+  {
+    const body = document.getElementById("settingsOptionsBody");
+    const pending = body ? [...body.querySelectorAll('input[id^="new-"], input[id^="newsub-"]')].map(el=>[el.id, el.value.trim()]).filter(x=>x[1]) : [];
+    pending.forEach(([id, value], k)=>{
+      const el = document.getElementById(id); if(!el) return;
+      el.value = value;
+      if(id.indexOf("newsub-") === 0){
+        const i = Number(id.slice(7)), b = draftOptions.bunrui[i];
+        if(!(ensureBunruiCategoryLinks()[b] || []).includes(value)) addBunruiSub(i);
+      }else{
+        const field = id.slice(4);
+        if(!(draftOptions[field] || []).includes(value)) addOption(field);
+      }
+      // 追加すると画面が作り直されるので、ほかの欄の入力を戻す
+      pending.slice(k + 1).forEach(([oid, v])=>{ const o = document.getElementById(oid); if(o && !o.value) o.value = v; });
+    });
   }
   // 名称変更・削除を、登録済みのデータへ反映する（確認のうえ。設定ページの内容を優先する）
   const optionPlan = buildOptionChangePlan();
