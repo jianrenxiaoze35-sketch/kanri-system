@@ -528,7 +528,6 @@
   #page-inventory .card > table tbody tr:nth-child(even) td{background:#fbfcfb;}
   #page-inventory .card > table tbody tr:hover td{background:#f0f6f2;}
   
-  #settingsDisplayView input[type=checkbox]{width:16px;height:16px;cursor:pointer;}
   .inv-storage-cell{cursor:pointer;min-height:18px;padding:2px 6px;border:1px dashed #b9c4be;border-radius:4px;background:#fffef7;}
   .inv-storage-cell:hover{border-color:var(--main);background:#f0f6f2;}
   #page-inventory .toolbar.inv-tabs{margin-bottom:10px;}
@@ -2089,7 +2088,6 @@
         <button class="secondary active" id="settingsViewClassifyBtn" onclick="switchSettingsView('classify')">分類</button>
         <button class="secondary" id="settingsViewProductDispBtn" onclick="switchSettingsView('productdisp')">商品マスタ表示</button>
         <button class="secondary" id="settingsViewMaterialDispBtn" onclick="switchSettingsView('materialdisp')">資材等マスタ設定</button>
-        <button class="secondary" id="settingsViewDisplayBtn" onclick="switchSettingsView('display')">表示設定</button>
         <button class="secondary" id="settingsViewBudgetBtn" onclick="switchSettingsView('budget')">予算管理設定</button>
         <button class="secondary" id="settingsViewAccountBtn" onclick="switchSettingsView('account')">アカウント</button>
         <button class="secondary" id="settingsViewDataBtn" onclick="switchSettingsView('data')">データ保存</button>
@@ -2173,20 +2171,6 @@
       </div>
       </div>
 
-      <!-- 在庫・棚卸に表示する商品（原料・資材の表示／非表示の欄は廃止。中分類と小分類の紐付けは「項目・分類」で行う） -->
-      <div id="settingsDisplayView" style="display:none;">
-        <div class="card" style="padding:14px 18px;">
-          <h3 style="margin-top:0;">在庫・棚卸に表示する商品</h3>
-          <div class="hint" style="margin-bottom:10px;">商品マスタの商品のうち、📊 在庫・棚卸（棚卸表・在庫一覧など）に表示するものを、小分類ごとに選びます（最初は表示しません）。チェックを外しても、データは消えません。変更はすぐに反映されます。保管場所は、商品マスタの商品の「編集」で登録します。</div>
-          <div class="toolbar" style="margin-bottom:10px;">
-            <button class="secondary" onclick="setAllDisplayCategories(true)">すべて表示</button>
-            <button class="secondary" onclick="setAllDisplayCategories(false)">すべて非表示</button>
-            <span id="displaySettingsStatus" class="hint" style="margin:0;align-self:center;"></span>
-          </div>
-          <div id="displaySettingsBody"></div>
-        </div>
-      </div>
-
       <!-- 商品マスタ表示（部門・大分類ごとの、表示する項目とビュー） -->
       <div id="settingsProductDispView" style="display:none;">
         <div class="card" style="padding:14px 18px;margin-bottom:16px;">
@@ -2242,7 +2226,7 @@
       <div class="topbar">
         <h2>在庫・棚卸 <span class="count-badge" id="inventoryCountBadge"></span></h2>
       </div>
-      <div class="hint" style="margin-bottom:12px;">月末に棚卸表で実数を記録・確定します（商品を出すには、⚙️設定の「項目・分類」の「在庫・棚卸に表示する商品」で選びます）。数量は、資材ごとに選んだ在庫単位（大・中・小。原料・資材・半製品マスタで選びます）で数えます（ロット実数は大の数で、実数合計に在庫単位へ換算して加えます）。確定すると記録タブに保存され、原料・資材・半製品マスタの「在庫数(棚卸)」に反映されます。棚卸表の理論値・原料マスタの「在庫数(計算)」は、仕入れ管理に登録された仕入れ数量が自動的に積み上がる形で計算されます。</div>
+      <div class="hint" style="margin-bottom:12px;">月末に棚卸表で実数を記録・確定します（出す品目は、⚙️設定の「項目・分類」の「棚卸表に表示」で選びます）。数量は、資材ごとに選んだ在庫単位（大・中・小。原料・資材・半製品マスタで選びます）で数えます（ロット実数は大の数で、実数合計に在庫単位へ換算して加えます）。確定すると記録タブに保存され、原料・資材・半製品マスタの「在庫数(棚卸)」に反映されます。棚卸表の理論値・原料マスタの「在庫数(計算)」は、仕入れ管理に登録された仕入れ数量が自動的に積み上がる形で計算されます。</div>
 
       <div class="seg-tabs">
         <button class="secondary" id="invViewFieldBtn" onclick="switchInventoryView('field')">📱 現場入力（棚卸・使った捨てた・届いた）</button>
@@ -7532,7 +7516,7 @@ const APP_ACCESS_REGISTRY = [
   { page:"regi", label:"レジ締め・売上集計", cur:()=>regiView, go:v=>switchRegiView(v),
     views:[["manual","マニュアル","regiViewManualBtn"],["history","業務管理","regiViewHistoryBtn"],["sales","①②④売上集計","regiViewSalesBtn"],["regi","③現金集計","regiViewRegiBtn"],["slip","⑤入金・振替伝票","regiViewSlipBtn"],["otherpay","入金確認","regiViewOtherpayBtn"],["settings","設定","regiViewSettingsBtn"]] },
   { page:"settings", label:"設定", cur:()=>settingsCurrentView, go:v=>switchSettingsView(v),
-    views:[["classify","分類","settingsViewClassifyBtn"],["productdisp","商品マスタ表示","settingsViewProductDispBtn"],["materialdisp","資材等マスタ設定","settingsViewMaterialDispBtn"],["display","表示設定","settingsViewDisplayBtn"],["budget","予算管理設定","settingsViewBudgetBtn"],["account","アカウント","settingsViewAccountBtn"],["data","データ保存","settingsViewDataBtn"]] }
+    views:[["classify","分類","settingsViewClassifyBtn"],["productdisp","商品マスタ表示","settingsViewProductDispBtn"],["materialdisp","資材等マスタ設定","settingsViewMaterialDispBtn"],["budget","予算管理設定","settingsViewBudgetBtn"],["account","アカウント","settingsViewAccountBtn"],["data","データ保存","settingsViewDataBtn"]] }
 ];
 const ACCOUNT_SESSION_KEY = "kanri_session_v1"; // 開いているあいだだけ有効（タブを閉じると、次はまたログインが必要）
 let currentAccount = null; // null＝制限なし（アカウント未登録、または未ログイン）
@@ -8568,24 +8552,18 @@ let settingsCurrentView = "classify";
 function switchSettingsView(view){
   settingsCurrentView = view;
   if(view === "account") renderAccountView();
-  const views = { classify: "Classify", productdisp: "ProductDisp", materialdisp: "MaterialDisp", display: "Display", budget: "Budget", account: "Account", data: "Data" };
-  const titles = { classify: "設定：項目・分類", productdisp: "設定：商品マスタ表示", materialdisp: "設定：資材等マスタ設定", display: "設定：表示設定", budget: "設定：予算管理設定", account: "設定：アカウント", data: "設定：データ保存" };
+  const views = { classify: "Classify", productdisp: "ProductDisp", materialdisp: "MaterialDisp", budget: "Budget", account: "Account", data: "Data" };
+  const titles = { classify: "設定：項目・分類", productdisp: "設定：商品マスタ表示", materialdisp: "設定：資材等マスタ設定", budget: "設定：予算管理設定", account: "設定：アカウント", data: "設定：データ保存" };
   const ttl = document.getElementById("settingsTitle");
   if(ttl) ttl.textContent = titles[view] || "設定";
   if(view === "productdisp") renderProductDisplaySettings();
   if(view === "materialdisp") renderMaterialDisplaySettings();
-  if(view === "display") renderDisplaySettings();
   if(view === "data"){ renderDeptDataDiagnosis(); renderBreweryKeySetting(); }
   Object.keys(views).forEach(v=>{
     const K = views[v];
     document.getElementById("settingsView"+K+"Btn").classList.toggle("active", v===view);
     document.getElementById("settings"+K+"View").style.display = (v===view) ? "" : "none";
   });
-  // 「項目・分類」の下に、従来の「表示設定」（小分類ごとの表示・棚卸対象の商品の保管場所）も続けて出す
-  if(view === "classify"){
-    document.getElementById("settingsDisplayView").style.display = "";
-    renderDisplaySettings();
-  }
 }
 async function switchPage(page){
   { const allowed = allowedPagesForCurrentDept(); if(allowed.length && !allowed.includes(page)) page = allowed[0]; }
@@ -8935,6 +8913,7 @@ function setDeptMeta(i, key, val){
   ensureDraftMeta();
   const n = draftOptions.department[i]; if(!n) return;
   draftOptions.departmentMeta[n] = Object.assign({}, draftOptions.departmentMeta[n], { [key]: val });
+  if(key === "inventory") rerenderSettingsKeepingInputs(); // 下の中分類・小分類のチェックを連動させる
 }
 // 大分類の会計区分・貸方科目（複数選択）のチェックを入れる／外す。選択肢の並び順で保存する。
 function toggleDeptMetaMulti(el, i, key, value, checked){
@@ -8954,6 +8933,55 @@ function setBunruiInventory(i, val){
   ensureDraftMeta();
   const n = draftOptions.bunrui[i]; if(!n) return;
   draftOptions.bunruiMeta[n] = Object.assign({ depts: [] }, draftOptions.bunruiMeta[n], { inventory: !!val });
+  rerenderSettingsKeepingInputs();
+}
+// 画面を作り直しても、入力中（「追加」前・「適用」前）の文字は残す
+function rerenderSettingsKeepingInputs(){
+  const body = document.getElementById("settingsOptionsBody"); if(!body) return;
+  const sel = 'input[id^="new-"], input[id^="newsub-"], textarea[id^="bulkEditTextarea-"]';
+  const keep = [...body.querySelectorAll(sel)].map(el=>[el.id, el.value]);
+  renderSettingsOptionsBody();
+  keep.forEach(([id, v])=>{ const el = document.getElementById(id); if(el) el.value = v; });
+}
+// 中分類が、上の大分類の指定で棚卸表に出ないか（該当大分類がすべてオフ。未選択＝すべての大分類）
+function bunruiBlockedByDept(name){
+  const all = draftOptions.department || [];
+  const picked = bunruiMetaOf(name, draftOptions).depts.filter(d=>all.includes(d));
+  const depts = picked.length ? picked : all;
+  return depts.length > 0 && depts.every(d=>!deptMetaOf(d, draftOptions).inventory);
+}
+// 小分類ごとの「棚卸表に表示」。上の分類が外れているあいだは押せないが、小分類ごとの設定は残る
+function subInventoryCheckHtml(i, sub, off){
+  const n = draftOptions.bunrui[i];
+  const on = !off && !bunruiMetaOf(n, draftOptions).hiddenSubs.includes(sub);
+  return `<label style="display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap;${off ? "color:var(--muted);" : ""}"${off ? ' title="大分類または中分類のチェックが外れているため、表示しません"' : ""}><input type="checkbox" data-sub="${escAttr(sub)}" ${on ? "checked" : ""} ${off ? "disabled" : ""} onchange="setSubInventory(${i}, this.dataset.sub, this.checked)">棚卸表に表示</label>`;
+}
+function setSubInventory(i, sub, show){
+  ensureDraftMeta();
+  const n = draftOptions.bunrui[i]; if(!n) return;
+  const cur = bunruiMetaOf(n, draftOptions);
+  const hidden = cur.hiddenSubs.filter(x=>x !== sub);
+  if(!show) hidden.push(sub);
+  draftOptions.bunruiMeta[n] = Object.assign({ depts: [] }, draftOptions.bunruiMeta[n], { hiddenSubs: hidden });
+}
+// 小分類の名前を変えたら、「棚卸表に表示」の指定も新しい名前に移す（入力を確定したときに1回だけ）
+function moveSubInventory(i, input){
+  ensureDraftMeta();
+  const n = draftOptions.bunrui[i], from = input.defaultValue, to = input.value;
+  input.defaultValue = to;
+  const meta = n && draftOptions.bunruiMeta[n];
+  if(!meta || !Array.isArray(meta.hiddenSubs) || !meta.hiddenSubs.includes(from)) return;
+  meta.hiddenSubs = meta.hiddenSubs.map(x=> x === from ? to.trim() : x);
+  const box = input.parentElement.querySelector("input[data-sub]");
+  if(box) box.dataset.sub = to;
+}
+// 中分類の中に作っていないが、登録済みの品目が使っている小分類（未設定を含む）
+function unlinkedSubsOfBunrui(name, linked){
+  const found = new Set();
+  const add = c=>{ const v = c ? String(c) : ""; if(!linked.includes(v)) found.add(v); };
+  if(name === "商品") products.forEach(p=>add(p.category));
+  else materials.forEach(m=>{ if(m.bunrui === name) add(m.subCategory); });
+  return [...found].sort((x,y)=> (!x ? 1 : !y ? -1 : x.localeCompare(y, "ja")));
 }
 function toggleBunruiDept(i, j, checked){
   ensureDraftMeta();
@@ -8962,6 +8990,7 @@ function toggleBunruiDept(i, j, checked){
   const set = new Set(cur.depts);
   if(checked) set.add(d); else set.delete(d);
   draftOptions.bunruiMeta[n] = Object.assign({}, draftOptions.bunruiMeta[n], { inventory: cur.inventory, depts: draftOptions.department.filter(x=>set.has(x)) });
+  rerenderSettingsKeepingInputs();
 }
 function settingsDeptExtraHtml(i, name){
   const m = deptMetaOf(name, draftOptions);
@@ -8986,7 +9015,8 @@ function settingsDeptExtraHtml(i, name){
 function settingsBunruiExtraHtml(i, name){
   const m = bunruiMetaOf(name, draftOptions);
   const chips = (draftOptions.department || []).map((d, j)=>`<label style="display:flex;align-items:center;gap:3px;font-size:12px;"><input type="checkbox" ${m.depts.includes(d) ? "checked" : ""} onchange="toggleBunruiDept(${i},${j},this.checked)">${cloudEsc(d)}</label>`).join("");
-  return `<label style="display:flex;align-items:center;gap:4px;font-size:12px;"><input type="checkbox" ${m.inventory ? "checked" : ""} onchange="setBunruiInventory(${i},this.checked)">棚卸表に表示</label>`
+  const off = bunruiBlockedByDept(name);
+  return `<label style="display:flex;align-items:center;gap:4px;font-size:12px;${off ? "color:var(--muted);" : ""}"${off ? ' title="該当する大分類のチェックが外れているため、表示しません"' : ""}><input type="checkbox" ${m.inventory && !off ? "checked" : ""} ${off ? "disabled" : ""} onchange="setBunruiInventory(${i},this.checked)">棚卸表に表示</label>`
     + `<span style="font-size:12px;color:var(--muted);">該当大分類（未選択＝すべて）：</span>${chips}`;
 }
 // 項目・分類ページ：シートの並び（大分類・中分類／ステータス／単位／取引先／…／商品詳細／商品特徴）で、選択肢を並べる。
@@ -9054,6 +9084,8 @@ function renderSettingsFieldGrid(fields){
             linkToggleHtml = `<button type="button" class="secondary" style="padding:2px 6px;font-size:11px;white-space:nowrap;" onclick="toggleBunruiLinkPanel(${i})">${settingsLinkOpenIdx.has(i) ? "▼" : "▶"} ${linkLabel}</button>`;
             if(settingsLinkOpenIdx.has(i)){
               const subs = Array.isArray(linkArr) ? linkArr : [];
+              const subOff = !bunruiMetaOf(v, draftOptions).inventory || bunruiBlockedByDept(v);
+              const extras = unlinkedSubsOfBunrui(v, subs);
               linkPanelHtml = `
                 <div style="margin:4px 0 10px 0;padding:8px;border:1px solid var(--border);border-radius:6px;background:#f7f7f9;">
                   <div class="hint" style="margin:0 0 6px;">この中分類の中の小分類です。原料・資材・半製品マスタや仕入れ管理でこの中分類を選ぶと、ここにある小分類だけが選べます。</div>
@@ -9063,9 +9095,12 @@ function renderSettingsFieldGrid(fields){
                         <button class="secondary" style="padding:0 6px;line-height:1.4;${j===0?'visibility:hidden;':''}" onclick="moveBunruiSub(${i}, ${j}, -1)" title="上へ">▲</button>
                         <button class="secondary" style="padding:0 6px;line-height:1.4;${j===subs.length-1?'visibility:hidden;':''}" onclick="moveBunruiSub(${i}, ${j}, 1)" title="下へ">▼</button>
                       </div>
-                      <input type="text" value="${escAttr(c)}" oninput="updateBunruiSub(${i}, ${j}, this.value)" style="flex:1;">
+                      <input type="text" value="${escAttr(c)}" oninput="updateBunruiSub(${i}, ${j}, this.value)" onchange="moveSubInventory(${i}, this)" style="flex:1;">
+                      ${subInventoryCheckHtml(i, c, subOff)}
                       <button class="danger" style="padding:4px 8px;" onclick="removeBunruiSub(${i}, ${j})">削除</button>
                     </div>`).join("") || `<div class="hint" style="margin:0 0 6px;">小分類がまだありません。下から追加してください。</div>`}
+                  ${extras.length ? `<div class="hint" style="margin:6px 0 4px;">登録済みの品目にある、上の一覧以外の小分類</div>` + extras.map(c=>`
+                    <div style="display:flex;gap:10px;align-items:center;margin-bottom:4px;"><span style="flex:1;">${c ? cloudEsc(c) : "（小分類が未設定）"}</span>${subInventoryCheckHtml(i, c, subOff)}</div>`).join("") : ""}
                   <div style="display:flex;gap:6px;margin-top:6px;">
                     <input type="text" id="newsub-${i}" placeholder="この中分類に小分類を追加" style="flex:1;" onkeydown="if(event.key==='Enter'){addBunruiSub(${i});}">
                     <button class="secondary" onclick="addBunruiSub(${i})">追加</button>
@@ -9214,6 +9249,7 @@ function removeBunruiSub(bunruiIdx, subIdx){
   if(!Array.isArray(arr) || arr[subIdx] === undefined) return;
   const name = arr[subIdx];
   arr.splice(subIdx, 1);
+  { const meta = (draftOptions.bunruiMeta || {})[bunruiValue]; if(meta && Array.isArray(meta.hiddenSubs)) meta.hiddenSubs = meta.hiddenSubs.filter(x=>x !== name); }
   if(!bunruiSubUsedElsewhere(bunruiValue, name)){
     const ci = draftOptions.category.indexOf(name);
     if(ci >= 0){
@@ -11346,134 +11382,26 @@ registerBootStep(function(){
 function saveMaterialDisplaySettings(){
   appStore.setItem(MATERIAL_DISPLAY_SETTINGS_KEY, JSON.stringify(materialDisplaySettings));
 }
+// 以前の「在庫・棚卸に表示する商品」の選択を、中分類「商品」の小分類の「棚卸表に表示」へ、一度だけ引き継ぐ（棚卸表の表示を変えないため）
+registerBootStep(function(){
+  if(OPTIONS.productSubInventoryMigrated) return;
+  if(!(OPTIONS.bunrui || []).includes("商品")) return;
+  const shown = new Set(materialDisplaySettings.shownProducts);
+  const subs = new Set(products.map(p=> p.category ? String(p.category) : ""));
+  const meta = Object.assign({ depts: [] }, (OPTIONS.bunruiMeta || {})["商品"]);
+  const hidden = new Set(Array.isArray(meta.hiddenSubs) ? meta.hiddenSubs : []);
+  subs.forEach(c=>{ if(!shown.has(displayComboKey("商品", c))) hidden.add(c); });
+  meta.hiddenSubs = [...hidden];
+  OPTIONS.bunruiMeta = Object.assign({}, OPTIONS.bunruiMeta, { "商品": meta });
+  OPTIONS.productSubInventoryMigrated = true;
+  appStore.setItem(OPTIONS_KEY, JSON.stringify(OPTIONS));
+});
 // 原料・資材の表示／非表示の設定は廃止したため、常に表示する（保存済みの hiddenCombos は、消さずに残す）
 function isMaterialHiddenByDisplaySettings(m){ return false; }
 function isHiddenNonMaterial(m){
   return !!m && (NON_MATERIAL_BUNRUI.includes(m.bunrui) || isMaterialHiddenByDisplaySettings(m));
 }
 
-/* ---- 設定ページ：表示設定ビュー（中分類 → 小分類） ---- */
-let _displayModel = [];
-const displayClosedBunrui = new Set();
-function buildDisplayModel(){
-  const groups = new Map(); // bunrui -> Map(cat -> count)
-  const addTo = (b, c, n)=>{
-    if(!groups.has(b)) groups.set(b, new Map());
-    const m = groups.get(b);
-    m.set(c, (m.get(c) || 0) + n);
-  };
-  const links = OPTIONS.bunruiCategoryLinks || {};
-  (OPTIONS.bunrui || []).forEach(b=>{
-    if(NON_MATERIAL_BUNRUI.includes(b) || b === "商品") return;
-    (links[b] || []).forEach(c=>addTo(b, c, 0)); // 中分類の中に作った小分類（品目がなくても出す）
-    if(!groups.has(b)) groups.set(b, new Map());
-  });
-  materials.forEach(m=>{
-    if(NON_MATERIAL_BUNRUI.includes(m.bunrui)) return;
-    addTo(m.bunrui || "", m.subCategory ? String(m.subCategory) : "", 1);
-  });
-  const order = (OPTIONS.bunrui || []);
-  const keys = [...groups.keys()].sort((a,b)=>{
-    const ia = order.indexOf(a), ib = order.indexOf(b);
-    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
-  });
-  const model = keys.map(b=>{
-    const m = groups.get(b);
-    const subs = [...m.keys()].sort((x,y)=>{
-      if(!x) return 1; if(!y) return -1;
-      const lk = links[b] || [];
-      const ix = lk.indexOf(x), iy = lk.indexOf(y);
-      return (ix < 0 ? 999 : ix) - (iy < 0 ? 999 : iy) || x.localeCompare(y, "ja");
-    }).map(c=>({ cat: c, count: m.get(c), shown: !materialDisplaySettings.hiddenCombos.includes(displayComboKey(b, c)) }));
-    return { bunrui: b, label: b || "（中分類が未設定）", product: false, subs };
-  });
-  // 商品：商品マスタの小分類ごと（在庫・棚卸に表示するものを選ぶ）
-  const pm = new Map();
-  products.forEach(p=>{ const c = p.category ? String(p.category) : ""; pm.set(c, (pm.get(c) || 0) + 1); });
-  if(pm.size){
-    const subs = [...pm.keys()].sort((x,y)=> (!x ? 1 : !y ? -1 : x.localeCompare(y, "ja"))).map(c=>({ cat: c, count: pm.get(c), shown: materialDisplaySettings.shownProducts.includes(displayComboKey("商品", c)) }));
-    model.push({ bunrui: "商品", label: "商品（在庫・棚卸に表示するものだけ選びます）", product: true, subs });
-  }
-  return model;
-}
-function renderDisplaySettings(){
-  try{ renderInventoryItemsView(); }catch(e){ console.warn(e); }
-  const box = document.getElementById("displaySettingsBody");
-  if(!box) return;
-  _displayModel = buildDisplayModel().filter(g=>g.product); // 原料・資材の表示／非表示は廃止（商品だけを選ぶ）
-  if(!_displayModel.length){ box.innerHTML = '<div class="hint">商品がありません。</div>'; return; }
-  box.innerHTML = _displayModel.map((g, gi)=>{
-    const shownCount = g.subs.filter(x=>x.shown).length;
-    const total = g.subs.reduce((s,x)=>s+x.count, 0);
-    const open = !displayClosedBunrui.has(g.bunrui);
-    const state = shownCount === 0 ? "none" : (shownCount === g.subs.length ? "all" : "some");
-    return `<div style="border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden;">
-      <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--bg);">
-        <input type="checkbox" ${state === "all" ? "checked" : ""} ${state === "some" ? 'data-indeterminate="1"' : ""} onchange="toggleDisplayBunrui(${gi}, this.checked)" title="この中分類の小分類をすべて表示／非表示">
-        <span style="flex:1;font-weight:700;color:var(--main-dark);cursor:pointer;" onclick="toggleDisplayOpen(${gi})">${open ? "▼" : "▶"} ${escAttr(g.label)}</span>
-        <span class="count-badge">小分類 ${shownCount}/${g.subs.length}　品目 ${total}件</span>
-      </div>
-      ${open ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;padding:8px 12px;">
-        ${g.subs.map((x, si)=>`
-          <label style="display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:${x.shown ? "#fff" : "#f4f4f4"};">
-            <input type="checkbox" ${x.shown ? "checked" : ""} onchange="toggleDisplayCombo(${gi}, ${si}, this.checked)">
-            <span style="flex:1;${x.shown ? "" : "color:var(--muted);"}">${x.cat ? escAttr(x.cat) : "（小分類が未設定）"}</span>
-            <span class="count-badge">${x.count}件</span>
-          </label>`).join("") || '<div class="hint" style="margin:0;">この中分類には小分類がありません（設定の分類で、中分類の中に小分類を作れます）。</div>'}
-      </div>` : ""}
-    </div>`;
-  }).join("");
-  box.querySelectorAll('input[data-indeterminate="1"]').forEach(el=>{ el.indeterminate = true; });
-}
-function setDisplayCombo(group, cat, show){
-  if(group.product){
-    const key = displayComboKey("商品", cat);
-    const set = new Set(materialDisplaySettings.shownProducts);
-    if(show) set.add(key); else set.delete(key);
-    materialDisplaySettings.shownProducts = [...set];
-  } else {
-    const key = displayComboKey(group.bunrui, cat);
-    const set = new Set(materialDisplaySettings.hiddenCombos);
-    if(show) set.delete(key); else set.add(key);
-    materialDisplaySettings.hiddenCombos = [...set];
-  }
-}
-function toggleDisplayCombo(gi, si, show){
-  const g = _displayModel[gi]; if(!g || !g.subs[si]) return;
-  setDisplayCombo(g, g.subs[si].cat, show);
-  afterDisplaySettingsChange();
-}
-function toggleDisplayBunrui(gi, show){
-  const g = _displayModel[gi]; if(!g) return;
-  g.subs.forEach(x=>setDisplayCombo(g, x.cat, show));
-  afterDisplaySettingsChange();
-}
-function setAllDisplayCategories(show){
-  _displayModel.forEach(g=>g.subs.forEach(x=>setDisplayCombo(g, x.cat, show)));
-  afterDisplaySettingsChange();
-}
-function toggleDisplayOpen(gi){
-  const g = _displayModel[gi]; if(!g) return;
-  if(displayClosedBunrui.has(g.bunrui)) displayClosedBunrui.delete(g.bunrui); else displayClosedBunrui.add(g.bunrui);
-  renderDisplaySettings();
-}
-function setAllDisplayOpen(open){
-  displayClosedBunrui.clear();
-  if(!open) _displayModel.forEach(g=>displayClosedBunrui.add(g.bunrui));
-  renderDisplaySettings();
-}
-function afterDisplaySettingsChange(){
-  saveMaterialDisplaySettings();
-  renderDisplaySettings();
-  // 原料・資材・半製品マスタ、在庫・棚卸の表示を、新しい設定に合わせて更新する
-  try{ renderIngredients(); }catch(e){}
-  try{ renderInventoryActiveView(); }catch(e){}
-  const st = document.getElementById("displaySettingsStatus");
-  if(st){
-    st.textContent = "保存しました。原料・資材・半製品マスタと在庫・棚卸に反映しました。";
-    setTimeout(()=>{ st.textContent = ""; }, 3000);
-  }
-}
 function findNonMaterialMaterials(){
   const usedInRecipe = new Set();
   recipes.forEach(r=>{
@@ -23787,11 +23715,11 @@ function persistInventoryDraft(){
   appStore.setItem(INVENTORY_DRAFT_KEY, JSON.stringify(inventoryDraft));
 }
 
-// 在庫・棚卸に表示する品目は、⚙️設定の「表示設定」で、中分類ごとに選んだ小分類のもの（materialDisplaySettings）。
+// 在庫・棚卸に表示する品目は、⚙️設定の「項目・分類」の、大分類→中分類→小分類の「棚卸表に表示」で決める（上の分類を外すと、下も出ない）。
 // 原料・資材・半製品は、そのうえで、ステータスが「在庫〇」であることが前提（仕入れ管理に仕入れデータがあれば自動で「在庫〇」になる）。
-// 商品は、中分類「商品」の小分類（商品の小分類）にチェックを入れたものだけが対象（最初は対象外）。
-function isMaterialStocktakeTarget(m){ return m.status === "在庫〇" && !isMaterialHiddenByDisplaySettings(m) && stocktakeAllowedByCategoryMeta(m.department, m.bunrui); }
-function isProductStocktakeTarget(p){ return materialDisplaySettings.shownProducts.includes(displayComboKey("商品", p.category)) && stocktakeAllowedByCategoryMeta(p.department, "商品"); }
+// 商品は、大分類・中分類「商品」・小分類（商品の小分類）のチェックで決める。
+function isMaterialStocktakeTarget(m){ return m.status === "在庫〇" && !isMaterialHiddenByDisplaySettings(m) && stocktakeAllowedByCategoryMeta(m.department, m.bunrui, m.subCategory); }
+function isProductStocktakeTarget(p){ return stocktakeAllowedByCategoryMeta(p.department, "商品", p.category); }
 /* 設定「項目・分類」の、大分類・中分類ごとの「棚卸表に表示する」。チェックを外した大分類・中分類の品目は、棚卸表に出さない（データは消えない）。 */
 function deptMetaOf(name, src){
   const m = ((src || OPTIONS).departmentMeta || {})[name] || {};
@@ -23800,10 +23728,11 @@ function deptMetaOf(name, src){
 }
 function bunruiMetaOf(name, src){
   const m = ((src || OPTIONS).bunruiMeta || {})[name] || {};
-  return { inventory: m.inventory !== false, depts: Array.isArray(m.depts) ? m.depts : [] };
+  return { inventory: m.inventory !== false, depts: Array.isArray(m.depts) ? m.depts : [], hiddenSubs: Array.isArray(m.hiddenSubs) ? m.hiddenSubs : [] };
 }
-function stocktakeAllowedByCategoryMeta(dept, bunrui){
-  return deptMetaOf(dept || "").inventory && bunruiMetaOf(bunrui || "").inventory;
+function stocktakeAllowedByCategoryMeta(dept, bunrui, sub){
+  const b = bunruiMetaOf(bunrui || "");
+  return deptMetaOf(dept || "").inventory && b.inventory && !b.hiddenSubs.includes(sub ? String(sub) : "");
 }
 
 // 原料・資材・半製品マスタと商品マスタから、棚卸表に載せる項目を集める。
@@ -23996,7 +23925,7 @@ const INV_SHEET_HEADER_CELLS = "<th>小分類</th><th>名称</th><th>在庫単�
 // editable=trueなら実数入力欄付き（棚卸表タブ）、falseなら確定済みの値のみを表示する読み取り専用（記録タブ）。
 function buildInventorySheetTablesHtml(items, editable){
   const grouped = groupInventoryItems(items);
-  if(!grouped.length) return `<div class="hint">在庫・棚卸の対象項目がありません。資材等マスタのステータス（在庫〇）を確認するか、商品は⚙️設定の「項目・分類」の「在庫・棚卸に表示する商品」で選んでください。</div>`;
+  if(!grouped.length) return `<div class="hint">在庫・棚卸の対象項目がありません。資材等マスタのステータス（在庫〇）を確認するか、⚙️設定の「項目・分類」の「棚卸表に表示」も確認してください。</div>`;
   return grouped.map(deptGroup=>{
     const storageBlocksHtml = deptGroup.groups.map(sg=>{
       const rowDescs = [];
@@ -24091,7 +24020,7 @@ function exportInventoryTemplateExcel(){
   }
   const items = filterInventoryItemsForSheet(collectInventoryStocktakeItems()); // 表示中の区分（全て／商品／原料／資材／その他）
   if(!items.length){
-    alert("棚卸の対象項目がありません。資材等マスタのステータス（在庫〇）を確認するか、商品は⚙️設定の「項目・分類」の「在庫・棚卸に表示する商品」で選んでください。");
+    alert("棚卸の対象項目がありません。資材等マスタのステータス（在庫〇）を確認するか、⚙️設定の「項目・分類」の「棚卸表に表示」も確認してください。");
     return;
   }
   const month = (document.getElementById("invTargetMonth") || {}).value || inventoryDraft.month || currentYearMonthStr();
@@ -24186,7 +24115,7 @@ function confirmInventoryStocktake(){
   const month = document.getElementById("invTargetMonth").value || inventoryDraft.month || currentYearMonthStr();
   const items = collectInventoryStocktakeItems();
   if(!items.length){
-    alert("在庫・棚卸対象の項目がありません。資材等マスタのステータス（在庫〇）を確認するか、商品は⚙️設定の「項目・分類」の「在庫・棚卸に表示する商品」で選んでください。");
+    alert("在庫・棚卸対象の項目がありません。資材等マスタのステータス（在庫〇）を確認するか、⚙️設定の「項目・分類」の「棚卸表に表示」も確認してください。");
     return;
   }
   if(!confirm(`${month}分の棚卸を確定します。確定すると、原料・資材・半製品マスタの「在庫数(棚卸)」に実数（保管場所ごとの合計）が反映され、この棚卸表の入力内容はクリアされます。よろしいですか？`)) return;
