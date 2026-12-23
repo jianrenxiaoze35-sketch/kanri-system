@@ -850,6 +850,7 @@
           <button onclick="openIngredientForm()">＋ 新規追加</button>
         </div>
       </div>
+      <div class="toolbar" id="ingDeptViews" style="margin-bottom:10px;align-items:center;"></div>
       <div class="toolbar" style="margin-bottom:10px;align-items:center;">
         <span style="font-size:12.5px;">中分類：</span>
         <button class="secondary" id="ingViewAllBtn" onclick="switchIngredientView('all')">全体 <span class="count-badge" id="ingViewAllCount"></span></button>
@@ -11170,9 +11171,31 @@ function ingViewMaterialsAll(view){
   const vb = INGREDIENT_VIEW_BUNRUI[view];
   return materials.filter(m=>!isHiddenNonMaterial(m) && (view === "uncategorized" ? isIngredientUncategorized(m) : (!vb || vb.includes(m.bunrui))));
 }
-// 設定「表示する小分類の管理」で非表示にした小分類を除く
+// 大分類ビュー（null＝全体、""＝大分類なし）
+let ingredientDeptView = null;
+function ingDeptMatch(m){ return ingredientDeptView === null || (m.department || "") === ingredientDeptView; }
+function switchIngredientDeptView(i){
+  ingredientDeptView = i < 0 ? null : _ingDeptKeys[i];
+  ingredientSubView = "";
+  renderIngredients();
+}
+let _ingDeptKeys = [];
+function renderIngredientDeptViews(){
+  const box = document.getElementById("ingDeptViews"); if(!box) return;
+  const base = materials.filter(m=>!isHiddenNonMaterial(m));
+  const counts = new Map(); base.forEach(m=>{ const k = m.department || ""; counts.set(k, (counts.get(k) || 0) + 1); });
+  const keys = (OPTIONS.department || []).filter(Boolean).slice();
+  [...counts.keys()].forEach(k=>{ if(k && !keys.includes(k)) keys.push(k); }); // 選択肢にない大分類の品目も選べるようにする
+  if(counts.has("")) keys.push("");
+  if(ingredientDeptView !== null && !keys.includes(ingredientDeptView)) ingredientDeptView = null;
+  _ingDeptKeys = keys;
+  const btn = (i, on, label, n)=>`<button class="secondary ${on ? "active" : ""}" onclick="switchIngredientDeptView(${i})">${cloudEsc(label)} <span class="count-badge">(${n})</span></button>`;
+  box.innerHTML = `<span style="font-size:12.5px;">大分類：</span>` + btn(-1, ingredientDeptView === null, "全体", base.length)
+    + keys.map((k, i)=>btn(i, ingredientDeptView === k, k || "（大分類なし）", counts.get(k) || 0)).join("");
+}
+// 選んでいる大分類の品目のうち、設定「表示する小分類の管理」で非表示にした小分類を除く
 function ingViewMaterials(view){
-  return ingViewMaterialsAll(view).filter(m=>!ingSubHidden(view, m.subCategory));
+  return ingViewMaterialsAll(view).filter(m=>ingDeptMatch(m) && !ingSubHidden(view, m.subCategory));
 }
 function switchIngredientSubView(v){ ingredientSubView = v; renderIngredients(); }
 function renderIngredientSubViews(){
@@ -11184,7 +11207,7 @@ function renderIngredientSubViews(){
   if(counts.has("")) keys.push("");
   const btn = (k, label, n)=>`<button class="secondary ${k === ingredientSubView ? "active" : ""}" onclick="switchIngredientSubView('${escAttr(k).replace(/'/g, "&#39;")}')">${cloudEsc(label)} <span class="count-badge">(${n})</span></button>`;
   box.innerHTML = `<span style="font-size:12.5px;">小分類：</span>` + btn("", "全体", inView.length) + keys.map(k=>btn(k, k || "（小分類なし）", counts.get(k))).join("");
-  const hiddenN = ingViewMaterialsAll(ingredientView).length - inView.length;
+  const hiddenN = ingViewMaterialsAll(ingredientView).filter(ingDeptMatch).length - inView.length;
   if(hiddenN > 0) box.innerHTML += `<span style="font-size:11.5px;color:var(--muted);margin-left:8px;">設定で非表示の小分類：${hiddenN}件</span>`;
   box.style.display = ingredientView === "kigen" ? "none" : "";
 }
@@ -11203,7 +11226,7 @@ function updateIngredientViewCounts(){
   Object.keys(INGREDIENT_VIEW_BUNRUI).forEach(v=>{
     const viewBunrui = INGREDIENT_VIEW_BUNRUI[v];
     const count = materials.filter(m=>
-      !isHiddenNonMaterial(m) && (v === "uncategorized" ? isIngredientUncategorized(m) : (!viewBunrui || viewBunrui.includes(m.bunrui)))
+      !isHiddenNonMaterial(m) && ingDeptMatch(m) && (v === "uncategorized" ? isIngredientUncategorized(m) : (!viewBunrui || viewBunrui.includes(m.bunrui)))
     ).length;
     const el = document.getElementById("ingView" + v.charAt(0).toUpperCase() + v.slice(1) + "Count");
     if(el) el.textContent = `(${count})`;
@@ -11463,13 +11486,14 @@ function renderIngredients(){
     if(syncMaterialPricesFromPurchases()) appStore.setItem(MATERIALS_STORAGE_KEY, JSON.stringify(materials));
   }catch(e){ console.warn("単価の同期に失敗", e); }
   renderIngredientTableHead();
+  renderIngredientDeptViews();
   updateIngredientViewCounts();
   renderIngredientSubViews();
   const searchEl = document.getElementById("ingredientSearchBox");
   const q = (searchEl ? searchEl.value : "").toLowerCase();
   const viewBunrui = INGREDIENT_VIEW_BUNRUI[ingredientView];
   let list = materials.filter(m=>
-    !isHiddenNonMaterial(m) &&
+    !isHiddenNonMaterial(m) && ingDeptMatch(m) &&
     (ingredientView === "uncategorized" ? isIngredientUncategorized(m) : (!viewBunrui || viewBunrui.includes(m.bunrui))) &&
     (!ingredientSubView || (m.subCategory || "") === ingredientSubView) &&
     !ingSubHidden(ingredientView, m.subCategory) &&
@@ -25000,6 +25024,8 @@ function kigenShow(on){
   if(ban && on) ban.style.display = "none";
   const btn = document.getElementById("ingViewKigenBtn");
   if(btn) btn.classList.toggle("active", !!on);
+  const depts = document.getElementById("ingDeptViews");
+  if(depts) depts.style.display = on ? "none" : ""; // 賞味期限・ポーションはシートの表示なので、大分類では絞らない
 }
 const _kigenSwitchOrig = switchIngredientView;
 switchIngredientView = function(view){
