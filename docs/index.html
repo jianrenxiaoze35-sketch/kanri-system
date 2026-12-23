@@ -850,7 +850,8 @@
           <button onclick="openIngredientForm()">＋ 新規追加</button>
         </div>
       </div>
-      <div class="toolbar" style="margin-bottom:10px;">
+      <div class="toolbar" style="margin-bottom:10px;align-items:center;">
+        <span style="font-size:12.5px;">中分類：</span>
         <button class="secondary" id="ingViewAllBtn" onclick="switchIngredientView('all')">全体 <span class="count-badge" id="ingViewAllCount"></span></button>
         <button class="secondary" id="ingViewRawBtn" onclick="switchIngredientView('raw')">原料 <span class="count-badge" id="ingViewRawCount"></span></button>
         <button class="secondary" id="ingViewPrepBtn" onclick="switchIngredientView('prep')">仕込み/半製品 <span class="count-badge" id="ingViewPrepCount"></span></button>
@@ -2195,7 +2196,7 @@
           <div style="overflow:auto;max-height:72vh;"><table id="materialDispMatrix"></table></div>
           <div id="materialDispStatus" class="hint" style="margin-top:6px;"></div>
           <h3 style="margin:22px 0 6px;font-size:15px;">表示する小分類の管理</h3>
-          <div class="hint" style="margin-bottom:8px;">資材等マスタに表示する小分類を、中分類のビューごとに選びます。チェックを外した小分類の資材は、そのビューの一覧と小分類ビューに出ません（データは消えません。ほかのビューや、編集画面では、これまでどおり扱えます）。</div>
+          <div class="hint" style="margin-bottom:8px;">資材等マスタに表示する小分類を、中分類のビューごとに選びます。チェックを外した小分類の資材は、そのビューの一覧と「小分類：」のボタンに出ません（データは消えません。ほかのビューや、編集画面では、これまでどおり扱えます）。</div>
           <div style="overflow:auto;max-height:60vh;"><table id="materialSubMatrix"></table></div>
         </div>
       </div>
@@ -11182,7 +11183,7 @@ function renderIngredientSubViews(){
   const keys = [...counts.keys()].filter(Boolean).sort((a, b)=>optionSortIndex(OPTIONS.category, a) - optionSortIndex(OPTIONS.category, b));
   if(counts.has("")) keys.push("");
   const btn = (k, label, n)=>`<button class="secondary ${k === ingredientSubView ? "active" : ""}" onclick="switchIngredientSubView('${escAttr(k).replace(/'/g, "&#39;")}')">${cloudEsc(label)} <span class="count-badge">(${n})</span></button>`;
-  box.innerHTML = `<span style="font-size:12.5px;">小分類ビュー：</span>` + btn("", "全体", inView.length) + keys.map(k=>btn(k, k || "（小分類なし）", counts.get(k))).join("");
+  box.innerHTML = `<span style="font-size:12.5px;">小分類：</span>` + btn("", "全体", inView.length) + keys.map(k=>btn(k, k || "（小分類なし）", counts.get(k))).join("");
   const hiddenN = ingViewMaterialsAll(ingredientView).length - inView.length;
   if(hiddenN > 0) box.innerHTML += `<span style="font-size:11.5px;color:var(--muted);margin-left:8px;">設定で非表示の小分類：${hiddenN}件</span>`;
   box.style.display = ingredientView === "kigen" ? "none" : "";
