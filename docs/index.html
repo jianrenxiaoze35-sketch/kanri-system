@@ -863,7 +863,6 @@
         <button class="secondary" id="ingViewKigenBtn" onclick="switchIngredientView('kigen')" title="スプレッドシート「レストラン食材 賞味期限・ポーション基準」を読んで並べます">賞味期限・ポーション</button>
       </div>
 
-      <div class="toolbar" id="ingSubViews" style="margin-bottom:10px;align-items:center;"></div>
       <div id="ingredientCleanupBanner" style="display:none;margin-bottom:10px;padding:10px 14px;border:1px solid #e0c36a;background:#fff8e1;border-radius:8px;font-size:13px;"></div>
 
       <div class="card" id="kigenWrap" style="display:none;"></div>
@@ -2197,7 +2196,7 @@
           <div style="overflow:auto;max-height:72vh;"><table id="materialDispMatrix"></table></div>
           <div id="materialDispStatus" class="hint" style="margin-top:6px;"></div>
           <h3 style="margin:22px 0 6px;font-size:15px;">表示する小分類の管理</h3>
-          <div class="hint" style="margin-bottom:8px;">資材等マスタに表示する小分類を、中分類のビューごとに選びます。チェックを外した小分類の資材は、そのビューの一覧と「小分類：」のボタンに出ません（データは消えません。ほかのビューや、編集画面では、これまでどおり扱えます）。</div>
+          <div class="hint" style="margin-bottom:8px;">資材等マスタに表示する小分類を、中分類のビューごとに選びます。チェックを外した小分類の資材は、そのビューの一覧に出ません（データは消えません。ほかのビューや、編集画面では、これまでどおり扱えます）。</div>
           <div style="overflow:auto;max-height:60vh;"><table id="materialSubMatrix"></table></div>
         </div>
       </div>
@@ -11166,7 +11165,6 @@ function editIngredientById(id){
   if(m) openIngredientForm(m);
 }
 
-let ingredientSubView = ""; // 小分類ビュー（空＝全体）
 function ingViewMaterialsAll(view){
   const vb = INGREDIENT_VIEW_BUNRUI[view];
   return materials.filter(m=>!isHiddenNonMaterial(m) && (view === "uncategorized" ? isIngredientUncategorized(m) : (!vb || vb.includes(m.bunrui))));
@@ -11176,7 +11174,6 @@ let ingredientDeptView = null;
 function ingDeptMatch(m){ return ingredientDeptView === null || (m.department || "") === ingredientDeptView; }
 function switchIngredientDeptView(i){
   ingredientDeptView = i < 0 ? null : _ingDeptKeys[i];
-  ingredientSubView = "";
   renderIngredients();
 }
 let _ingDeptKeys = [];
@@ -11193,26 +11190,7 @@ function renderIngredientDeptViews(){
   box.innerHTML = `<span style="font-size:12.5px;">大分類：</span>` + btn(-1, ingredientDeptView === null, "全体", base.length)
     + keys.map((k, i)=>btn(i, ingredientDeptView === k, k || "（大分類なし）", counts.get(k) || 0)).join("");
 }
-// 選んでいる大分類の品目のうち、設定「表示する小分類の管理」で非表示にした小分類を除く
-function ingViewMaterials(view){
-  return ingViewMaterialsAll(view).filter(m=>ingDeptMatch(m) && !ingSubHidden(view, m.subCategory));
-}
-function switchIngredientSubView(v){ ingredientSubView = v; renderIngredients(); }
-function renderIngredientSubViews(){
-  const box = document.getElementById("ingSubViews"); if(!box) return;
-  const inView = ingViewMaterials(ingredientView);
-  const counts = new Map(); inView.forEach(m=>{ const k = m.subCategory || ""; counts.set(k, (counts.get(k) || 0) + 1); });
-  if(ingredientSubView && !counts.has(ingredientSubView)) ingredientSubView = "";
-  const keys = [...counts.keys()].filter(Boolean).sort((a, b)=>optionSortIndex(OPTIONS.category, a) - optionSortIndex(OPTIONS.category, b));
-  if(counts.has("")) keys.push("");
-  const btn = (k, label, n)=>`<button class="secondary ${k === ingredientSubView ? "active" : ""}" onclick="switchIngredientSubView('${escAttr(k).replace(/'/g, "&#39;")}')">${cloudEsc(label)} <span class="count-badge">(${n})</span></button>`;
-  box.innerHTML = `<span style="font-size:12.5px;">小分類：</span>` + btn("", "全体", inView.length) + keys.map(k=>btn(k, k || "（小分類なし）", counts.get(k))).join("");
-  const hiddenN = ingViewMaterialsAll(ingredientView).filter(ingDeptMatch).length - inView.length;
-  if(hiddenN > 0) box.innerHTML += `<span style="font-size:11.5px;color:var(--muted);margin-left:8px;">設定で非表示の小分類：${hiddenN}件</span>`;
-  box.style.display = ingredientView === "kigen" ? "none" : "";
-}
 function switchIngredientView(view){
-  if(view !== ingredientView) ingredientSubView = "";
   ingredientView = view;
   Object.keys(INGREDIENT_VIEW_BUNRUI).forEach(v=>{
     const btn = document.getElementById("ingView" + v.charAt(0).toUpperCase() + v.slice(1) + "Btn");
@@ -11488,14 +11466,12 @@ function renderIngredients(){
   renderIngredientTableHead();
   renderIngredientDeptViews();
   updateIngredientViewCounts();
-  renderIngredientSubViews();
   const searchEl = document.getElementById("ingredientSearchBox");
   const q = (searchEl ? searchEl.value : "").toLowerCase();
   const viewBunrui = INGREDIENT_VIEW_BUNRUI[ingredientView];
   let list = materials.filter(m=>
     !isHiddenNonMaterial(m) && ingDeptMatch(m) &&
     (ingredientView === "uncategorized" ? isIngredientUncategorized(m) : (!viewBunrui || viewBunrui.includes(m.bunrui))) &&
-    (!ingredientSubView || (m.subCategory || "") === ingredientSubView) &&
     !ingSubHidden(ingredientView, m.subCategory) &&
     (!q || (m.name||"").toLowerCase().includes(q) || (m.subCategory||"").toLowerCase().includes(q) || (m.maker||"").toLowerCase().includes(q))
   );
