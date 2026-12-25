@@ -14072,11 +14072,74 @@ function exportCSV(){
   a.href = url; a.download = "商品マスタ.csv"; a.click();
   URL.revokeObjectURL(url);
 }
+// Excelの列は、一覧と同じ「設定：商品マスタ表示」の項目と順番（いまの部門の、選んでいるビューの設定）。
+// 大分類・中分類・小分類は一覧の項目ではないが、取り込み直したときに分類が失われないよう、最後に付ける。
+function buildProductsDisplayExportTable(){
+  const items = productVisibleCols();
+  const extLabel = {}; PRODUCT_EXT_FIELDS.forEach(f=>{ extLabel[f.k] = f.label; });
+  const blank = v=> (v === undefined || v === null) ? "" : v;
+  const r2 = v=> Math.round(v * 100) / 100;
+  const cols = [];
+  const col = (h, get)=>cols.push({ h, get });
+  const prices = {
+    retailPrice: p=>parseFloat(p.retailPrice) || 0, townPrice: p=>parseFloat(pxv(p, "townPrice")) || 0, staffPrice: p=>parseFloat(pxv(p, "staffPrice")) || 0,
+    producerPrice: p=>parseFloat(pxv(p, "producerPrice")) || 0, wholesalePrice: p=>parseFloat(p.wholesalePrice) || 0,
+    price75: p=>calcRatePrice(p.retailPrice, 0.75) || 0, price87: p=>calcRatePrice(p.retailPrice, 0.87) || 0, directSalePrice: p=>parseFloat(p.directSalePrice) || 0
+  };
+  const costs = {
+    purchaseCost: p=>parseFloat(p.purchaseCost) || 0, materialsCost: (p, x)=>x.d.materialsCost, rawMaterialCost: (p, x)=>x.d.rawMaterialCost,
+    laborCost: p=>parseFloat(p.laborCost) || 0, otherCost: (p, x)=>x.other
+  };
+  const plain = { code:p=>p.code, jan:p=>p.jan, name:p=>p.name, capacity:p=>p.capacity, liquorType:p=>p.liquorType, signCode:p=>p.signCode, abv:p=>p.abv,
+    polishRatio:p=>p.polishRatio, sakeMeter:p=>p.sakeMeter, acidity:p=>p.acidity, mainIngredient:p=>p.mainIngredient, accounting:p=>p.accounting,
+    creditAccount:p=>p.creditAccount, customer:p=>p.customer, updatedAt:p=>p.updatedAt, posSystem:p=>p.posSystem,
+    storageLocations:p=>Array.isArray(p.storageLocations) ? p.storageLocations.join("、") : "",
+    posTaxRate:p=>p.posTaxRate ? (Math.round(p.posTaxRate * 1000) / 10) + "%" : "" };
+  const dims = { caseDims:[["caseD"], ["caseW"], ["caseH"]], unitDims:[["unitD", "depthCm"], ["unitW", "widthCm"], ["unitH", "heightCm"]] };
+  items.forEach(it=>{
+    const k = it.k, h = it.h;
+    if(prices[k]){
+      const get = prices[k];
+      col(h + "(税抜)", p=>get(p) > 0 ? get(p) : "");
+      col(h + "(税込)", (p, x)=>get(p) > 0 ? Math.round(get(p) * (1 + x.tax)) : "");
+      col(h + " 原価％", (p, x)=>get(p) > 0 ? fmtPct(pctNum(x.cost, get(p))) : "");
+      if(k !== "retailPrice") col(h + " 小売％", p=>get(p) > 0 ? fmtPct(pctNum(get(p), parseFloat(p.retailPrice) || 0)) : "");
+    } else if(k === "cost"){
+      col("原価", (p, x)=>x.cost ? r2(x.cost) : "");
+    } else if(costs[k]){
+      const get = costs[k], name = k === "otherCost" ? "原価 その他" : h;
+      col(k === "otherCost" ? extLabel.otherCost : h, (p, x)=>{ const v = get(p, x); return v ? r2(v) : ""; });
+      col(name + " 構成比％", (p, x)=>{ const v = get(p, x); return v ? fmtPct(pctNum(v, x.cost)) : ""; });
+    } else if(it.g === "shizai"){
+      col(h + " 名称", (p, x)=>x.mat[h].amount ? x.mat[h].names.join("、") : "");
+      col(h + " 金額", (p, x)=>x.mat[h].amount ? r2(x.mat[h].amount) : "");
+      col(h + " 構成比％", (p, x)=>x.mat[h].amount ? fmtPct(pctNum(x.mat[h].amount, x.d.materialsCost)) : "");
+    } else if(dims[k]){
+      const name = k === "caseDims" ? "ケース外寸(mm)" : "単品外寸(mm)";
+      ["縦", "横", "高さ"].forEach((side, i)=>{
+        const key = dims[k][i][0], cm = dims[k][i][1];
+        col(name + side, p=>{
+          let v = pxv(p, key);
+          if((v === undefined || v === null || v === "") && cm && p[cm] !== undefined && p[cm] !== null && p[cm] !== "") v = r2(p[cm] * 10);
+          return blank(v);
+        });
+      });
+    } else if(extLabel[k]){
+      col(extLabel[k], p=>blank(pxv(p, k)));
+    } else {
+      const get = plain[k];
+      col(k === "code" ? "商品コード" : h, p=>get ? blank(get(p)) : "");
+    }
+  });
+  col("大分類", p=>p.department || ""); col("中分類", p=>p.bunrui || ""); col("小分類", p=>p.category || "");
+  const rows = products.map(p=>{ const x = productRowCtx(p, computeDisplayFields(p)); return cols.map(c=>c.get(p, x)); });
+  return { headers: cols.map(c=>c.h), rows };
+}
 function exportProductsExcel(){
-  const { headers, rows } = buildProductsExportTable();
+  const { headers, rows } = buildProductsDisplayExportTable();
   exportXlsxWithOptions({ fileName: "商品マスタ.xlsx", sheetName: "商品マスタ", headers, rows,
     optionKeys: ["department", "bunrui", "category", "accounting", "creditAccount", "customer", "posSystem"],
-    validations: { "大分類": "department", "中分類": "bunrui", "小分類": "category", "会計区分": "accounting", "貸方科目": "creditAccount", "売り先": "customer", "POSシステム": "posSystem" } });
+    validations: { "大分類": "department", "中分類": "bunrui", "小分類": "category", "会計区分": "accounting", "貸方科目": "creditAccount", "売り先": "customer", "管理システム/POS": "posSystem" } });
 }
 
 
@@ -14101,15 +14164,20 @@ function importCSV(event){
     const hdr = parseCSVLine(lines.shift() || "").map(h=>h.trim());
     const colOf = {};
     hdr.forEach((h, i)=>{ if(!(h in colOf)) colOf[h] = i; });
+    // 一覧の項目名で書き出したExcelの見出しを、従来の名前にも対応させる
+    [["卸価格(税抜)", "卸価格／町民価格"], ["直売価格(税抜)", "直販売価"], ["種類／原酒", "種類"], ["原料米", "主原料"], ["管理システム/POS", "POSシステム"], ["税率", "税率(POS)"]].forEach(([now, old])=>{
+      if(now in colOf && !(old in colOf)) colOf[old] = colOf[now];
+    });
+    if(!("商品コード" in colOf) && !("商品名" in colOf)){ alert("「商品コード」または「商品名」の列が見つからないため、読み込めませんでした。"); event.target.value = ""; return; }
     const HEAD = { displayOrder:"表示順", code:"商品コード", name:"商品名", department:"大分類", bunrui:"中分類", category:"小分類", retailPrice:"小売価格(税抜)", costRatio:"原価率",
       wholesalePrice:"卸価格／町民価格", wholesaleRatio:"比率(卸÷小売=%)", wholesaleCostRatio:"卸原価率", specialWholesalePrice:"特別卸価格", specialWholesaleRatio:"比率(特別卸÷小売=%)",
       specialWholesaleCostRatio:"特別卸原価率", directSalePrice:"直販売価", price75:"75%価格(円)", price87:"87%価格(円)", capacity:"容量", signCode:"符号", liquorType:"種類", abv:"アルコール度数", polishRatio:"精米歩合", sakeMeter:"酒度", acidity:"酸度", mainIngredient:"主原料", cost:"原価", materialsCost:"資材費", rawMaterialCost:"原料費", laborCost:"労務費", purchaseCost:"仕入原価",
       depthCm:"縦(cm)", widthCm:"横(cm)", heightCm:"高さ(cm)", accounting:"会計区分", creditAccount:"貸方科目", customer:"売り先", updatedAt:"更新日(適用開始)", posSystem:"POSシステム", posTaxRate:"税率(POS)" };
     lines.forEach(line=>{
       const raw = parseCSVLine(line);
-      if(raw.length < 21) return;
       const g = {};
       Object.keys(HEAD).forEach(k=>{ const i = colOf[HEAD[k]]; g[k] = i === undefined ? "" : (raw[i] === undefined ? "" : raw[i]); });
+      if(!String(g.code || "").trim() && !String(g.name || "").trim()) return;
       const { displayOrder,code,name,department,bunrui,category,retailPrice,costRatio,wholesalePrice,wholesaleRatio,wholesaleCostRatio,
         specialWholesalePrice,specialWholesaleRatio,specialWholesaleCostRatio,directSalePrice,price75,price87,capacity,signCode,liquorType,abv,polishRatio,sakeMeter,acidity,mainIngredient,cost,materialsCost,rawMaterialCost,laborCost,purchaseCost,
         depthCm,widthCm,heightCm,accounting,creditAccount,customer,updatedAt } = g;
@@ -14139,7 +14207,8 @@ function importCSV(event){
         specialWholesaleCostRatio: parseFloat(specialWholesaleCostRatio)||"",
         accounting, creditAccount, customer,
         posSystem: posSystem || "",
-        posTaxRate: posTaxRate === undefined || posTaxRate === "" ? 0.1 : (parseFloat(posTaxRate) || 0.1),
+        posTaxRate: posTaxRate === undefined || posTaxRate === "" ? 0.1 : (parseFloat(posTaxRate) > 1 ? parseFloat(posTaxRate) / 100 : (parseFloat(posTaxRate) || 0.1)),
+        storageLocations: colOf["保管場所"] === undefined ? [] : String(raw[colOf["保管場所"]] || "").split("、").map(v=>v.trim()).filter(Boolean),
         updatedAt: revDate,
         priceHistory: [{
           date: revDate,
