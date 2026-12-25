@@ -7576,9 +7576,28 @@ function accountLogout(){
   try{ sessionStorage.removeItem(ACCOUNT_SESSION_KEY); }catch(e){}
   appReloadAfterSync();
 }
+/* 2026-12-25 伝票の自動取り込み（決まった時刻に PC の Chrome が ?auto=regi で開く）。
+   無人では「部門 → 氏名 → 暗証番号」を入れられないので、「ログ」だけが見える専用の名前で入る
+   （取り込みの処理は画面を開かずに動く）。
+   合言葉の確認はそのまま。アカウントとしては保存せず、編集ログには「自動取り込み」と残る。 */
+function isRegiAutoMode(){ return /[?&]auto=regi(&|$)/.test(location.search); }
+function regiAutoAccount(){
+  const pages = {};
+  APP_ACCESS_REGISTRY.forEach(r=>{ pages[r.page] = r.page === "logs"; });
+  return { id: "auto_regi", name: "自動取り込み", deptIds: [DEFAULT_DEPT_ID], pages, views: {} };
+}
 // 起動時のログイン処理。アカウントが無ければ何もしない（従来どおり制限なし）。
 async function appAccountGate(){
   if(isStaffMode()){ currentAccount = null; return; }   // 現場モードはログインなし
+  if(isRegiAutoMode()){                                  // 伝票の自動取り込み（合言葉は通常どおり必要）
+    if(currentDeptId !== DEFAULT_DEPT_ID){
+      try{ localStorage.setItem(DEPT_STORAGE_KEY, DEFAULT_DEPT_ID); }catch(e){}
+      location.reload();
+      await new Promise(()=>{}); // 読み込み直しの間は先へ進めない
+    }
+    currentAccount = regiAutoAccount();
+    return;
+  }
   const accounts = loadAccounts();
   currentAccount = null;
   if(!accounts.length) return;
